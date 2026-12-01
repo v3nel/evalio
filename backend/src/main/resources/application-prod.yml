@@ -20,3 +20,14 @@ evalio:
   sync:
     enabled: ${EVALIO_SYNC_ENABLED:true}
     cron: ${EVALIO_SYNC_CRON:0 0 4 * * *}
+
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    org.hibernate.SQL: OFF
+
+management:
+  server:
+    port: 8081

@@ -15,10 +15,6 @@ import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Fabrique centralisée de réponses RFC 9457 ({@link ProblemDetail}) pour garantir un format
- * homogène entre {@link ApiExceptionHandler} et les handlers Spring Security (401/403/CSRF).
- */
 public final class ProblemDetails {
 
 	public static final String CODE_PROPERTY = "code";

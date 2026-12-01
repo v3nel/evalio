@@ -8,10 +8,6 @@ import com.configcat.ConfigCatClient;
 import com.configcat.User;
 import org.springframework.stereotype.Service;
 
-/**
- * Lecture des flags. La valeur par défaut s'applique si ConfigCat n'a pas la clé
- * ou si l'évaluation échoue. Le ciblage utilise l'utilisateur authentifié.
- */
 @Service
 public class FeatureFlags {
 

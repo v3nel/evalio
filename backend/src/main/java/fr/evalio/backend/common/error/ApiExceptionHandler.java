@@ -56,11 +56,6 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-/**
- * Gestionnaire global d'exceptions REST : garantit que toutes les erreurs de l'API
- * répondent en RFC 9457 ({@code application/problem+json}) avec {@code code} et
- * {@code message} en français, sans fuite de détail technique ni de stacktrace.
- */
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -71,11 +66,6 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		.comparing(FieldValidationError::field, Comparator.nullsLast(String::compareTo))
 		.thenComparing(FieldValidationError::message, Comparator.nullsLast(String::compareTo));
 
-	/**
-	 * Relance les exceptions Spring Security afin que {@code ExceptionTranslationFilter}
-	 * les confie à {@link ProblemDetailAuthenticationEntryPoint} (401) et
-	 * {@link ProblemDetailAccessDeniedHandler} (403 / CSRF), sans les avaler en 500.
-	 */
 	@ExceptionHandler({ AccessDeniedException.class, AuthenticationException.class })
 	public void rethrowSecurityExceptions(RuntimeException ex) {
 		throw ex;
@@ -572,7 +562,6 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 				return ErrorCode.valueOf(rawCode);
 			}
 			catch (IllegalArgumentException ignored) {
-				// Repli sur le code par défaut correspondant au statut HTTP.
 			}
 		}
 		return ProblemDetails.defaultCodeFor(status);

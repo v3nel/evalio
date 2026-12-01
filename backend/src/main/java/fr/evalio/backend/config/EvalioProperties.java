@@ -10,9 +10,6 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
-/**
- * Propriétés applicatives Evalio ({@code evalio.*}), validées au démarrage.
- */
 @ConfigurationProperties(prefix = "evalio")
 @Validated
 public record EvalioProperties(

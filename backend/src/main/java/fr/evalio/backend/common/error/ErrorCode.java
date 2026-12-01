@@ -4,10 +4,6 @@ import java.net.URI;
 
 import org.springframework.http.HttpStatus;
 
-/**
- * Codes d'erreur machine stables exposés dans la propriété {@code code} des réponses
- * RFC 9457 ({@code application/problem+json}).
- */
 public enum ErrorCode {
 
 	VALIDATION(

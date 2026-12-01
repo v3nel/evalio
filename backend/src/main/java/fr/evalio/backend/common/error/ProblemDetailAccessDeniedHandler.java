@@ -11,11 +11,6 @@ import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Gestionnaire Spring Security pour les refus d'accès et erreurs CSRF (HTTP 403).
- * Produit une réponse RFC 9457 identique à {@link ApiExceptionHandler} afin d'être
- * branché dans {@code SecurityConfig} (issue 13).
- */
 @Component
 public class ProblemDetailAccessDeniedHandler implements AccessDeniedHandler {
 

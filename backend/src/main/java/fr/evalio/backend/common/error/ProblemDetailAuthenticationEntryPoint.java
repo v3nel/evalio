@@ -10,11 +10,6 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-/**
- * Point d'entrée Spring Security pour les requêtes non authentifiées (HTTP 401).
- * Produit une réponse RFC 9457 identique à {@link ApiExceptionHandler} afin d'être
- * branché dans {@code SecurityConfig} (issue 13).
- */
 @Component
 public class ProblemDetailAuthenticationEntryPoint implements AuthenticationEntryPoint {
 

@@ -2,9 +2,6 @@ package fr.evalio.backend.common.error;
 
 import org.springframework.http.HttpStatus;
 
-/**
- * Exception métier levée lorsqu'une ressource demandée n'existe pas (HTTP 404).
- */
 public class NotFoundException extends ApiException {
 
 	public NotFoundException(String message) {

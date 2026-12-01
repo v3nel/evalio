@@ -6,10 +6,6 @@ import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/**
- * Horloge applicative injectée en bean (fuseau {@code Europe/Paris}) pour rendre
- * déterministes les calculs de dates (tests, purge annuelle du 20 août).
- */
 @Configuration
 public class TimeConfig {
 
