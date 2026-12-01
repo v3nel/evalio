@@ -4,11 +4,6 @@ import java.util.Objects;
 
 import org.springframework.http.HttpStatus;
 
-/**
- * Exception métier de base traduite en réponse RFC 9457 par {@link ApiExceptionHandler}.
- * Le message porté par cette exception est destiné à être affiché tel quel au client
- * (en français, sans détail technique).
- */
 public class ApiException extends RuntimeException {
 
 	private final ErrorCode errorCode;

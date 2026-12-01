@@ -9,10 +9,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-/**
- * User ConfigCat construit depuis l'authentification courante (CAS, plus tard).
- * Un visiteur anonyme ne devient pas une cible de ciblage.
- */
 public final class ConfigCatUsers {
 
 	static final String ROLES_ATTRIBUTE = "roles";

@@ -2,10 +2,6 @@ package fr.evalio.backend.common.error;
 
 import org.springframework.http.HttpStatus;
 
-/**
- * Exception métier levée lorsqu'une opération entre en conflit avec l'état courant
- * (doublon, synchronisation déjà en cours, etc. — HTTP 409).
- */
 public class ConflictException extends ApiException {
 
 	public ConflictException(String message) {

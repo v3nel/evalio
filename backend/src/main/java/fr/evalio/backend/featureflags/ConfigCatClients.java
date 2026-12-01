@@ -10,10 +10,6 @@ import com.configcat.OverrideBehaviour;
 import com.configcat.OverrideDataSourceBuilder;
 import com.configcat.PollingModes;
 
-/**
- * Construit le singleton ConfigCat. Sans clé SDK, le client reste en
- * {@code LOCAL_ONLY} : le SDK ne crée pas de fetcher et ne contacte pas le CDN.
- */
 final class ConfigCatClients {
 
 	private ConfigCatClients() {
