@@ -7,7 +7,7 @@
 Plateforme web de consultation des notes pour les étudiants du BUT Informatique — IUT Montpellier-Sète.
 
 <!-- Activité du dépôt -->
-![Lignes de code](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/v3nel/dc8aa89871a1c0778285a89a41c26fb9/raw/evalio-loc.json&label=Lines)
+![Lignes de code](https://img.shields.io/endpoint?url=https://gist.githubusercontent.com/v3nel/dc8aa89871a1c0778285a89a41c26fb9/raw/evalio-loc.json)
 ![Taille du dépôt](https://img.shields.io/github/repo-size/v3nel/evalio?color=E7314B)
 ![Langages](https://img.shields.io/github/languages/count/v3nel/evalio?color=4BC2BC)
 ![Langage principal](https://img.shields.io/github/languages/top/v3nel/evalio)
@@ -17,8 +17,8 @@ Plateforme web de consultation des notes pour les étudiants du BUT Informatique
 ![Pull requests](https://img.shields.io/github/issues-pr/v3nel/evalio)
 
 <!-- CI -->
-[![Backend CI](https://github.com/v3nel/evalio/actions/workflows/backend.yml/badge.svg)](https://github.com/v3nel/evalio/actions/workflows/backend.yml)
-[![Frontend CI](https://github.com/v3nel/evalio/actions/workflows/frontend.yml/badge.svg)](https://github.com/v3nel/evalio/actions/workflows/frontend.yml)
+[![Backend CI](https://github.com/v3nel/evalio/actions/workflows/backend.yml/badge.svg?branch=master)](https://github.com/v3nel/evalio/actions/workflows/backend.yml)
+<!-- [![Frontend CI](https://github.com/v3nel/evalio/actions/workflows/frontend.yml/badge.svg?branch=master)](https://github.com/v3nel/evalio/actions/workflows/frontend.yml) -->
 
 <!-- Stack -->
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
@@ -226,7 +226,7 @@ Le détail complet est dans [`docs/evalio-cahier-des-charges.md`](docs/evalio-ca
 
 1. Crée une branche : `feat/ma-fonctionnalite`
 2. Écris tes commits au format [Conventional Commits](https://www.conventionalcommits.org/fr/)
-3. Ouvre une pull request vers `main`
+3. Ouvre une pull request vers `master`
 
 ## Licence
 

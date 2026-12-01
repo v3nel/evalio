@@ -1,0 +1,22 @@
+spring:
+  docker:
+    compose:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/evalio}
+    username: ${DB_USER:evalio}
+    password: ${DB_PASSWORD:evalio}
+
+evalio:
+  cas:
+    enabled: ${EVALIO_CAS_ENABLED:false}
+    server-url: ${EVALIO_CAS_SERVER_URL:http://localhost:8080/cas-dev}
+    service-url: ${EVALIO_CAS_SERVICE_URL:http://localhost:8080/api/auth/cas/callback}
+  scodoc:
+    base-url: ${EVALIO_SCODOC_BASE_URL:http://localhost:8089}
+    dept: ${EVALIO_SCODOC_DEPT:INFO}
+    username: ${EVALIO_SCODOC_USERNAME:}
+    password: ${EVALIO_SCODOC_PASSWORD:}
+  sync:
+    enabled: ${EVALIO_SYNC_ENABLED:false}
+    cron: ${EVALIO_SYNC_CRON:0 0 4 * * *}

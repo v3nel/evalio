@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: backend
+  profiles:
+    default: dev
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+# ConfigCat. La clé SDK vient de l'environnement, jamais du dépôt.
+# Vide ou absente : mode local (défauts ci-dessous, aucun appel réseau).
+configcat:
+  sdk-key: ${CONFIGCAT_SDK_KEY:}
+  poll-interval-seconds: 60
+
+evalio:
+  # Défauts locaux, écrasés par le dashboard ConfigCat quand la clé est définie.
+  # beta-promotion-comparison est un flag d'UI (GET /api/me/features).
+  # grades-export concerne des données personnelles : serveur uniquement.
+  feature-flags:
+    defaults:
+      beta-promotion-comparison: false
+      grades-export: false
+  privacy:
+    min-group-size: ${EVALIO_PRIVACY_MIN_GROUP_SIZE:5}
+  retention:
+    purge-month: ${EVALIO_RETENTION_PURGE_MONTH:8}
+    purge-day: ${EVALIO_RETENTION_PURGE_DAY:20}
+    access-log-days: ${EVALIO_RETENTION_ACCESS_LOG_DAYS:365}

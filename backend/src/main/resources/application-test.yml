@@ -1,0 +1,18 @@
+spring:
+  docker:
+    compose:
+      enabled: false
+
+evalio:
+  cas:
+    enabled: false
+    server-url: http://localhost:8080/cas-test
+    service-url: http://localhost:8080/api/auth/cas/callback
+  scodoc:
+    base-url: http://localhost:8089
+    dept: INFO
+    username: ""
+    password: ""
+  sync:
+    enabled: false
+    cron: "0 0 4 * * *"

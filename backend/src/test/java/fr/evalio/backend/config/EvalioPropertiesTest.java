@@ -1,0 +1,97 @@
+package fr.evalio.backend.config;
+
+import java.time.MonthDay;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.context.properties.bind.validation.BindValidationException;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Configuration;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class EvalioPropertiesTest {
+
+	private final ApplicationContextRunner runner = new ApplicationContextRunner()
+		.withUserConfiguration(TestConfig.class);
+
+	private static final String[] VALID_PROPERTIES = {
+			"evalio.cas.enabled=true",
+			"evalio.cas.server-url=https://cas.umontpellier.fr/cas",
+			"evalio.cas.service-url=https://evalio.example.org/api/auth/cas/callback",
+			"evalio.scodoc.base-url=https://scodoc.example.org",
+			"evalio.scodoc.dept=INFO",
+			"evalio.scodoc.username=svc-evalio",
+			"evalio.scodoc.password=secret",
+			"evalio.privacy.min-group-size=5",
+			"evalio.sync.enabled=true",
+			"evalio.sync.cron=0 0 4 * * *",
+			"evalio.retention.purge-month=8",
+			"evalio.retention.purge-day=20",
+			"evalio.retention.access-log-days=365"
+	};
+
+	@Test
+	void bindsValidProperties() {
+		runner.withPropertyValues(VALID_PROPERTIES).run(context -> {
+			assertThat(context).hasNotFailed();
+			EvalioProperties props = context.getBean(EvalioProperties.class);
+
+			assertThat(props.cas().enabled()).isTrue();
+			assertThat(props.cas().serverUrl()).isEqualTo("https://cas.umontpellier.fr/cas");
+			assertThat(props.cas().serviceUrl()).isEqualTo("https://evalio.example.org/api/auth/cas/callback");
+			assertThat(props.scodoc().baseUrl()).isEqualTo("https://scodoc.example.org");
+			assertThat(props.scodoc().dept()).isEqualTo("INFO");
+			assertThat(props.scodoc().username()).isEqualTo("svc-evalio");
+			assertThat(props.scodoc().password()).isEqualTo("secret");
+			assertThat(props.privacy().minGroupSize()).isEqualTo(5);
+			assertThat(props.sync().enabled()).isTrue();
+			assertThat(props.sync().cron()).isEqualTo("0 0 4 * * *");
+			assertThat(props.retention().purgeDate()).isEqualTo(MonthDay.of(8, 20));
+			assertThat(props.retention().accessLogDays()).isEqualTo(365);
+		});
+	}
+
+	@Test
+	void failsWhenRequiredScodocBaseUrlIsMissing() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.scodoc.base-url=")
+			.run(context -> {
+				assertThat(context).hasFailed();
+				assertThat(context.getStartupFailure()).hasRootCauseInstanceOf(BindValidationException.class);
+			});
+	}
+
+	@Test
+	void failsWhenRequiredNestedGroupIsMissing() {
+		runner.withPropertyValues(
+				"evalio.scodoc.base-url=https://scodoc.example.org",
+				"evalio.scodoc.dept=INFO",
+				"evalio.privacy.min-group-size=5",
+				"evalio.sync.enabled=false",
+				"evalio.sync.cron=0 0 4 * * *",
+				"evalio.retention.purge-month=8",
+				"evalio.retention.purge-day=20",
+				"evalio.retention.access-log-days=365")
+			.run(context -> {
+				assertThat(context).hasFailed();
+				assertThat(context.getStartupFailure()).hasRootCauseInstanceOf(BindValidationException.class);
+			});
+	}
+
+	@Test
+	void failsWhenMinGroupSizeIsLessThanOne() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.privacy.min-group-size=0")
+			.run(context -> {
+				assertThat(context).hasFailed();
+				assertThat(context.getStartupFailure()).hasRootCauseInstanceOf(BindValidationException.class);
+			});
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	@EnableConfigurationProperties(EvalioProperties.class)
+	static class TestConfig {
+	}
+
+}

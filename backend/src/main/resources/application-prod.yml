@@ -1,0 +1,22 @@
+spring:
+  docker:
+    compose:
+      enabled: false
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+evalio:
+  cas:
+    enabled: ${EVALIO_CAS_ENABLED:true}
+    server-url: ${EVALIO_CAS_SERVER_URL:}
+    service-url: ${EVALIO_CAS_SERVICE_URL:}
+  scodoc:
+    base-url: ${EVALIO_SCODOC_BASE_URL:}
+    dept: ${EVALIO_SCODOC_DEPT:}
+    username: ${EVALIO_SCODOC_USERNAME:}
+    password: ${EVALIO_SCODOC_PASSWORD:}
+  sync:
+    enabled: ${EVALIO_SYNC_ENABLED:true}
+    cron: ${EVALIO_SYNC_CRON:0 0 4 * * *}
