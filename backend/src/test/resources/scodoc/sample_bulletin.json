@@ -1,0 +1,1039 @@
+{
+    "appreciation": [],
+    "date": "2022-08-20T12:00:00.000000+02:00",
+    "etat_inscription": "I",
+    "etudiant": {
+        "boursier": "",
+        "civilite": "X",
+        "civilite_etat_civil": null,
+        "code_ine": "INE1",
+        "code_nip": "1",
+        "codepostaldomicile": "",
+        "date_naissance": "02/02/2005",
+        "dept_acronym": "TAPI",
+        "dept_id": 1,
+        "dept_naissance": "",
+        "description": "",
+        "domicile": "",
+        "email": "SACHA.GROSS@example.com",
+        "emailperso": "",
+        "etat_civil": "SACHA GROSS",
+        "etudid": 1,
+        "fax": "",
+        "fiche_url": "/ScoDoc/TAPI/Scolarite/fiche_etud?etudid=1",
+        "id": 1,
+        "lieu_naissance": "",
+        "nationalite": "",
+        "nom": "GROSS",
+        "nomprenom": "Sacha GROSS",
+        "paysdomicile": "",
+        "photo_url": "/ScoDoc/TAPI/Scolarite/get_photo_image?etudid=1&size=small",
+        "prenom": "SACHA",
+        "prenom_etat_civil": null,
+        "telephone": "",
+        "telephonemobile": "",
+        "typeadresse": "domicile",
+        "villedomicile": ""
+    },
+    "formation": {
+        "acronyme": "BUT R&T",
+        "id": 1,
+        "titre": "BUT R&T",
+        "titre_officiel": "Bachelor technologique r\u00e9seaux et t\u00e9l\u00e9communications"
+    },
+    "formsemestre_id": 1,
+    "options": {
+        "bgcolor": "white",
+        "block_moyenne_generale": false,
+        "show_abs": true,
+        "show_abs_modules": false,
+        "show_codemodules": false,
+        "show_coef": true,
+        "show_date_inscr": true,
+        "show_ects": true,
+        "show_matieres": false,
+        "show_minmax": false,
+        "show_minmax_eval": false,
+        "show_minmax_mod": false,
+        "show_mod_rangs": true,
+        "show_moyenne_generale_but": true,
+        "show_moypromo": false,
+        "show_rangs": true,
+        "show_temporary": true,
+        "show_ue_cap_current": true,
+        "show_ue_cap_details": false,
+        "show_ue_rangs": true,
+        "show_uevalid": true,
+        "temporary_txt": "Provisoire"
+    },
+    "publie": true,
+    "ressources": {
+        "R101": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R101",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 1,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=1"
+                }
+            ],
+            "id": 1,
+            "moyenne": {},
+            "titre": "Init aux r\u00e9seaux informatiques",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/1/status"
+        },
+        "R102": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R102",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 3,
+                    "note": {
+                        "max": "17.68",
+                        "min": "03.27",
+                        "moy": "08.99",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=3"
+                }
+            ],
+            "id": 3,
+            "moyenne": {},
+            "titre": "Principe et architecture des r\u00e9seaux",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/3/status"
+        },
+        "R103": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R103",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 4,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=4"
+                }
+            ],
+            "id": 4,
+            "moyenne": {},
+            "titre": "R\u00e9seaux locaux",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/4/status"
+        },
+        "R104": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R104",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 5,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=5"
+                }
+            ],
+            "id": 5,
+            "moyenne": {},
+            "titre": "Fondamentaux des syst\u00e8mes \u00e9lectroniques",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/5/status"
+        },
+        "R105": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R105",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 9,
+                    "note": {
+                        "max": "19.77",
+                        "min": "00.60",
+                        "moy": "09.57",
+                        "value": "04.09"
+                    },
+                    "poids": {
+                        "RT1.1": 0.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=9"
+                }
+            ],
+            "id": 9,
+            "moyenne": {},
+            "titre": "Support de transmission",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/9/status"
+        },
+        "R106": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R106",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 6,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=6"
+                }
+            ],
+            "id": 6,
+            "moyenne": {},
+            "titre": "Architecture des syst\u00e8mes num\u00e9riques et informatiques",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/6/status"
+        },
+        "R107": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R107",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 17,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 0.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=17"
+                }
+            ],
+            "id": 17,
+            "moyenne": {},
+            "titre": "Fondamentaux de la programmation",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/17/status"
+        },
+        "R108": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R108",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 18,
+                    "note": {
+                        "max": "18.31",
+                        "min": "00.47",
+                        "moy": "09.70",
+                        "value": "03.04"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=18"
+                }
+            ],
+            "id": 18,
+            "moyenne": {},
+            "titre": "Base des syst\u00e8mes d&apos;exploitation",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/18/status"
+        },
+        "R109": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R109",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 19,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 0.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=19"
+                }
+            ],
+            "id": 19,
+            "moyenne": {},
+            "titre": "Introduction aux technologies Web",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/19/status"
+        },
+        "R110": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R110",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 10,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=10"
+                }
+            ],
+            "id": 10,
+            "moyenne": {},
+            "titre": "Anglais g\u00e9n\u00e9ral et init vocabulaire technique",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/10/status"
+        },
+        "R111": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R111",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 11,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=11"
+                }
+            ],
+            "id": 11,
+            "moyenne": {},
+            "titre": "Expression-culture-Communication Pro.",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/11/status"
+        },
+        "R112": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R112",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 20,
+                    "note": {
+                        "max": "18.97",
+                        "min": "03.22",
+                        "moy": "10.79",
+                        "value": "04.89"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=20"
+                }
+            ],
+            "id": 20,
+            "moyenne": {},
+            "titre": "PPP",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/20/status"
+        },
+        "R113": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R113",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 12,
+                    "note": {
+                        "max": "19.97",
+                        "min": "01.47",
+                        "moy": "12.15",
+                        "value": "09.88"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=12"
+                }
+            ],
+            "id": 12,
+            "moyenne": {},
+            "titre": "Math\u00e9matiques du signal",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/12/status"
+        },
+        "R114": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R114",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 13,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=13"
+                }
+            ],
+            "id": 13,
+            "moyenne": {},
+            "titre": "Math\u00e9matiques des transmissions",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/13/status"
+        },
+        "R115": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-R115",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 21,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 0.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=21"
+                }
+            ],
+            "id": 21,
+            "moyenne": {},
+            "titre": "Gestion de projets",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/21/status"
+        }
+    },
+    "saes": {
+        "SAE11": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-SAE11",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 2,
+                    "note": {
+                        "max": "18.72",
+                        "min": "00.12",
+                        "moy": "10.43",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=2"
+                }
+            ],
+            "id": 2,
+            "moyenne": {},
+            "titre": "Hygi\u00e8ne informatique",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/2/status"
+        },
+        "SAE12": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-SAE12",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 7,
+                    "note": {
+                        "max": "17.83",
+                        "min": "00.53",
+                        "moy": "09.86",
+                        "value": "02.85"
+                    },
+                    "poids": {
+                        "RT1.1": 1.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=7"
+                }
+            ],
+            "id": 7,
+            "moyenne": {},
+            "titre": "S&apos;initier aux r\u00e9seaux informatiques",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/7/status"
+        },
+        "SAE13": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-SAE13",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 8,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 0.0,
+                        "RT2.1": 1.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=8"
+                }
+            ],
+            "id": 8,
+            "moyenne": {},
+            "titre": "D\u00e9couvrir un dispositif de tranmission",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/8/status"
+        },
+        "SAE14": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-SAE14",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 14,
+                    "note": {
+                        "max": "17.83",
+                        "min": "00.94",
+                        "moy": "07.62",
+                        "value": "07.17"
+                    },
+                    "poids": {
+                        "RT1.1": 0.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=14"
+                }
+            ],
+            "id": 14,
+            "moyenne": {},
+            "titre": "Se pr\u00e9senter sur Internet",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/14/status"
+        },
+        "SAE15": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-SAE15",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 15,
+                    "note": {
+                        "max": "~",
+                        "min": "~",
+                        "moy": "~",
+                        "value": "~"
+                    },
+                    "poids": {
+                        "RT1.1": 0.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 1.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=15"
+                }
+            ],
+            "id": 15,
+            "moyenne": {},
+            "titre": "Traiter des donn\u00e9es",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/15/status"
+        },
+        "SAE16": {
+            "code_apogee": "",
+            "evaluations": [
+                {
+                    "coef": "01.00",
+                    "date": null,
+                    "date_debut": null,
+                    "date_fin": null,
+                    "description": "Evaluation-SAE16",
+                    "evaluation_type": 0,
+                    "heure_debut": null,
+                    "heure_fin": null,
+                    "id": 16,
+                    "note": {
+                        "max": "17.47",
+                        "min": "01.03",
+                        "moy": "09.45",
+                        "value": "08.14"
+                    },
+                    "poids": {
+                        "RT1.1": 0.0,
+                        "RT2.1": 0.0,
+                        "RT3.1": 0.0
+                    },
+                    "url": "/ScoDoc/TAPI/Scolarite/Notes/evaluation_listenotes?evaluation_id=16"
+                }
+            ],
+            "id": 16,
+            "moyenne": {},
+            "titre": "Portofolio",
+            "url": "/ScoDoc/TAPI/Scolarite/Notes/moduleimpl/16/status"
+        }
+    },
+    "semestre": {
+        "ECTS": {
+            "acquis": 0.0,
+            "total": 30.0
+        },
+        "absences": {
+            "injustifie": 0,
+            "metrique": "1/2 Jour.",
+            "total": 0
+        },
+        "annee_universitaire": "2021 - 2022",
+        "badges": [],
+        "date_debut": "2021-09-01",
+        "date_fin": "2022-08-31",
+        "etapes": [
+            "A1",
+            "A2",
+            "A3"
+        ],
+        "groupes": [],
+        "inscription": "",
+        "notes": {
+            "max": "14.36",
+            "min": "05.31",
+            "moy": "09.78",
+            "value": "05.31"
+        },
+        "numero": 1,
+        "rang": {
+            "groupes": {},
+            "total": 10,
+            "value": "10"
+        }
+    },
+    "type": "BUT",
+    "ues": {
+        "RT1.1": {
+            "ECTS": {
+                "acquis": 0.0,
+                "total": 12.0
+            },
+            "bonus": "00.00",
+            "capitalise": null,
+            "color": "#B80004",
+            "competence": null,
+            "id": 1,
+            "malus": "00.00",
+            "moyenne": {
+                "groupes": {},
+                "max": "14.94",
+                "min": "03.73",
+                "moy": "09.87",
+                "rang": "10",
+                "total": 16,
+                "value": "03.73"
+            },
+            "numero": 1,
+            "ressources": {
+                "R101": {
+                    "coef": 12.0,
+                    "id": 1,
+                    "moyenne": "~"
+                },
+                "R102": {
+                    "coef": 12.0,
+                    "id": 3,
+                    "moyenne": "~"
+                },
+                "R103": {
+                    "coef": 8.0,
+                    "id": 4,
+                    "moyenne": "~"
+                },
+                "R104": {
+                    "coef": 8.0,
+                    "id": 5,
+                    "moyenne": "~"
+                },
+                "R106": {
+                    "coef": 10.0,
+                    "id": 6,
+                    "moyenne": "~"
+                },
+                "R108": {
+                    "coef": 6.0,
+                    "id": 18,
+                    "moyenne": "03.04"
+                },
+                "R110": {
+                    "coef": 3.0,
+                    "id": 10,
+                    "moyenne": "~"
+                },
+                "R111": {
+                    "coef": 3.0,
+                    "id": 11,
+                    "moyenne": "~"
+                },
+                "R112": {
+                    "coef": 2.0,
+                    "id": 20,
+                    "moyenne": "04.89"
+                },
+                "R113": {
+                    "coef": 5.0,
+                    "id": 12,
+                    "moyenne": "09.88"
+                },
+                "R114": {
+                    "coef": 4.0,
+                    "id": 13,
+                    "moyenne": "~"
+                }
+            },
+            "saes": {
+                "SAE11": {
+                    "coef": 16.0,
+                    "id": 2,
+                    "moyenne": "~"
+                },
+                "SAE12": {
+                    "coef": 33.0,
+                    "id": 7,
+                    "moyenne": "02.85"
+                }
+            },
+            "titre": "Administrer les r\u00e9seaux et l\u2019Internet",
+            "type": 0
+        },
+        "RT2.1": {
+            "ECTS": {
+                "acquis": 0.0,
+                "total": 8.0
+            },
+            "bonus": "00.00",
+            "capitalise": null,
+            "color": "#F97B3D",
+            "competence": null,
+            "id": 2,
+            "malus": "00.00",
+            "moyenne": {
+                "groupes": {},
+                "max": "17.35",
+                "min": "03.41",
+                "moy": "11.09",
+                "rang": "10",
+                "total": 16,
+                "value": "07.13"
+            },
+            "numero": 2,
+            "ressources": {
+                "R101": {
+                    "coef": 4.0,
+                    "id": 1,
+                    "moyenne": "~"
+                },
+                "R103": {
+                    "coef": 4.0,
+                    "id": 4,
+                    "moyenne": "~"
+                },
+                "R104": {
+                    "coef": 5.0,
+                    "id": 5,
+                    "moyenne": "~"
+                },
+                "R105": {
+                    "coef": 5.0,
+                    "id": 9,
+                    "moyenne": "04.09"
+                },
+                "R110": {
+                    "coef": 5.0,
+                    "id": 10,
+                    "moyenne": "~"
+                },
+                "R111": {
+                    "coef": 5.0,
+                    "id": 11,
+                    "moyenne": "~"
+                },
+                "R112": {
+                    "coef": 3.0,
+                    "id": 20,
+                    "moyenne": "04.89"
+                },
+                "R113": {
+                    "coef": 8.0,
+                    "id": 12,
+                    "moyenne": "09.88"
+                },
+                "R114": {
+                    "coef": 8.0,
+                    "id": 13,
+                    "moyenne": "~"
+                },
+                "R115": {
+                    "coef": 2.0,
+                    "id": 21,
+                    "moyenne": "~"
+                }
+            },
+            "saes": {
+                "SAE13": {
+                    "coef": 33.0,
+                    "id": 8,
+                    "moyenne": "~"
+                }
+            },
+            "titre": "Connecter les entreprises et les usagers",
+            "type": 0
+        },
+        "RT3.1": {
+            "ECTS": {
+                "acquis": 0.0,
+                "total": 10.0
+            },
+            "bonus": "00.00",
+            "capitalise": null,
+            "color": "#FEB40B",
+            "competence": null,
+            "id": 3,
+            "malus": "00.00",
+            "moyenne": {
+                "groupes": {},
+                "max": "16.22",
+                "min": "04.32",
+                "moy": "08.63",
+                "rang": "10",
+                "total": 16,
+                "value": "05.76"
+            },
+            "numero": 3,
+            "ressources": {
+                "R101": {
+                    "coef": 4.0,
+                    "id": 1,
+                    "moyenne": "~"
+                },
+                "R107": {
+                    "coef": 22.0,
+                    "id": 17,
+                    "moyenne": "~"
+                },
+                "R108": {
+                    "coef": 7.0,
+                    "id": 18,
+                    "moyenne": "03.04"
+                },
+                "R109": {
+                    "coef": 4.0,
+                    "id": 19,
+                    "moyenne": "~"
+                },
+                "R110": {
+                    "coef": 5.0,
+                    "id": 10,
+                    "moyenne": "~"
+                },
+                "R111": {
+                    "coef": 4.0,
+                    "id": 11,
+                    "moyenne": "~"
+                },
+                "R112": {
+                    "coef": 4.0,
+                    "id": 20,
+                    "moyenne": "04.89"
+                },
+                "R115": {
+                    "coef": 4.0,
+                    "id": 21,
+                    "moyenne": "~"
+                }
+            },
+            "saes": {
+                "SAE14": {
+                    "coef": 16.0,
+                    "id": 14,
+                    "moyenne": "07.17"
+                },
+                "SAE15": {
+                    "coef": 26.0,
+                    "id": 15,
+                    "moyenne": "~"
+                }
+            },
+            "titre": "Cre\u0301er des outils et applications informatiques pour les R&amp;T",
+            "type": 0
+        }
+    },
+    "ues_capitalisees": {},
+    "version": "0"
+}
