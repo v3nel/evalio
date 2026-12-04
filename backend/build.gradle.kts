@@ -2,6 +2,7 @@ plugins {
 	java
 	id("org.springframework.boot") version "4.2.0"
 	id("io.spring.dependency-management") version "1.1.7"
+	jacoco
 }
 
 group = "fr.evalio"
@@ -48,4 +49,39 @@ dependencies {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+}
+
+// Couverture : rapport HTML/XML après les tests, seuil de 90 % imposé au seul package de calcul des moyennes (VEN-285).
+jacoco {
+	toolVersion = "0.8.14"
+}
+
+tasks.jacocoTestReport {
+	dependsOn(tasks.test)
+	reports {
+		xml.required = true
+		html.required = true
+	}
+}
+
+tasks.jacocoTestCoverageVerification {
+	dependsOn(tasks.test)
+	violationRules {
+		rule {
+			element = "PACKAGE"
+			includes = listOf("fr.evalio.backend.features.grades.calc")
+			limit {
+				counter = "INSTRUCTION"
+				minimum = "0.90".toBigDecimal()
+			}
+		}
+	}
+}
+
+tasks.test {
+	finalizedBy(tasks.jacocoTestReport)
+}
+
+tasks.check {
+	dependsOn(tasks.jacocoTestCoverageVerification)
 }
