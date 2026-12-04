@@ -4,6 +4,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.health.actuate.endpoint.HealthEndpointGroups;
+import org.springframework.boot.health.registry.HealthContributorRegistry;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalManagementPort;
@@ -40,6 +42,12 @@ class ActuatorEndpointsTest {
 	@Autowired
 	private JsonMapper jsonMapper;
 
+	@Autowired
+	private HealthEndpointGroups healthGroups;
+
+	@Autowired
+	private HealthContributorRegistry healthContributors;
+
 	private final RestClient restClient = RestClient.builder()
 		.defaultStatusHandler(status -> true, (request, response) -> {
 		})
@@ -69,6 +77,14 @@ class ActuatorEndpointsTest {
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
 		JsonNode body = jsonMapper.readTree(response.getBody());
 		assertThat(body.get("status").asString()).isEqualTo("UP");
+	}
+
+	@Test
+	void scoDocHealthIsReportedButNotPartOfProbes() {
+		assertThat(healthContributors.getContributor("scoDoc")).isNotNull();
+		assertThat(healthGroups.getPrimary().isMember("scoDoc")).isTrue();
+		assertThat(healthGroups.get("readiness").isMember("scoDoc")).isFalse();
+		assertThat(healthGroups.get("liveness").isMember("scoDoc")).isFalse();
 	}
 
 	@Test
