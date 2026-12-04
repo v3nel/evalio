@@ -177,7 +177,7 @@ erDiagram
 
 | Table | Contrainte | Rôle |
 | --- | --- | --- |
-| `academic_year` | `start_date < end_date`, `purge_on >= end_date` | La purge ne peut pas précéder la fin de l'année |
+| `academic_year` | `start_date < end_date`, `purge_on > start_date` | Dates cohérentes ; `purge_on` (20 août) peut précéder un `end_date` au 31 août |
 | `grade` | `score` entre 0 et `max_score` ; `NOTE` ⇒ `score` non nul ; `score` non nul ⇒ `NOTE` ou `ABS` | Cohérence statut / valeur |
 | `official_average` | `scope` ⇔ présence de `ue_id` / `module_id` ; unicité `nulls not distinct` | Une seule moyenne par portée |
 | `app_user` | `previous_login_at <= last_login_at` (null à la 1re connexion) | Calcul des notes « nouvelles » |

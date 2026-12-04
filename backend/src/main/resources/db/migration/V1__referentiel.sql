@@ -6,7 +6,8 @@ create table academic_year
     end_date   date not null,
     purge_on   date not null,
     constraint chk_academic_year_dates check (start_date < end_date),
-    constraint chk_academic_year_purge check (purge_on >= end_date)
+    -- purge_on = 20 août de l'année de fin, qui peut précéder end_date (31 août) : on exige seulement qu'elle suive le début
+    constraint chk_academic_year_purge check (purge_on > start_date)
 );
 
 create table semester

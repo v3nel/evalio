@@ -120,7 +120,7 @@ class SchemaMigrationTest {
 					"""), CHECK_VIOLATION);
 			assertSqlState(() -> jdbc.update("""
 					INSERT INTO academic_year (label, start_date, end_date, purge_on)
-					VALUES ('x', '2026-09-01', '2027-08-31', '2027-01-01')
+					VALUES ('x', '2026-09-01', '2027-08-31', '2026-08-01')
 					"""), CHECK_VIOLATION);
 		}
 
@@ -405,7 +405,7 @@ class SchemaMigrationTest {
 		static Fixture create(JdbcTemplate jdbc) {
 			UUID year = jdbc.queryForObject("""
 					INSERT INTO academic_year (label, start_date, end_date, purge_on)
-					VALUES ('2026-2027', '2026-09-01', '2027-08-31', '2027-08-20'::date + interval '1 month')
+					VALUES ('2026-2027', '2026-09-01', '2027-08-31', '2027-08-20')
 					RETURNING id
 					""", UUID.class);
 			UUID semester = jdbc.queryForObject("""
