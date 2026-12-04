@@ -8,6 +8,8 @@ spring:
     password: ${DB_PASSWORD:evalio}
 
 evalio:
+  # Source des notes : données factices de src/main/resources/mock (MockGradesSource)
+  grades-source: mock
   cas:
     enabled: ${EVALIO_CAS_ENABLED:false}
     server-url: ${EVALIO_CAS_SERVER_URL:http://localhost:8080/cas-dev}
