@@ -22,3 +22,6 @@ create table user_settings
     -- opt-in (RGPD) : aucune notification sans consentement explicite
     notify_on_new_grade boolean not null default false
 );
+
+comment on table app_user is 'Compte applicatif issu du CAS (nommé app_user car user est réservé en PostgreSQL).';
+comment on table user_settings is 'Préférences d''affichage et de notification d''un compte.';

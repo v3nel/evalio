@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 
@@ -167,6 +168,23 @@ class SchemaMigrationTest {
 	class Notes {
 
 		@Test
+		void gradeStatusCheckIsEnforced() {
+			Fixture f = Fixture.create(jdbc);
+
+			assertThatThrownBy(() -> jdbc.update("UPDATE grade SET status = 'FOO' WHERE student_id = ?", f.studentId))
+				.isInstanceOf(DataIntegrityViolationException.class);
+		}
+
+		@Test
+		void scoreMustBeNullForAbj() {
+			Fixture f = Fixture.create(jdbc);
+
+			assertThatThrownBy(() -> jdbc.update("UPDATE grade SET status = 'ABJ', score = 12 WHERE student_id = ?",
+					f.studentId))
+				.isInstanceOf(DataIntegrityViolationException.class);
+		}
+
+		@Test
 		void acceptsValidGradeStatuses() {
 			Fixture f = Fixture.create(jdbc);
 
@@ -199,8 +217,8 @@ class SchemaMigrationTest {
 			Fixture f = Fixture.create(jdbc);
 
 			assertSqlState(() -> jdbc.update("""
-					INSERT INTO grade (student_id, evaluation_id, status, score, first_seen_at)
-					VALUES (?, gen_random_uuid(), 'NOTE', 10, now())
+					INSERT INTO grade (student_id, evaluation_id, status, score, first_seen_at, updated_at)
+					VALUES (?, gen_random_uuid(), 'NOTE', 10, now(), now())
 					""", f.studentId), FOREIGN_KEY_VIOLATION);
 		}
 
@@ -312,22 +330,15 @@ class SchemaMigrationTest {
 		}
 
 		@Test
-		void scheduledSyncHasNoTriggeringUser() {
-			Fixture f = Fixture.create(jdbc);
+		void auditLogStoresJsonDetails() {
+			jdbc.update("""
+					INSERT INTO audit_log (action, target, details)
+					VALUES ('PURGE', 'academic_year:2026-2027', '{"grade": 1200}'::jsonb)
+					""");
 
-			assertSqlState(() -> jdbc.update("""
-					INSERT INTO sync_run (trigger, triggered_by, status) VALUES ('SCHEDULED', ?, 'RUNNING')
-					""", f.adminUserId), CHECK_VIOLATION);
-			assertThatCode(() -> jdbc.update("""
-					INSERT INTO sync_run (trigger, triggered_by, status) VALUES ('MANUAL', ?, 'RUNNING')
-					""", f.adminUserId)).doesNotThrowAnyException();
-		}
-
-		@Test
-		void auditLogRejectsUnknownAction() {
-			assertSqlState(() -> jdbc.update("""
-					INSERT INTO audit_log (actor_role, action) VALUES ('SYSTEM', 'DROP_EVERYTHING')
-					"""), CHECK_VIOLATION);
+			assertThat(jdbc.queryForObject("SELECT (details ->> 'grade')::int FROM audit_log", Integer.class))
+				.isEqualTo(1200);
+			assertThat(jdbc.queryForObject("SELECT at IS NOT NULL FROM audit_log", Boolean.class)).isTrue();
 		}
 
 	}
@@ -336,7 +347,7 @@ class SchemaMigrationTest {
 	class PurgeAnnuelle {
 
 		@Test
-		void deletingAcademicYearCascadesToAllPersonalAndReferenceData() {
+		void deletingAcademicYearCascadesToEverything() {
 			Fixture f = Fixture.create(jdbc);
 			jdbc.update("INSERT INTO user_settings (user_id) VALUES (?)", f.studentUserId);
 			jdbc.update("""
@@ -355,31 +366,15 @@ class SchemaMigrationTest {
 		}
 
 		@Test
-		void auditAndSyncHistorySurvivePurgeWithoutPersonalLinks() {
+		void purgingStudentAccountsDoesNotBlockOnAuditLog() {
 			Fixture f = Fixture.create(jdbc);
-			jdbc.update("""
-					INSERT INTO audit_log (actor_user_id, actor_role, action, target_student_id)
-					VALUES (?, 'STUDENT', 'VIEW_GRADES', ?)
-					""", f.studentUserId, f.studentId);
+			jdbc.update("INSERT INTO audit_log (actor_user_id, action, target) VALUES (?, 'VIEW_GRADES', 'module')",
+					f.studentUserId);
 
 			jdbc.update("DELETE FROM academic_year WHERE id = ?", f.academicYearId);
 
-			assertThat(count("audit_log")).isEqualTo(1);
-			assertThat(jdbc.queryForObject("""
-					SELECT count(*) FROM audit_log WHERE actor_user_id IS NULL AND target_student_id IS NULL
-					""", Integer.class)).isEqualTo(1);
-		}
-
-		@Test
-		void deletingAdminKeepsSyncHistory() {
-			Fixture f = Fixture.create(jdbc);
-			jdbc.update("""
-					INSERT INTO sync_run (trigger, triggered_by, status, finished_at) VALUES ('MANUAL', ?, 'SUCCESS', now())
-					""", f.adminUserId);
-
-			jdbc.update("DELETE FROM app_user WHERE id = ?", f.adminUserId);
-
-			assertThat(jdbc.queryForObject("SELECT count(*) FROM sync_run WHERE triggered_by IS NULL", Integer.class))
+			// la ligne reste (purgée par date dans l'issue 27) mais n'est plus rattachée au compte supprimé
+			assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_log WHERE actor_user_id IS NULL", Integer.class))
 				.isEqualTo(1);
 		}
 
@@ -439,7 +434,8 @@ class SchemaMigrationTest {
 					INSERT INTO enrollment (student_id, semester_id, group_label, state) VALUES (?, ?, 'G1', 'I')
 					""", student, semester);
 			jdbc.update("""
-					INSERT INTO grade (student_id, evaluation_id, status, score, first_seen_at) VALUES (?, ?, 'NOTE', 14.5, now())
+					INSERT INTO grade (student_id, evaluation_id, status, score, first_seen_at, updated_at)
+					VALUES (?, ?, 'NOTE', 14.5, now(), now())
 					""", student, evaluation);
 			UUID studentUser = jdbc.queryForObject("""
 					INSERT INTO app_user (cas_uid, student_id, role, last_login_at) VALUES ('e1234567', ?, 'STUDENT', now())

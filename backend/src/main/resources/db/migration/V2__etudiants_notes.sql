@@ -27,12 +27,12 @@ create table grade
     score         numeric(5, 2),
     max_score     numeric(5, 2) not null default 20 check (max_score > 0),
     first_seen_at timestamptz   not null,
-    updated_at    timestamptz,
+    updated_at    timestamptz   not null,
     primary key (student_id, evaluation_id),
     constraint chk_score_status check (score is null or status in ('NOTE', 'ABS')),
     constraint chk_valid_score check (0 <= score and score <= max_score),
     constraint chk_note_has_score check (status <> 'NOTE' or score is not null),
-    constraint chk_grade_updated_after_seen check (updated_at is null or updated_at >= first_seen_at)
+    constraint chk_grade_updated_after_seen check (updated_at >= first_seen_at)
 );
 
 create table official_average
@@ -64,3 +64,8 @@ create index idx_grade_evaluation_id on grade (evaluation_id);
 create index idx_official_average_semester_id on official_average (semester_id);
 create index idx_official_average_ue_id on official_average (ue_id);
 create index idx_official_average_module_id on official_average (module_id);
+
+comment on table student is 'Étudiant synchronisé depuis ScoDoc : identité minimale (RGPD), rien d''autre du bulletin.';
+comment on table enrollment is 'Inscription d''un étudiant à un semestre (I inscrit, D démission, DEF défaillant).';
+comment on table grade is 'Note d''un étudiant à une évaluation. score null sauf pour NOTE et ABS.';
+comment on table official_average is 'Moyennes officielles ScoDoc (semestre, UE, module) avec statistiques de promo.';

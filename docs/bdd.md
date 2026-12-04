@@ -43,9 +43,7 @@ erDiagram
     module |o--o{ official_average : ""
     student |o--o| app_user : "compte CAS"
     app_user ||--o| user_settings : ""
-    app_user |o--o{ sync_run : "déclenche"
     app_user |o--o{ audit_log : "acteur"
-    student |o--o{ audit_log : "cible"
 
     academic_year {
         uuid id PK
@@ -125,7 +123,7 @@ erDiagram
         numeric score "null sauf NOTE / ABS"
         numeric max_score
         timestamptz first_seen_at
-        timestamptz updated_at
+        timestamptz updated_at "modifié seulement si la note change"
     }
     official_average {
         uuid id PK
@@ -156,25 +154,22 @@ erDiagram
     sync_run {
         uuid id PK
         text trigger "SCHEDULED | MANUAL"
-        uuid triggered_by FK
+        text triggered_by "identifiant pseudonymisé"
         text status "RUNNING | SUCCESS | PARTIAL | FAILED"
         timestamptz started_at
         timestamptz finished_at
-        int students_synced
-        int grades_created
-        int grades_updated
-        int error_count
-        text error_message
+        int students
+        int grades_upserted
+        int errors
+        text error_summary "ids techniques seulement"
     }
     audit_log {
         uuid id PK
-        timestamptz occurred_at
+        timestamptz at
         uuid actor_user_id FK
-        text actor_role "STUDENT | ADMIN | SYSTEM"
         text action
-        uuid target_student_id FK
-        text request_id
-        text outcome "SUCCESS | DENIED | ERROR"
+        text target "ex. academic_year:2026-2027"
+        jsonb details "sans PII"
     }
 ```
 
@@ -187,7 +182,7 @@ erDiagram
 | `official_average` | `scope` ⇔ présence de `ue_id` / `module_id` ; unicité `nulls not distinct` | Une seule moyenne par portée |
 | `app_user` | `previous_login_at <= last_login_at` (null à la 1re connexion) | Calcul des notes « nouvelles » |
 | `sync_run` | index unique partiel sur `status = 'RUNNING'` | Au plus une synchronisation en cours |
-| `sync_run` | `RUNNING` ⇔ `finished_at` nul ; `SCHEDULED` ⇒ `triggered_by` nul | Cohérence du cycle de vie |
+| `sync_run` | `RUNNING` ⇔ `finished_at` nul | Cohérence du cycle de vie |
 
 ## RGPD : purge annuelle
 
@@ -196,12 +191,12 @@ par des `on delete cascade` : un seul `DELETE FROM academic_year WHERE purge_on 
 supprime semestres, UE, modules, évaluations, étudiants, inscriptions, notes, moyennes,
 **ainsi que les comptes étudiants** (`app_user.student_id on delete cascade`) et leurs préférences.
 
-Ce qui survit volontairement à la purge :
+Le `DELETE` sur `academic_year` ne touche pas :
 
 - les comptes **ADMIN** sans fiche étudiant ;
-- `sync_run` (aucune donnée personnelle ; `triggered_by` passe à null si l'admin est supprimé) ;
-- `audit_log`, dont les liens `actor_user_id` / `target_student_id` passent à null : le journal reste
-  exploitable sans être rattachable à une personne. Il est purgé séparément après
-  `evalio.retention.access-log-days` jours (365 par défaut).
+- `sync_run`, qui ne contient aucune donnée personnelle ;
+- `audit_log`, dont `actor_user_id` passe à null quand le compte est supprimé (`on delete set null`).
 
-`audit_log` et `sync_run` ne contiennent ni nom, ni e-mail, ni NIP, ni adresse IP, ni note.
+Le service de rétention (VEN-293) supprime ensuite les `sync_run` et `audit_log` antérieurs à la date de purge.
+Les deux tables ne contiennent ni nom, ni e-mail, ni NIP, ni adresse IP, ni note : `triggered_by`, `target`
+et `details` ne portent que des identifiants techniques.
