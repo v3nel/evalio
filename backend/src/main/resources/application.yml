@@ -17,6 +17,15 @@ spring:
       include-exception: false
       include-binding-errors: never
 
+server:
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: EVALIO_SESSION
+        http-only: true
+        same-site: lax
+
 configcat:
   sdk-key: ${CONFIGCAT_SDK_KEY:}
   poll-interval-seconds: 60

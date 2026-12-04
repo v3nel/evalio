@@ -10,6 +10,7 @@ import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.RestClient;
@@ -76,6 +77,15 @@ class ActuatorEndpointsTest {
 		ResponseEntity<String> response = getFromManagementAuthenticated("/actuator/info");
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+	}
+
+	@Test
+	void nonHealthEndpointsRequireAuthenticationAndAnswerJson() {
+		ResponseEntity<String> response = getFromManagement("/actuator/prometheus");
+
+		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+		assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+		assertThat(response.getBody()).contains("\"code\":\"UNAUTHENTICATED\"");
 	}
 
 	@Test
