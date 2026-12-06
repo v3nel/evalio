@@ -78,12 +78,7 @@ export function Icon({ name, size = 18, className, alt = '' }: IconProps) {
       role={alt ? 'img' : undefined}
       className={cn('shrink-0', className)}
     >
-      <g
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
+      <g stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         {paths[name]}
       </g>
     </svg>

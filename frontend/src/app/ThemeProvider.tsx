@@ -1,51 +1,49 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import {
-	getInitialTheme,
-	type Theme,
-	THEME_STORAGE_KEY,
-	ThemeContext,
-} from '../lib/theme.ts'
+  getInitialPreference,
+  prefersDark,
+  resolveTheme,
+  type Theme,
+  THEME_STORAGE_KEY,
+  ThemeContext,
+  type ThemePreference,
+} from '@/lib/theme.ts'
 
 interface ThemeProviderProps {
-	children: ReactNode
+  children: ReactNode
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-	const [theme, setThemeState] = useState<Theme>(getInitialTheme)
+  const [preference, setPreferenceState] = useState<ThemePreference>(getInitialPreference)
+  const [systemDark, setSystemDark] = useState(prefersDark)
+  const theme: Theme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference
 
-	useEffect(() => {
-		document.documentElement.classList.toggle('dark', theme === 'dark')
-	}, [theme])
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+  }, [theme])
 
-	useEffect(() => {
-		const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-		const handleChange = (event: MediaQueryListEvent) => {
-			const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-			if (stored !== 'light' && stored !== 'dark') {
-				setThemeState(event.matches ? 'dark' : 'light')
-			}
-		}
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
+    const handleChange = (event: MediaQueryListEvent) => setSystemDark(event.matches)
+    mediaQuery.addEventListener('change', handleChange)
+    return () => mediaQuery.removeEventListener('change', handleChange)
+  }, [])
 
-		mediaQuery.addEventListener('change', handleChange)
-		return () => mediaQuery.removeEventListener('change', handleChange)
-	}, [])
+  const setPreference = useCallback((next: ThemePreference) => {
+    if (next === 'system') window.localStorage.removeItem(THEME_STORAGE_KEY)
+    else window.localStorage.setItem(THEME_STORAGE_KEY, next)
+    setPreferenceState(next)
+  }, [])
 
-	const setTheme = useCallback((nextTheme: Theme) => {
-		window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
-		setThemeState(nextTheme)
-	}, [])
+  const toggleTheme = useCallback(() => {
+    setPreference(resolveTheme(preference) === 'dark' ? 'light' : 'dark')
+  }, [preference, setPreference])
 
-	const toggleTheme = useCallback(() => {
-		setThemeState((current) => {
-			const nextTheme: Theme = current === 'dark' ? 'light' : 'dark'
-			window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme)
-			return nextTheme
-		})
-	}, [])
+  const value = useMemo(
+    () => ({ preference, theme, setPreference, toggleTheme }),
+    [preference, theme, setPreference, toggleTheme],
+  )
 
-	return (
-		<ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
-			{children}
-		</ThemeContext.Provider>
-	)
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
 }

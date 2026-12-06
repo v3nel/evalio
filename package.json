@@ -1,0 +1,21 @@
+{
+  "name": "evalio",
+  "private": true,
+  "type": "module",
+  "description": "Monorepo Evalio : front web (frontend), paquets partagés (packages/*). L'app mobile rejoindra les workspaces sous mobile/.",
+  "workspaces": [
+    "frontend",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "lint": "npm run lint --workspaces --if-present",
+    "format:check": "npm run format:check --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}
