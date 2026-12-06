@@ -1,0 +1,98 @@
+# Production Evalio : PostgreSQL + API Spring Boot + Caddy (TLS, front statique, reverse proxy).
+#
+#   cp .env.prod.example .env.prod      # puis renseigner (jamais commité)
+#   docker compose --env-file .env.prod -f compose.prod.yaml up -d
+#
+# « --env-file » sert à l'interpolation des ${...} ci-dessous (tag, domaine, identifiants Postgres) ; le service
+# api reçoit en plus tout le fichier via env_file. Seul le proxy publie des ports : db et api n'en publient aucun,
+# et le port de management 8081 (Actuator) reste sur le réseau interne.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+name: evalio
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB manquant (lancer avec --env-file .env.prod)}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER manquant}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+    logging: *logging
+    # pas de « ports: » : la base n'est jamais publiée
+
+  api:
+    image: ghcr.io/v3nel/evalio-backend:${EVALIO_TAG:-latest}
+    # Image publiée sur GHCR par .github/workflows/backend-image.yml (tag v*) ; « --build » la reconstruit en local.
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env.prod
+    environment:
+      # Explicite (l'image le fixe aussi) : jamais de profil dev en prod.
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db: { condition: service_healthy }
+    # Système de fichiers en lecture seule : seul /tmp (Tomcat, JVM) est inscriptible.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Laisse le temps à l'arrêt gracieux (spring.lifecycle.timeout-per-shutdown-phase: 30s) avant SIGKILL.
+    stop_grace_period: 40s
+    networks: [backend, edge]
+    logging: *logging
+    # pas de « ports: » non plus : seul le proxy est public. 8080 est joint par Caddy, 8081 (management) par un
+    # éventuel Prometheus attaché au réseau « backend » :
+    #   scrape_configs:
+    #     - job_name: evalio
+    #       metrics_path: /actuator/prometheus
+    #       basic_auth: { username: <SPRING_SECURITY_USER_NAME>, password: <SPRING_SECURITY_USER_PASSWORD> }
+    #       static_configs: [{ targets: ["api:8081"] }]
+
+  proxy:
+    # Caddy + build du front (frontend/Dockerfile), construit par compose sur le serveur.
+    image: evalio-front:${EVALIO_TAG:-latest}
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      EVALIO_DOMAIN: ${EVALIO_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data # certificats et clés ACME : à conserver
+      - caddy_config:/config
+    depends_on: [api]
+    networks: [edge]
+    logging: *logging
+
+networks:
+  # Interne : pas d'accès sortant, seuls api et db s'y parlent (le proxy ne voit jamais la base).
+  backend:
+    internal: true
+  # api <-> proxy, et accès sortant de l'api (ScoDoc, CAS, ConfigCat).
+  edge: {}
+
+volumes:
+  pgdata: {}
+  caddy_data: {}
+  caddy_config: {}

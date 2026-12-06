@@ -1,0 +1,15 @@
+# Le contexte de build n'a besoin que du wrapper Gradle, des scripts de build et de src/.
+build/
+.gradle/
+bin/
+out/
+.idea/
+.vscode/
+*.iml
+.env
+.env.*
+compose.yaml
+skills/
+Dockerfile
+.dockerignore
+**/.DS_Store

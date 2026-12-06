@@ -1,0 +1,11 @@
+# Le build du front n'a besoin que des sources et des manifestes npm.
+node_modules/
+dist/
+dist-ssr/
+.env
+.env.*
+*.local
+skills/
+Dockerfile
+.dockerignore
+**/.DS_Store

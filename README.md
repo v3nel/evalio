@@ -198,6 +198,15 @@ Il y a deux workflows indépendants, déclenchés seulement quand leur dossier c
 - `backend.yml` : build, tests et analyse, sur `backend/**`
 - `frontend.yml` : lint, typecheck, tests et build, sur `frontend/**`
 
+## Production (Docker)
+
+```bash
+cp .env.prod.example .env.prod   # renseigner les secrets (fichier ignoré par git)
+docker compose --env-file .env.prod -f compose.prod.yaml up -d
+```
+
+`compose.prod.yaml` lance PostgreSQL (`db`), l'API (`api`, image `ghcr.io/v3nel/evalio-backend` publiée au tag `v*` par `backend-image.yml`) et Caddy (`proxy`, image construite depuis `frontend/Dockerfile` : build Vite + Caddy) qui gère le TLS, sert le SPA et relaie `/api`, `/login/cas` et `/actuator/health` ([`deploy/Caddyfile`](deploy/Caddyfile)). Seul le proxy publie des ports (80/443) ; la base et le port de management 8081 restent internes.
+
 ## Données personnelles (RGPD)
 
 Les notes sont des **données personnelles**. Le projet applique :
