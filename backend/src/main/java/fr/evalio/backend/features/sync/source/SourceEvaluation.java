@@ -15,7 +15,10 @@ import org.jspecify.annotations.Nullable;
  * @param moduleCode      code du module évalué (voir {@link SourceModule#code()})
  * @param date            date de l'évaluation, absente si elle n'est pas encore planifiée
  * @param coefficient     coefficient de l'évaluation dans son module
- * @param weightByUeCode  poids de l'évaluation vers chaque UE (BUT), indexé par code d'UE
+ * @param weightByUeCode  poids de l'évaluation vers chaque UE (BUT), indexé par code d'UE ; un poids nul
+ *                        signifie que l'évaluation ne compte pas dans cette UE
+ * @param sourceType      type brut côté source, conservé tel quel (pour ScoDoc : 0 normale, 1 rattrapage,
+ *                        2 session 2, 3 bonus)
  */
 public record SourceEvaluation(
 		long externalId,
@@ -24,7 +27,8 @@ public record SourceEvaluation(
 		EvaluationType type,
 		@Nullable LocalDate date,
 		BigDecimal coefficient,
-		Map<String, BigDecimal> weightByUeCode) {
+		Map<String, BigDecimal> weightByUeCode,
+		int sourceType) {
 
 	public SourceEvaluation {
 		Objects.requireNonNull(moduleCode, "moduleCode");

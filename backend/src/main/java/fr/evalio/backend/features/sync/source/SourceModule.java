@@ -12,13 +12,15 @@ import fr.evalio.backend.features.catalog.ModuleKind;
  * @param externalId           id côté source (moduleimpl_id pour ScoDoc)
  * @param code                 code du module, par exemple « R1.01 » ; sert de clé pour les évaluations
  * @param coefficientByUeCode  coefficient du module dans chaque UE à laquelle il contribue, indexé par code d'UE
+ * @param position             ordre d'affichage dans le semestre (ressources puis SAÉ)
  */
 public record SourceModule(
 		long externalId,
 		String code,
 		String title,
 		ModuleKind kind,
-		Map<String, BigDecimal> coefficientByUeCode) {
+		Map<String, BigDecimal> coefficientByUeCode,
+		int position) {
 
 	public SourceModule {
 		Objects.requireNonNull(code, "code");

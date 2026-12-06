@@ -34,7 +34,8 @@
         "label": "Semestre 1",
         "academicYear": "2026-2027",
         "startDate": "2026-09-01",
-        "endDate": "2027-01-31"
+        "endDate": "2027-01-31",
+        "deptAcronym": "INFO"
       },
       "programme": {
         "ues": [
@@ -90,7 +91,8 @@
             "coefficientByUeCode": {
               "UE1.1": 6,
               "UE1.2": 2
-            }
+            },
+            "position": 1
           },
           {
             "externalId": 920102,
@@ -99,7 +101,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE1.1": 4
-            }
+            },
+            "position": 2
           },
           {
             "externalId": 920103,
@@ -109,7 +112,8 @@
             "coefficientByUeCode": {
               "UE1.3": 6,
               "UE1.6": 1
-            }
+            },
+            "position": 3
           },
           {
             "externalId": 920104,
@@ -118,7 +122,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE1.3": 4
-            }
+            },
+            "position": 4
           },
           {
             "externalId": 920105,
@@ -127,7 +132,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE1.4": 4
-            }
+            },
+            "position": 5
           },
           {
             "externalId": 920106,
@@ -136,7 +142,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE1.2": 4
-            }
+            },
+            "position": 6
           },
           {
             "externalId": 920107,
@@ -145,7 +152,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE1.2": 3
-            }
+            },
+            "position": 7
           },
           {
             "externalId": 920108,
@@ -154,7 +162,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE1.5": 4
-            }
+            },
+            "position": 8
           },
           {
             "externalId": 920109,
@@ -163,7 +172,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE1.6": 2
-            }
+            },
+            "position": 9
           },
           {
             "externalId": 920110,
@@ -173,7 +183,8 @@
             "coefficientByUeCode": {
               "UE1.3": 2,
               "UE1.6": 2
-            }
+            },
+            "position": 10
           },
           {
             "externalId": 920201,
@@ -182,7 +193,8 @@
             "kind": "SAE",
             "coefficientByUeCode": {
               "UE1.1": 6
-            }
+            },
+            "position": 11
           },
           {
             "externalId": 920203,
@@ -191,7 +203,8 @@
             "kind": "SAE",
             "coefficientByUeCode": {
               "UE1.3": 8
-            }
+            },
+            "position": 12
           }
         ],
         "evaluations": [
@@ -205,7 +218,8 @@
             "weightByUeCode": {
               "UE1.1": 1,
               "UE1.2": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 930301,
@@ -217,7 +231,8 @@
             "weightByUeCode": {
               "UE1.3": 1,
               "UE1.6": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 930302,
@@ -229,7 +244,8 @@
             "weightByUeCode": {
               "UE1.3": 1,
               "UE1.6": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 930303,
@@ -241,7 +257,8 @@
             "weightByUeCode": {
               "UE1.3": 1,
               "UE1.6": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 930304,
@@ -253,7 +270,8 @@
             "weightByUeCode": {
               "UE1.3": 1,
               "UE1.6": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 930305,
@@ -265,7 +283,8 @@
             "weightByUeCode": {
               "UE1.3": 1,
               "UE1.6": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 930306,
@@ -277,7 +296,8 @@
             "weightByUeCode": {
               "UE1.3": 1,
               "UE1.6": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 930401,
@@ -288,7 +308,8 @@
             "coefficient": 1,
             "weightByUeCode": {
               "UE1.3": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 930501,
@@ -299,7 +320,8 @@
             "coefficient": 1,
             "weightByUeCode": {
               "UE1.4": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 931001,
@@ -311,7 +333,8 @@
             "weightByUeCode": {
               "UE1.3": 1,
               "UE1.6": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 940101,
@@ -322,7 +345,8 @@
             "coefficient": 1,
             "weightByUeCode": {
               "UE1.1": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 940301,
@@ -333,7 +357,8 @@
             "coefficient": 1,
             "weightByUeCode": {
               "UE1.3": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 940302,
@@ -344,7 +369,8 @@
             "coefficient": 1,
             "weightByUeCode": {
               "UE1.3": 1
-            }
+            },
+            "sourceType": 0
           }
         ]
       },
@@ -438,7 +464,8 @@
               "moduleCode": null,
               "value": 12.37,
               "promoAvg": 12.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -446,7 +473,8 @@
               "moduleCode": null,
               "value": 13.5,
               "promoAvg": 12.9,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -454,7 +482,8 @@
               "moduleCode": null,
               "value": 11.2,
               "promoAvg": 11.6,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -462,7 +491,8 @@
               "moduleCode": null,
               "value": 9.42,
               "promoAvg": 11.2,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -470,7 +500,8 @@
               "moduleCode": null,
               "value": 14.1,
               "promoAvg": 13.2,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -478,7 +509,8 @@
               "moduleCode": null,
               "value": 12.8,
               "promoAvg": 13.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -486,7 +518,8 @@
               "moduleCode": null,
               "value": 13.2,
               "promoAvg": 12.8,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -494,7 +527,8 @@
               "moduleCode": "R1.01",
               "value": 14.2,
               "promoAvg": 12.4,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -502,7 +536,8 @@
               "moduleCode": "R1.02",
               "value": 13.8,
               "promoAvg": 12.9,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -510,7 +545,8 @@
               "moduleCode": "R1.03",
               "value": 9.4,
               "promoAvg": 11.8,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -518,7 +554,8 @@
               "moduleCode": "R1.04",
               "value": 10,
               "promoAvg": 11.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -526,7 +563,8 @@
               "moduleCode": "R1.05",
               "value": 14.5,
               "promoAvg": 13.2,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -534,7 +572,8 @@
               "moduleCode": "R1.06",
               "value": 11.2,
               "promoAvg": 11.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -542,7 +581,8 @@
               "moduleCode": "R1.07",
               "value": 12.4,
               "promoAvg": 12.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -550,7 +590,8 @@
               "moduleCode": "R1.08",
               "value": 12.8,
               "promoAvg": 13.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -558,7 +599,8 @@
               "moduleCode": "R1.09",
               "value": 13.2,
               "promoAvg": 13.5,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -566,7 +608,8 @@
               "moduleCode": "R1.10",
               "value": 12,
               "promoAvg": 13.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -574,7 +617,8 @@
               "moduleCode": "SAÉ1.01",
               "value": 14.25,
               "promoAvg": 13.6,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -582,7 +626,8 @@
               "moduleCode": "SAÉ1.03",
               "value": 8.5,
               "promoAvg": 11.4,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             }
           ]
         },
@@ -675,7 +720,8 @@
               "moduleCode": null,
               "value": 12.57,
               "promoAvg": 12.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -683,7 +729,8 @@
               "moduleCode": null,
               "value": 11.75,
               "promoAvg": 12.9,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -691,7 +738,8 @@
               "moduleCode": null,
               "value": 11.17,
               "promoAvg": 11.6,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -699,7 +747,8 @@
               "moduleCode": null,
               "value": 10.8,
               "promoAvg": 11.2,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -707,7 +756,8 @@
               "moduleCode": null,
               "value": 17,
               "promoAvg": 13.2,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -715,7 +765,8 @@
               "moduleCode": null,
               "value": 14,
               "promoAvg": 13.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -723,7 +774,8 @@
               "moduleCode": null,
               "value": 10.8,
               "promoAvg": 12.8,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -731,7 +783,8 @@
               "moduleCode": "R1.01",
               "value": 11,
               "promoAvg": 12.4,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -739,7 +792,8 @@
               "moduleCode": "R1.02",
               "value": 12.5,
               "promoAvg": 12.9,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -747,7 +801,8 @@
               "moduleCode": "R1.03",
               "value": 13,
               "promoAvg": 11.8,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -755,7 +810,8 @@
               "moduleCode": "R1.04",
               "value": 0,
               "promoAvg": 11.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -763,7 +819,8 @@
               "moduleCode": "R1.05",
               "value": 17,
               "promoAvg": 13.2,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -771,7 +828,8 @@
               "moduleCode": "R1.06",
               "value": 9.8,
               "promoAvg": 11.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -779,7 +837,8 @@
               "moduleCode": "R1.07",
               "value": 13.1,
               "promoAvg": 12.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -787,7 +846,8 @@
               "moduleCode": "R1.08",
               "value": 14,
               "promoAvg": 13.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -795,7 +855,8 @@
               "moduleCode": "R1.09",
               "value": 11.5,
               "promoAvg": 13.5,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -803,7 +864,8 @@
               "moduleCode": "R1.10",
               "value": 9,
               "promoAvg": 13.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -811,7 +873,8 @@
               "moduleCode": "SAÉ1.01",
               "value": 12,
               "promoAvg": 13.6,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -819,7 +882,8 @@
               "moduleCode": "SAÉ1.03",
               "value": 15,
               "promoAvg": 11.4,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             }
           ]
         },
@@ -912,7 +976,8 @@
               "moduleCode": null,
               "value": 14.41,
               "promoAvg": 12.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -920,7 +985,8 @@
               "moduleCode": null,
               "value": 16.13,
               "promoAvg": 12.9,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -928,7 +994,8 @@
               "moduleCode": null,
               "value": 15.26,
               "promoAvg": 11.6,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -936,7 +1003,8 @@
               "moduleCode": null,
               "value": 13.47,
               "promoAvg": 11.2,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -944,7 +1012,8 @@
               "moduleCode": null,
               "value": 13.5,
               "promoAvg": 13.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "UE",
@@ -952,7 +1021,8 @@
               "moduleCode": null,
               "value": 12.58,
               "promoAvg": 12.8,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -960,7 +1030,8 @@
               "moduleCode": "R1.01",
               "value": 17,
               "promoAvg": 12.4,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -968,7 +1039,8 @@
               "moduleCode": "R1.02",
               "value": 15,
               "promoAvg": 12.9,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -976,7 +1048,8 @@
               "moduleCode": "R1.03",
               "value": 13.75,
               "promoAvg": 11.8,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -984,7 +1057,8 @@
               "moduleCode": "R1.04",
               "value": 14,
               "promoAvg": 11.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -992,7 +1066,8 @@
               "moduleCode": "R1.06",
               "value": 14.2,
               "promoAvg": 11.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -1000,7 +1075,8 @@
               "moduleCode": "R1.07",
               "value": 15.5,
               "promoAvg": 12.1,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -1008,7 +1084,8 @@
               "moduleCode": "R1.08",
               "value": 13.5,
               "promoAvg": 13.0,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -1016,7 +1093,8 @@
               "moduleCode": "R1.09",
               "value": 12,
               "promoAvg": 13.5,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -1024,7 +1102,8 @@
               "moduleCode": "SAÉ1.01",
               "value": 16,
               "promoAvg": 13.6,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             },
             {
               "scope": "MODULE",
@@ -1032,7 +1111,8 @@
               "moduleCode": "SAÉ1.03",
               "value": 13,
               "promoAvg": 11.4,
-              "promoCount": 108
+              "promoCount": 108,
+              "rank": null
             }
           ]
         }
@@ -1045,7 +1125,8 @@
         "label": "Semestre 2",
         "academicYear": "2026-2027",
         "startDate": "2027-02-01",
-        "endDate": "2027-06-30"
+        "endDate": "2027-06-30",
+        "deptAcronym": "INFO"
       },
       "programme": {
         "ues": [
@@ -1101,7 +1182,8 @@
             "coefficientByUeCode": {
               "UE2.1": 6,
               "UE2.2": 2
-            }
+            },
+            "position": 1
           },
           {
             "externalId": 921103,
@@ -1111,7 +1193,8 @@
             "coefficientByUeCode": {
               "UE2.1": 4,
               "UE2.6": 2
-            }
+            },
+            "position": 2
           },
           {
             "externalId": 921104,
@@ -1120,7 +1203,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE2.3": 4
-            }
+            },
+            "position": 3
           },
           {
             "externalId": 921106,
@@ -1129,7 +1213,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE2.4": 4
-            }
+            },
+            "position": 4
           },
           {
             "externalId": 921110,
@@ -1138,7 +1223,8 @@
             "kind": "RESSOURCE",
             "coefficientByUeCode": {
               "UE2.5": 4
-            }
+            },
+            "position": 5
           },
           {
             "externalId": 921201,
@@ -1147,7 +1233,8 @@
             "kind": "SAE",
             "coefficientByUeCode": {
               "UE2.1": 8
-            }
+            },
+            "position": 6
           }
         ],
         "evaluations": [
@@ -1161,7 +1248,8 @@
             "weightByUeCode": {
               "UE2.1": 1,
               "UE2.2": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 950601,
@@ -1172,7 +1260,8 @@
             "coefficient": 2,
             "weightByUeCode": {
               "UE2.4": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 951001,
@@ -1183,7 +1272,8 @@
             "coefficient": 1,
             "weightByUeCode": {
               "UE2.5": 1
-            }
+            },
+            "sourceType": 0
           },
           {
             "externalId": 960101,
@@ -1194,7 +1284,8 @@
             "coefficient": 1,
             "weightByUeCode": {
               "UE2.1": 1
-            }
+            },
+            "sourceType": 0
           }
         ]
       },

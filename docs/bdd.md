@@ -9,8 +9,9 @@ Hibernate tourne en `ddl-auto: validate` : il ne crée ni ne modifie rien.
 | `V2__etudiants_notes.sql` | Étudiants, inscriptions, notes, moyennes officielles ScoDoc |
 | `V3__comptes.sql` | Comptes applicatifs (CAS) et préférences |
 | `V4__exploitation.sql` | Historique des synchronisations ScoDoc, journal d'audit |
+| `V5__moyennes_promo_facultatives.sql` | `official_average.promo_avg` / `promo_count` deviennent facultatifs : ScoDoc ne les publie que si l'option `show_moypromo` est active (VEN-276) |
 
-> **Règle d'or** : une migration appliquée n'est jamais modifiée. Toute évolution passe par une nouvelle version (`V5__…`).
+> **Règle d'or** : une migration appliquée n'est jamais modifiée. Toute évolution passe par une nouvelle version (`V6__…`).
 
 ## Conventions
 
@@ -133,9 +134,9 @@ erDiagram
         uuid ue_id FK "si scope UE / MODULE_IN_UE"
         uuid module_id FK "si scope MODULE / MODULE_IN_UE"
         numeric value
-        numeric promo_avg
-        int promo_count
-        int rank
+        numeric promo_avg "null si show_moypromo faux (V5)"
+        int promo_count "null si show_moypromo faux (V5)"
+        int rank "null si rang non publié"
     }
     app_user {
         uuid id PK

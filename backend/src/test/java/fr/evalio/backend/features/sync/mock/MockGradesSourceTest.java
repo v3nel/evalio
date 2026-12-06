@@ -183,7 +183,7 @@ class MockGradesSourceTest {
 	@Test
 	void rejectsUnknownSemesterOrStudent() {
 		SourceSemester s1 = semester("S1");
-		SourceSemester unknown = new SourceSemester(1L, "S9", "Semestre 9", "2026-2027", s1.startDate(), s1.endDate());
+		SourceSemester unknown = new SourceSemester(1L, "S9", "Semestre 9", "2026-2027", s1.startDate(), s1.endDate(), "INFO");
 		assertThatThrownBy(() -> source.programme(unknown)).isInstanceOf(IllegalArgumentException.class);
 
 		SourceSemester s2 = semester("S2");

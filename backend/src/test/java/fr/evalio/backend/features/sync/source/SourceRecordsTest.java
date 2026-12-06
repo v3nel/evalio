@@ -24,7 +24,7 @@ class SourceRecordsTest {
 	@Test
 	void recordsAreImmutableCopies() {
 		Map<String, BigDecimal> coefficients = new HashMap<>(Map.of("UE1.1", BigDecimal.ONE));
-		SourceModule module = new SourceModule(1, "R1.01", "Initiation", ModuleKind.RESSOURCE, coefficients);
+		SourceModule module = new SourceModule(1, "R1.01", "Initiation", ModuleKind.RESSOURCE, coefficients, 1);
 		coefficients.put("UE1.2", BigDecimal.TEN);
 		assertThat(module.coefficientByUeCode()).containsOnlyKeys("UE1.1");
 
@@ -48,22 +48,32 @@ class SourceRecordsTest {
 
 	@Test
 	void averageCodesFollowScope() {
-		assertThatCode(() -> new SourceAverage(AverageScope.SEMESTER, null, null, BigDecimal.TEN, null, null))
+		assertThatCode(() -> new SourceAverage(AverageScope.SEMESTER, null, null, BigDecimal.TEN, null, null, null))
 			.doesNotThrowAnyException();
-		assertThatCode(() -> new SourceAverage(AverageScope.MODULE_IN_UE, "UE1.1", "R1.01", BigDecimal.TEN, null, null))
+		assertThatCode(() -> new SourceAverage(AverageScope.MODULE_IN_UE, "UE1.1", "R1.01", BigDecimal.TEN, null, null, null))
 			.doesNotThrowAnyException();
-		assertThatThrownBy(() -> new SourceAverage(AverageScope.UE, null, null, BigDecimal.TEN, null, null))
+		assertThatThrownBy(() -> new SourceAverage(AverageScope.UE, null, null, BigDecimal.TEN, null, null, null))
 			.isInstanceOf(IllegalArgumentException.class);
-		assertThatThrownBy(() -> new SourceAverage(AverageScope.SEMESTER, "UE1.1", null, BigDecimal.TEN, null, null))
+		assertThatThrownBy(() -> new SourceAverage(AverageScope.SEMESTER, "UE1.1", null, BigDecimal.TEN, null, null, null))
 			.isInstanceOf(IllegalArgumentException.class);
-		assertThatThrownBy(() -> new SourceAverage(AverageScope.MODULE, "UE1.1", "R1.01", BigDecimal.TEN, null, null))
+		assertThatThrownBy(() -> new SourceAverage(AverageScope.MODULE, "UE1.1", "R1.01", BigDecimal.TEN, null, null, null))
+			.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void averageRankAndPromoCountMustBePlausible() {
+		assertThatCode(() -> new SourceAverage(AverageScope.SEMESTER, null, null, BigDecimal.TEN, BigDecimal.ONE, 0, 1))
+			.doesNotThrowAnyException();
+		assertThatThrownBy(() -> new SourceAverage(AverageScope.SEMESTER, null, null, BigDecimal.TEN, null, -1, null))
+			.isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> new SourceAverage(AverageScope.SEMESTER, null, null, BigDecimal.TEN, null, null, 0))
 			.isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test
 	void semesterMustStartBeforeItEnds() {
 		LocalDate day = LocalDate.of(2026, 9, 1);
-		assertThatThrownBy(() -> new SourceSemester(1, "S1", "Semestre 1", "2026-2027", day, day))
+		assertThatThrownBy(() -> new SourceSemester(1, "S1", "Semestre 1", "2026-2027", day, day, "INFO"))
 			.isInstanceOf(IllegalArgumentException.class);
 	}
 

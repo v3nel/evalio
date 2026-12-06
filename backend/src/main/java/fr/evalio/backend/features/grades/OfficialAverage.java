@@ -57,17 +57,19 @@ public class OfficialAverage {
 	@Column(name = "value", nullable = false, precision = 5, scale = 2)
 	private BigDecimal value;
 
-	@Column(name = "promo_avg", nullable = false, precision = 5, scale = 2)
+	/** Absente si ScoDoc ne publie pas la moyenne de promo (option {@code show_moypromo}, V5). */
+	@Column(name = "promo_avg", precision = 5, scale = 2)
 	private BigDecimal promoAvg;
 
-	@Column(name = "promo_count", nullable = false)
-	private int promoCount;
+	/** Absent si ScoDoc ne publie pas l'effectif de la promo (option {@code show_moypromo}, V5). */
+	@Column(name = "promo_count")
+	private Integer promoCount;
 
 	@Column(name = "rank")
 	private Integer rank;
 
 	public OfficialAverage(Student student, Semester semester, AverageScope scope, Ue ue, Module module,
-			BigDecimal value, BigDecimal promoAvg, int promoCount, Integer rank) {
+			BigDecimal value, BigDecimal promoAvg, Integer promoCount, Integer rank) {
 		this.student = student;
 		this.semester = semester;
 		this.scope = scope;

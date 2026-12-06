@@ -8,7 +8,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * Bloc {@code "semestre"} du bulletin : moyenne générale et crédits.
  * <p>
- * Le rang, les groupes et les absences ne sont volontairement pas repris (minimisation).
+ * Les groupes et les absences ne sont volontairement pas repris (minimisation). Le rang l'est, car il
+ * est publié à l'étudiant quand l'option {@code show_rangs} est active.
+ *
+ * @param rang rang de l'étudiant dans le semestre et effectif classé
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record SemestreBulletinDto(
@@ -17,5 +20,6 @@ public record SemestreBulletinDto(
 		@JsonProperty("date_debut") LocalDate dateDebut,
 		@JsonProperty("date_fin") LocalDate dateFin,
 		NoteDto notes,
-		@JsonProperty("ECTS") EctsDto ects) {
+		@JsonProperty("ECTS") EctsDto ects,
+		RangDto rang) {
 }

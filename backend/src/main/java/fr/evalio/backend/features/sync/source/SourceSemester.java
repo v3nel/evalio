@@ -10,6 +10,7 @@ import java.util.Objects;
  * @param code         code court, par exemple « S1 »
  * @param label        libellé affiché, par exemple « Semestre 1 »
  * @param academicYear année universitaire, par exemple « 2026-2027 »
+ * @param deptAcronym  acronyme du département qui porte le semestre, par exemple « INFO »
  */
 public record SourceSemester(
 		long externalId,
@@ -17,7 +18,8 @@ public record SourceSemester(
 		String label,
 		String academicYear,
 		LocalDate startDate,
-		LocalDate endDate) {
+		LocalDate endDate,
+		String deptAcronym) {
 
 	public SourceSemester {
 		Objects.requireNonNull(code, "code");
@@ -25,6 +27,7 @@ public record SourceSemester(
 		Objects.requireNonNull(academicYear, "academicYear");
 		Objects.requireNonNull(startDate, "startDate");
 		Objects.requireNonNull(endDate, "endDate");
+		Objects.requireNonNull(deptAcronym, "deptAcronym");
 		if (!startDate.isBefore(endDate)) {
 			throw new IllegalArgumentException("Le semestre " + code + " doit commencer avant de finir");
 		}

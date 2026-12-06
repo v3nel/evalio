@@ -21,10 +21,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class BulletinDtoTest {
 
 	private static final List<Class<?>> ALL_DTOS = List.of(
-			BulletinDto.class, BulletinOptionsDto.class, EctsDto.class, EtudiantDto.class,
-			EvaluationBulletinDto.class, FormSemestreDto.class, FormSemestreParcoursDto.class,
+			BulletinDto.class, BulletinOptionsDto.class, DepartementDto.class, EctsDto.class, EtudiantDto.class,
+			EvaluationBulletinDto.class, FormSemestreDto.class, FormSemestreParcoursDto.class, GroupeDto.class,
 			ModuleBulletinDto.class, ModuleUeCoefDto.class, NoteDto.class, ProgrammeDto.class,
-			ProgrammeModuleDto.class, ProgrammeModuleImplDto.class, ProgrammeUeDto.class,
+			ProgrammeModuleDto.class, ProgrammeModuleImplDto.class, ProgrammeUeDto.class, RangDto.class,
 			SemestreBulletinDto.class, TokenDto.class, UeBulletinDto.class, UeModuleCoefDto.class);
 
 	@Autowired
@@ -51,6 +51,7 @@ class BulletinDtoTest {
 		assertThat(semestre.notes()).isEqualTo(new NoteDto("05.31", "05.31", "14.36", "09.78"));
 		assertThat(semestre.ects().total()).isEqualByComparingTo("30");
 		assertThat(semestre.dateDebut()).hasToString("2021-09-01");
+		assertThat(semestre.rang()).isEqualTo(new RangDto("10", 10));
 
 		assertThat(bulletin.ues()).containsOnlyKeys("RT1.1", "RT2.1", "RT3.1");
 		assertThat(bulletin.ues().keySet()).containsExactly("RT1.1", "RT2.1", "RT3.1");
@@ -58,6 +59,9 @@ class BulletinDtoTest {
 		assertThat(ue.id()).isEqualTo(1);
 		assertThat(ue.titre()).isEqualTo("Administrer les réseaux et l’Internet");
 		assertThat(ue.moyenne().value()).isEqualTo("03.73");
+		assertThat(ue.moyenne().moy()).isEqualTo("09.87");
+		assertThat(ue.moyenne().rang()).isEqualTo("10");
+		assertThat(ue.moyenne().total()).isEqualTo(16);
 		assertThat(ue.bonus()).isEqualTo("00.00");
 		assertThat(ue.ects().total()).isEqualByComparingTo("12");
 		assertThat(ue.ressources().get("R101")).isEqualTo(new UeModuleCoefDto(1, new BigDecimal("12.0"), "~"));
@@ -76,7 +80,8 @@ class BulletinDtoTest {
 		assertThat(evaluation.evaluationType()).isZero();
 		assertThat(evaluation.date()).isNull();
 		assertThat(evaluation.note()).isEqualTo(new NoteDto("~", "~", "~", "~"));
-		assertThat(evaluation.poids()).containsEntry("RT1.1", 1.0).hasSize(3);
+		assertThat(evaluation.poids()).containsOnlyKeys("RT1.1", "RT2.1", "RT3.1");
+		assertThat(evaluation.poids().get("RT1.1")).isInstanceOf(BigDecimal.class).isEqualByComparingTo("1");
 
 		assertThat(bulletin.saes()).containsKeys("SAE11", "SAE12");
 		assertThat(bulletin.saes().get("SAE11").evaluations()).isNotNull();
@@ -129,6 +134,22 @@ class BulletinDtoTest {
 		assertThat(ALL_DTOS).allSatisfy(type -> assertThat(type.isAnnotationPresent(
 				JsonIgnoreProperties.class)).as(type.getSimpleName()).isTrue());
 		assertThat(components).noneMatch(component -> forbidden.stream().anyMatch(component::contains));
+	}
+
+	@Test
+	void readsGroupsOfEnrolledStudentsAndDepartmentOfSemester() throws Exception {
+		EtudiantDto etudiant = jsonMapper.readValue("""
+				{"id": 3, "code_nip": "N3", "nom": "B", "prenom": "A",
+				 "groups": [{"partition_name": null, "group_name": null, "numero": 0},
+				            {"partition_name": "TD", "group_name": "S4", "numero": 1, "group_id": 7}]}
+				""", EtudiantDto.class);
+		FormSemestreDto semestre = jsonMapper.readValue("""
+				{"id": 1, "semestre_id": 1, "etat": true,
+				 "departement": {"id": 1, "acronym": "INFO", "dept_name": "Informatique"}}
+				""", FormSemestreDto.class);
+
+		assertThat(etudiant.groups()).containsExactly(new GroupeDto(null, null), new GroupeDto("TD", "S4"));
+		assertThat(semestre.departement().acronym()).isEqualTo("INFO");
 	}
 
 	@Test
