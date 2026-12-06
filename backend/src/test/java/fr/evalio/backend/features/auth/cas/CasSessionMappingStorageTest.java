@@ -53,4 +53,25 @@ class CasSessionMappingStorageTest {
 		assertThat(storage.size()).isZero();
 	}
 
+	@Test
+	void forgetRemovesTheEntryBeforeALocalLogout() {
+		MockHttpSession session = new MockHttpSession();
+		storage.addSessionById("ST-1", session);
+		session.changeSessionId();
+
+		storage.forget(session);
+
+		assertThat(storage.size()).isZero();
+	}
+
+	@Test
+	void forgetIgnoresAnAlreadyInvalidatedSession() {
+		MockHttpSession session = new MockHttpSession();
+		session.invalidate();
+
+		storage.forget(session);
+
+		assertThat(storage.size()).isZero();
+	}
+
 }

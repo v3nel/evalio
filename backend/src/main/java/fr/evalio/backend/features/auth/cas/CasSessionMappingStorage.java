@@ -48,9 +48,24 @@ public class CasSessionMappingStorage implements SessionMappingStorage, HttpSess
 
 	@Override
 	public void sessionDestroyed(HttpSessionEvent event) {
-		HttpSession session = event.getSession();
-		if (session.getAttribute(TICKET_ATTRIBUTE) instanceof String ticket) {
-			sessionsByTicket.remove(ticket, session);
+		forget(event.getSession());
+	}
+
+	/**
+	 * Retire l'entrée de cette session, si elle en a une. Appelé à la destruction de la session (déconnexion,
+	 * inactivité, durée maximale, Single Logout) et, par {@link CasLogoutHandler}, juste avant la déconnexion locale.
+	 */
+	void forget(HttpSession session) {
+		Object ticket;
+		try {
+			ticket = session.getAttribute(TICKET_ATTRIBUTE);
+		}
+		catch (IllegalStateException invalidated) {
+			// Session déjà invalidée : son entrée a été retirée par sessionDestroyed().
+			return;
+		}
+		if (ticket instanceof String mappingId) {
+			sessionsByTicket.remove(mappingId, session);
 		}
 	}
 

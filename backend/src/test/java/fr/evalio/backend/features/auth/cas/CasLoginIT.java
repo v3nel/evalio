@@ -39,6 +39,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -68,6 +69,10 @@ class CasLoginIT {
 
 	private static final String TICKET = "ST-1-c2VjcmV0LXRpY2tldA";
 
+	/** Retour après déconnexion de l'ENT : la racine d'Evalio (même origine que l'URL de service). */
+	private static final String ENT_LOGOUT_URL = CAS_SERVER_URL + "/logout?service="
+			+ URLEncoder.encode("https://evalio.example.org/", StandardCharsets.UTF_8);
+
 	private static final String CAS_UID = "cmartin";
 
 	@MockitoBean
@@ -78,6 +83,9 @@ class CasLoginIT {
 
 	@Autowired
 	private ApplicationContext context;
+
+	@Autowired
+	private CasSessionMappingStorage sessionMappingStorage;
 
 	@Test
 	void validTicketOpensSessionAndRedirects(CapturedOutput output) throws Exception {
@@ -169,6 +177,35 @@ class CasLoginIT {
 
 		assertThat(session.isInvalid()).isTrue();
 		mockMvc.perform(get("/api/me").session(session)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void localLogoutForgetsTheCasTicketAndGivesTheEntLogoutUrl() throws Exception {
+		String ticket = "ST-2-bG9jYWwtbG9nb3V0";
+		when(ticketValidator.validate(eq(ticket), anyString())).thenReturn(new AssertionImpl(CAS_UID));
+		MockHttpSession session = startLogin("/");
+		int before = sessionMappingStorage.size();
+		mockMvc.perform(callback(ticket).session(session))
+			.andExpect(status().isFound());
+		assertThat(sessionMappingStorage.size()).isEqualTo(before + 1);
+
+		mockMvc.perform(post("/api/auth/logout").session(session).with(csrf()))
+			.andExpect(status().isNoContent())
+			.andExpect(header().string(CasLogoutHandler.LOGOUT_URL_HEADER, ENT_LOGOUT_URL));
+
+		assertThat(session.isInvalid()).isTrue();
+		// Pas de fuite : l'entrée ticket → session du Single Logout a été retirée.
+		assertThat(sessionMappingStorage.size()).isEqualTo(before);
+		assertThat(sessionMappingStorage.removeSessionByMappingId(ticket)).isNull();
+		mockMvc.perform(get("/api/me").session(session)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void anonymousLogoutAlsoGivesTheEntLogoutUrl() throws Exception {
+		// La session ENT peut survivre à celle d'Evalio (expirée) : le front doit pouvoir la fermer quand même.
+		mockMvc.perform(post("/api/auth/logout").with(csrf()))
+			.andExpect(status().isNoContent())
+			.andExpect(header().string(CasLogoutHandler.LOGOUT_URL_HEADER, ENT_LOGOUT_URL));
 	}
 
 	@Test

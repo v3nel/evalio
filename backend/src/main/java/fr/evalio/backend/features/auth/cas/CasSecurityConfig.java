@@ -1,6 +1,9 @@
 package fr.evalio.backend.features.auth.cas;
 
 import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.net.URLConnection;
 import java.time.Duration;
 import java.util.List;
@@ -88,7 +91,19 @@ public class CasSecurityConfig {
 			CasSessionMappingStorage casSessionMappingStorage, EvalioProperties props) {
 		return new CasLoginConfigurer(serviceProperties,
 				casAuthenticationProvider(serviceProperties, ticketValidator, casUserDetailsService, props),
-				casSessionMappingStorage);
+				casSessionMappingStorage, new CasLogoutHandler(casLogoutUrl(props), casSessionMappingStorage));
+	}
+
+	/**
+	 * URL de déconnexion de l'ENT : {@code <server-url>/logout?service=<racine d'Evalio>}. La racine est déduite de
+	 * {@code service-url} (même origine, chemin {@code /}) : le CAS n'y renvoie le navigateur que si le service est
+	 * autorisé et si la redirection après déconnexion est activée côté serveur CAS ({@code followServiceRedirects}) ;
+	 * sinon il affiche sa propre page « vous êtes déconnecté ». Pas {@code /login/cas} : sans ticket, ce retour
+	 * finirait en échec de connexion.
+	 */
+	static String casLogoutUrl(EvalioProperties props) {
+		String evalioRoot = URI.create(props.cas().serviceUrl()).resolve("/").toString();
+		return serverUrl(props) + "/logout?service=" + URLEncoder.encode(evalioRoot, StandardCharsets.UTF_8);
 	}
 
 	/**

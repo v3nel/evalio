@@ -5,6 +5,7 @@ import java.security.Principal;
 import fr.evalio.backend.common.error.ProblemDetailAccessDeniedHandler;
 import fr.evalio.backend.common.error.ProblemDetailAuthenticationEntryPoint;
 import fr.evalio.backend.config.SecurityConfig;
+import fr.evalio.backend.config.TimeConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -23,6 +24,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = { DevLoginController.class, DevLoginControllerTest.WhoAmIController.class })
 @Import({
 		SecurityConfig.class,
+		TimeConfig.class,
 		ProblemDetailAuthenticationEntryPoint.class,
 		ProblemDetailAccessDeniedHandler.class,
 		DevLoginControllerTest.WhoAmIController.class

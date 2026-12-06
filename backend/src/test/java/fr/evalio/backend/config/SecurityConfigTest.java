@@ -35,6 +35,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = { SecurityConfigTest.SecuredTestController.class, CsrfController.class })
 @Import({
 		SecurityConfig.class,
+		TimeConfig.class,
 		ProblemDetailAuthenticationEntryPoint.class,
 		ProblemDetailAccessDeniedHandler.class,
 		SecurityConfigTest.SecuredTestController.class

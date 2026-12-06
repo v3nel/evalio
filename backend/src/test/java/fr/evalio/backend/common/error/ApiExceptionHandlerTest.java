@@ -3,6 +3,7 @@ package fr.evalio.backend.common.error;
 import java.net.URI;
 import java.util.Set;
 
+import fr.evalio.backend.config.TimeConfig;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Valid;
@@ -54,6 +55,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WebMvcTest(controllers = ApiExceptionHandlerTest.ErrorTestController.class)
 @Import({
 		ApiExceptionHandler.class,
+		TimeConfig.class,
 		ProblemDetailAuthenticationEntryPoint.class,
 		ProblemDetailAccessDeniedHandler.class,
 		ApiExceptionHandlerTest.ErrorTestController.class,

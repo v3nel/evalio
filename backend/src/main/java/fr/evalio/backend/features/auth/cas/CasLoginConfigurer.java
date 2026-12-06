@@ -8,6 +8,7 @@ import org.springframework.security.cas.authentication.CasAuthenticationProvider
 import org.springframework.security.cas.web.CasAuthenticationFilter;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.LogoutConfigurer;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfFilter;
@@ -17,7 +18,7 @@ import org.springframework.util.Assert;
 /**
  * Branche le CAS dans la chaîne de sécurité de l'API ({@code http.with(casLoginConfigurer, ...)} dans
  * {@code SecurityConfig}) : {@link CasAuthenticationFilter} sur {@code GET /login/cas} et
- * {@link CasSingleLogoutFilter}.
+ * {@link CasSingleLogoutFilter}, et ajoute {@link CasLogoutHandler} à la déconnexion locale.
  *
  * <p>
  * Un configurer plutôt qu'un simple {@code http.addFilter(...)} pour récupérer, au moment de {@link #configure},
@@ -35,11 +36,26 @@ public final class CasLoginConfigurer extends AbstractHttpConfigurer<CasLoginCon
 
 	private final SessionMappingStorage sessionMappingStorage;
 
+	private final CasLogoutHandler logoutHandler;
+
 	CasLoginConfigurer(ServiceProperties serviceProperties, CasAuthenticationProvider authenticationProvider,
-			SessionMappingStorage sessionMappingStorage) {
+			SessionMappingStorage sessionMappingStorage, CasLogoutHandler logoutHandler) {
 		this.serviceProperties = serviceProperties;
 		this.authenticationProvider = authenticationProvider;
 		this.sessionMappingStorage = sessionMappingStorage;
+		this.logoutHandler = logoutHandler;
+	}
+
+	/**
+	 * Dans {@code init()} et non {@code configure()} : le {@code LogoutFilter} est construit pendant le
+	 * {@code configure()} du {@link LogoutConfigurer}, qui précède celui-ci (configurer ajouté plus tôt).
+	 */
+	@Override
+	@SuppressWarnings("unchecked")
+	public void init(HttpSecurity http) {
+		LogoutConfigurer<HttpSecurity> logout = http.getConfigurer(LogoutConfigurer.class);
+		Assert.state(logout != null, "logout() doit être configuré dans la chaîne qui porte le CAS");
+		logout.addLogoutHandler(logoutHandler);
 	}
 
 	@Override
