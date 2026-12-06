@@ -1,3 +1,9 @@
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+
 spring:
   docker:
     compose:
@@ -15,6 +21,8 @@ evalio:
     enabled: ${EVALIO_CAS_ENABLED:true}
     server-url: ${EVALIO_CAS_SERVER_URL:}
     service-url: ${EVALIO_CAS_SERVICE_URL:}
+    # Pas de valeur par défaut : le démarrage échoue si EVALIO_CAS_KEY n'est pas fourni.
+    key: ${EVALIO_CAS_KEY}
   scodoc:
     base-url: ${EVALIO_SCODOC_BASE_URL:}
     dept: ${EVALIO_SCODOC_DEPT:}

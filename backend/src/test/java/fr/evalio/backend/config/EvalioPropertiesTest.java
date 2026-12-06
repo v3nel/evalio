@@ -19,7 +19,8 @@ class EvalioPropertiesTest {
 	private static final String[] VALID_PROPERTIES = {
 			"evalio.cas.enabled=true",
 			"evalio.cas.server-url=https://cas.umontpellier.fr/cas",
-			"evalio.cas.service-url=https://evalio.example.org/api/auth/cas/callback",
+			"evalio.cas.service-url=https://evalio.example.org/login/cas",
+			"evalio.cas.key=test-only-key",
 			"evalio.scodoc.base-url=https://scodoc.example.org",
 			"evalio.scodoc.dept=INFO",
 			"evalio.scodoc.username=svc-evalio",
@@ -40,7 +41,9 @@ class EvalioPropertiesTest {
 
 			assertThat(props.cas().enabled()).isTrue();
 			assertThat(props.cas().serverUrl()).isEqualTo("https://cas.umontpellier.fr/cas");
-			assertThat(props.cas().serviceUrl()).isEqualTo("https://evalio.example.org/api/auth/cas/callback");
+			assertThat(props.cas().serviceUrl()).isEqualTo("https://evalio.example.org/login/cas");
+			assertThat(props.cas().key()).isEqualTo("test-only-key");
+			assertThat(props.cas().validationTimeout()).isEqualTo(Duration.ofSeconds(5));
 			assertThat(props.scodoc().baseUrl()).isEqualTo("https://scodoc.example.org");
 			assertThat(props.scodoc().dept()).isEqualTo("INFO");
 			assertThat(props.scodoc().username()).isEqualTo("svc-evalio");
@@ -63,6 +66,24 @@ class EvalioPropertiesTest {
 				EvalioProperties.Scodoc scodoc = context.getBean(EvalioProperties.class).scodoc();
 				assertThat(scodoc.connectTimeout()).isEqualTo(Duration.ofSeconds(2));
 				assertThat(scodoc.readTimeout()).isEqualTo(Duration.ofMillis(500));
+			});
+	}
+
+	@Test
+	void bindsCasValidationTimeout() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.cas.validation-timeout=2s")
+			.run(context -> assertThat(context.getBean(EvalioProperties.class).cas().validationTimeout())
+				.isEqualTo(Duration.ofSeconds(2)));
+	}
+
+	@Test
+	void failsWhenCasKeyIsBlank() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.cas.key=")
+			.run(context -> {
+				assertThat(context).hasFailed();
+				assertThat(context.getStartupFailure()).hasRootCauseInstanceOf(BindValidationException.class);
 			});
 	}
 

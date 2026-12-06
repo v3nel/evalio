@@ -10,10 +10,14 @@ spring:
 evalio:
   # Source des notes : données factices de src/main/resources/mock (MockGradesSource)
   grades-source: mock
+  cors:
+    # Origines explicites (jamais "*") autorisées à appeler l'API avec cookies si le front n'utilise pas le proxy Vite.
+    allowed-origins: ${EVALIO_CORS_ALLOWED_ORIGINS:http://localhost:5173}
   cas:
     enabled: ${EVALIO_CAS_ENABLED:false}
     server-url: ${EVALIO_CAS_SERVER_URL:http://localhost:8080/cas-dev}
-    service-url: ${EVALIO_CAS_SERVICE_URL:http://localhost:8080/api/auth/cas/callback}
+    service-url: ${EVALIO_CAS_SERVICE_URL:http://localhost:8080/login/cas}
+    key: ${EVALIO_CAS_KEY:dev-only-key}
   scodoc:
     base-url: ${EVALIO_SCODOC_BASE_URL:http://localhost:8089}
     dept: ${EVALIO_SCODOC_DEPT:INFO}

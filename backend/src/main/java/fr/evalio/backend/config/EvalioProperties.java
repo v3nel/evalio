@@ -21,10 +21,22 @@ public record EvalioProperties(
 		@NotNull @Valid Sync sync,
 		@NotNull @Valid Retention retention) {
 
+	/**
+	 * CAS de l'ENT.
+	 *
+	 * @param enabled active le login CAS ({@code /api/auth/cas/login} et {@code /login/cas})
+	 * @param serverUrl préfixe du serveur CAS, ex. {@code https://cas.umontpellier.fr/cas}
+	 * @param serviceUrl URL de retour enregistrée auprès du CAS, identique à la validation, ex.
+	 * {@code https://evalio.example.org/login/cas}
+	 * @param key secret du {@code CasAuthenticationProvider} (variable {@code EVALIO_CAS_KEY}, obligatoire en prod)
+	 * @param validationTimeout délai maximal (connexion et lecture) de l'appel serveur à serveur qui valide le ticket
+	 */
 	public record Cas(
 			boolean enabled,
 			@NotBlank String serverUrl,
-			@NotBlank String serviceUrl) {
+			@NotBlank String serviceUrl,
+			@NotBlank String key,
+			@DefaultValue("5s") @NotNull Duration validationTimeout) {
 	}
 
 	public record Scodoc(
