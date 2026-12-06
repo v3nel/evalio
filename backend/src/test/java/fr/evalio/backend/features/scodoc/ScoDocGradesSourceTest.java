@@ -135,7 +135,7 @@ class ScoDocGradesSourceTest {
 
 	private static EvalioProperties properties(String dept) {
 		return new EvalioProperties(
-				new EvalioProperties.Cas(false, "http://cas", "http://service"),
+				new EvalioProperties.Cas(false, "http://cas", "http://service", "test-key", Duration.ofSeconds(5)),
 				new EvalioProperties.Scodoc("http://scodoc", dept, "", "", Duration.ofSeconds(5), Duration.ofSeconds(30)),
 				new EvalioProperties.Privacy(5),
 				new EvalioProperties.Sync(false, "0 0 4 * * *"),
