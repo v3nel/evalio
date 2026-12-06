@@ -4,6 +4,8 @@ import java.util.List;
 
 import fr.evalio.backend.common.error.ProblemDetailAccessDeniedHandler;
 import fr.evalio.backend.common.error.ProblemDetailAuthenticationEntryPoint;
+import fr.evalio.backend.features.auth.cas.CasLoginConfigurer;
+import fr.evalio.backend.features.auth.cas.CasLoginController;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -11,6 +13,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -40,6 +43,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * front suivrait la redirection vers le CAS et recevrait du HTML cross-origin inexploitable).</li>
  * <li>Session par cookie ({@code EVALIO_SESSION}, voir {@code application.yml}), CSRF « SPA » : cookie
  * {@code XSRF-TOKEN} lisible en JS, recopié dans l'en-tête {@code X-XSRF-TOKEN}.</li>
+ * <li>Login CAS de l'ENT ({@code /api/auth/cas/login}, retour sur {@code /login/cas}) branché via
+ * {@link CasLoginConfigurer} quand {@code evalio.cas.enabled=true}.</li>
  * </ul>
  */
 @Configuration
@@ -94,14 +99,16 @@ public class SecurityConfig {
 			ProblemDetailAccessDeniedHandler accessDeniedHandler,
 			SessionRegistry sessionRegistry,
 			Environment environment,
-			ObjectProvider<UrlBasedCorsConfigurationSource> corsConfigurationSource) throws Exception {
+			ObjectProvider<UrlBasedCorsConfigurationSource> corsConfigurationSource,
+			ObjectProvider<CasLoginConfigurer> casLoginConfigurer) throws Exception {
 		boolean devLoginEnabled = environment.matchesProfiles(DEV_LOGIN_PROFILES);
 
 		http
 			.authorizeHttpRequests(a -> {
 				// Les erreurs relayées vers /error par le conteneur ne doivent pas se transformer en 401/403.
 				a.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
-				a.requestMatchers("/api/auth/cas/login", "/login/cas", "/api/auth/csrf").permitAll();
+				a.requestMatchers(CasLoginController.LOGIN_PATH, CasLoginConfigurer.CALLBACK_PATH, "/api/auth/csrf")
+					.permitAll();
 				if (devLoginEnabled) {
 					a.requestMatchers("/api/dev/**").permitAll();
 				}
@@ -133,6 +140,13 @@ public class SecurityConfig {
 					.includeSubDomains(true)
 					.maxAgeInSeconds(31_536_000))
 				.permissionsPolicyHeader(p -> p.policy(PERMISSIONS_POLICY)));
+
+		// Filtre CAS (GET /login/cas?ticket=...) et Single Logout, avec la stratégie de session ci-dessus
+		// (changeSessionId, maximumSessions). Absent si evalio.cas.enabled=false : /login/cas n'authentifie alors rien.
+		CasLoginConfigurer cas = casLoginConfigurer.getIfAvailable();
+		if (cas != null) {
+			http.with(cas, Customizer.withDefaults());
+		}
 
 		UrlBasedCorsConfigurationSource cors = corsConfigurationSource.getIfAvailable();
 		if (cors != null) {
