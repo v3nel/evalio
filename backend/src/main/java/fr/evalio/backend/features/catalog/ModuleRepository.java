@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -31,4 +32,24 @@ public interface ModuleRepository extends JpaRepository<Module, UUID> {
 			""")
 	List<Module> findBySemesterForStudent(@Param("semesterId") UUID semesterId, @Param("studentId") UUID studentId);
 
+	/** Pour la synchronisation uniquement : tous les modules du semestre, y compris ceux d'un run précédent. */
+	@Query("""
+			select new fr.evalio.backend.features.catalog.CatalogRef(m.id, m.scodocModuleimplId, m.code)
+			from Module m where m.semester.id = :semesterId
+			""")
+	List<CatalogRef> findRefsBySemester(@Param("semesterId") UUID semesterId);
+
+	/** Upsert idempotent (issue 11) : réécrit la ligne seulement si une valeur a changé. */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = """
+			insert into module (id, semester_id, scodoc_moduleimpl_id, code, title, kind, position)
+			values (gen_random_uuid(), :semesterId, :moduleimplId, :code, :title, :kind, cast(:position as int))
+			on conflict (semester_id, scodoc_moduleimpl_id) do update
+			  set code = excluded.code, title = excluded.title, kind = excluded.kind, position = excluded.position
+			  where (module.code, module.title, module.kind, module.position)
+			        is distinct from (excluded.code, excluded.title, excluded.kind, excluded.position)
+			""", nativeQuery = true)
+	int upsert(@Param("semesterId") UUID semesterId, @Param("moduleimplId") long moduleimplId,
+			@Param("code") String code, @Param("title") String title, @Param("kind") String kind,
+			@Param("position") Integer position);
 }
