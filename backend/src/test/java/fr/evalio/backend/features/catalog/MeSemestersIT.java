@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.aMapWithSize;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
@@ -39,10 +40,12 @@ class MeSemestersIT extends AbstractMeIT {
 			.andExpect(jsonPath("$[*].id").value(contains(semesterShared.toString(), semesterOnlyA.toString())))
 			.andExpect(jsonPath("$[*].code").value(contains("S1", "S2")));
 
-		// B : S1 (partagé avec A) et S3 ; jamais S2.
+		// B : S1 (partagé avec A) et S3 ; jamais S2. S1 et S3 ont la même date de début : leur ordre relatif (départagé
+		// par l'uuid, aléatoire) n'est pas garanti, d'où containsInAnyOrder.
 		mockMvc.perform(get(PATH).with(asStudent(b)))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$[*].id").value(contains(semesterShared.toString(), semesterOnlyB.toString())));
+			.andExpect(jsonPath("$[*].id")
+				.value(containsInAnyOrder(semesterShared.toString(), semesterOnlyB.toString())));
 	}
 
 	@Test
