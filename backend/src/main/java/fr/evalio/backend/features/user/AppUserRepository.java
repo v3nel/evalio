@@ -12,4 +12,7 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
 	/** Vrai si un compte est déjà lié à cet étudiant ({@code app_user.student_id} est unique). */
 	boolean existsByStudentId(UUID studentId);
 
+	/** Nombre de comptes liés à un étudiant ({@code /api/admin/status}). */
+	long countByStudentIdIsNotNull();
+
 }

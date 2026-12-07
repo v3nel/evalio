@@ -383,6 +383,18 @@ class SyncServiceIT {
 			.isEqualTo("SUCCESS");
 	}
 
+	@Test
+	void abandonedRunIsFailedAndReleasesTheLock() {
+		UUID runId = syncService.start(SyncTrigger.MANUAL, "admin-id");
+
+		syncService.abandon(runId, new IllegalStateException("message jamais enregistré : jean.dupont@univ.fr"));
+
+		Map<String, Object> run = jdbc.queryForMap("select * from sync_run where id = ?", runId);
+		assertThat(run).containsEntry("status", "FAILED").containsEntry("errors", 1);
+		assertThat((String) run.get("error_summary")).isEqualTo("Run non lancé : IllegalStateException");
+		assertThat(syncService.start(SyncTrigger.MANUAL, "admin-id")).isNotEqualTo(runId);
+	}
+
 	// ----------------------------------------------------------------------------------------------------------
 
 	private int count(String table) {
