@@ -15,5 +15,6 @@ evalio:
     username: ""
     password: ""
   sync:
+    # Jamais de sync planifiée pendant les tests : pas de bean SyncJob.
     enabled: false
     cron: "0 0 4 * * *"
