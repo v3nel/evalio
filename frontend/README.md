@@ -58,7 +58,7 @@ Comportement en mode `http` :
 
 ## Feature flags
 
-Le front ne charge pas le SDK ConfigCat. `useFeatureFlag(key, defaultValue)` lit `GET /api/me/features` (TanStack Query, clé `['me', 'features']`). En mode mock, `MOCK_FEATURES` dans `src/api/mock/data.ts` renvoie les mêmes défauts que le backend (`beta-promotion-comparison` à `false`).
+Le front ne charge pas le SDK ConfigCat. `useFeatureFlag(key, defaultValue)` lit `GET /api/me/features` (TanStack Query, clé `['me', 'features']`). En mode mock, `MOCK_FEATURES` (données mock partagées, `@evalio/shared/mock`) renvoie les mêmes défauts que le backend (`beta-promotion-comparison` à `false`).
 
 ## Routes
 

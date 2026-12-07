@@ -29,14 +29,4 @@ export function useSemester(): SemesterContextValue {
   return context
 }
 
-/** Semestre affiché par défaut : celui du profil, sinon le semestre en cours, sinon le plus récent. */
-export function defaultSemesterId(student: StudentProfile, semesters: Semester[]): string {
-  if (semesters.some((item) => item.id === student.currentSemesterId))
-    return student.currentSemesterId
-  return (
-    semesters.find((item) => item.isCurrent)?.id ??
-    semesters.at(-1)?.id ??
-    student.currentSemesterId ??
-    ''
-  )
-}
+export { defaultSemesterId } from '@evalio/shared'

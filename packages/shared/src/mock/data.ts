@@ -1,4 +1,4 @@
-import { featureFlagKeys } from '@evalio/shared'
+import { featureFlagKeys } from '../featureFlags'
 import type {
   Dashboard,
   Evaluation,
@@ -12,7 +12,7 @@ import type {
   UeSummary,
   UpcomingEvaluation,
   UserSettings,
-} from '@evalio/shared'
+} from '../types'
 
 export const MOCK_STUDENT: StudentProfile = {
   firstName: 'Camille',
