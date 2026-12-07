@@ -11,7 +11,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
  *
  * <p>Pas d'{@code Executor} déclaré ici : {@code @Async} utilise l'{@code applicationTaskExecutor} auto-configuré
  * par Spring Boot (déclarer un {@code Executor} le ferait disparaître), réglé par {@code spring.task.execution.*}
- * (l'arrêt gracieux, {@code shutdown.await-termination}, est configuré avec l'exploitation, issue 30+ : à l'arrêt,
+ * (l'arrêt gracieux, {@code shutdown.await-termination}, est configuré avec l'exploitation, VEN-297 : à l'arrêt,
  * une synchronisation manuelle en cours doit avoir le temps de finir). Le verrou de {@code SyncService} garantit qu'au plus une synchronisation tourne : la file
  * de l'exécuteur ne peut pas se remplir de runs.
  *
