@@ -44,26 +44,35 @@ jobs:
           cache: npm
           cache-dependency-path: package-lock.json
 
-      # Workspaces npm : une seule installation à la racine pour frontend/ et packages/*.
+      # Workspaces npm : une seule installation à la racine (frontend/, mobile/, packages/*). Les étapes
+      # ci-dessous ne visent que le web et le paquet partagé ; le mobile a son propre workflow (mobile.yml).
       - name: Install dependencies
         run: npm ci
 
       - name: Lint
-        run: npm run lint
+        run: npm run lint -w frontend -w @evalio/shared
 
       - name: Prettier
-        run: npm run format:check
+        run: npm run format:check -w frontend -w @evalio/shared
 
       - name: Typecheck
-        run: npm run typecheck
+        run: npm run typecheck -w frontend -w @evalio/shared
 
       - name: Test
-        run: npm test
+        run: npm test -w frontend -w @evalio/shared
 
       - name: Build
         run: npm run build
         env:
           VITE_API_MODE: http
+
+      # Les données mock (@evalio/shared/mock) ne doivent jamais partir dans le bundle de production.
+      - name: Mock absent du build
+        run: |
+          if grep -l 'camille.martin@etu' frontend/dist/assets/*.js; then
+            echo "Données mock trouvées dans le build de production" >&2
+            exit 1
+          fi
 
       - name: Upload build
         uses: actions/upload-artifact@v7

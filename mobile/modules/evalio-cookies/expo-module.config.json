@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["EvalioCookiesModule"]
+  },
+  "android": {
+    "modules": ["fr.evalio.cookies.EvalioCookiesModule"]
+  }
+}

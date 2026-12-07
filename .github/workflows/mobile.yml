@@ -1,0 +1,87 @@
+name: Mobile CI
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'mobile/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'prettier.config.js'
+      - '.github/workflows/mobile.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'mobile/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'prettier.config.js'
+      - '.github/workflows/mobile.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint, typecheck, test & export
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      # Workspaces npm : installation unique à la racine (le mobile importe @evalio/shared en source TS).
+      - name: Install dependencies
+        run: npm ci
+        working-directory: .
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Prettier
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test -- --ci
+
+      - name: Expo doctor
+        run: npx expo-doctor
+        env:
+          CI: 1
+
+      # Prouve que les bundles JS iOS et Android se construisent (Metro, monorepo, @evalio/shared). Mode http
+      # avec une URL factice : c'est la configuration de production, sans le mock en dev.
+      - name: Export iOS + Android
+        run: npx expo export --platform ios --platform android --output-dir dist
+        env:
+          CI: 1
+          EXPO_PUBLIC_API_MODE: http
+          EXPO_PUBLIC_API_URL: https://evalio.invalid
+
+      - name: Upload bundles
+        uses: actions/upload-artifact@v7
+        with:
+          name: mobile-bundles
+          path: mobile/dist/
+          if-no-files-found: error
+          retention-days: 7
