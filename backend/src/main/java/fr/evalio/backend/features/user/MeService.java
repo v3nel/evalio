@@ -10,6 +10,7 @@ import java.util.UUID;
 import fr.evalio.backend.common.error.NotFoundException;
 import fr.evalio.backend.config.EvalioProperties;
 import fr.evalio.backend.features.catalog.Semester;
+import fr.evalio.backend.features.catalog.SemesterQueryService;
 import fr.evalio.backend.features.catalog.SemesterRepository;
 import fr.evalio.backend.features.grades.Enrollment;
 import fr.evalio.backend.features.grades.EnrollmentId;
@@ -72,15 +73,17 @@ public class MeService {
 
 	/**
 	 * Semestre courant parmi ceux de l'étudiant : celui qui contient {@code today} (bornes incluses ; le plus récent si
-	 * plusieurs se chevauchent), sinon le plus récent (plus grande date de début). Vide si l'étudiant n'a aucune
-	 * inscription.
+	 * plusieurs se chevauchent, voir {@link SemesterQueryService#containing}), sinon le plus récent (plus grande date
+	 * de début). Vide si l'étudiant n'a aucune inscription.
+	 *
+	 * <p>
+	 * {@code isCurrent} de {@code GET /api/me/semesters} désigne le même semestre quand l'un d'eux contient la date ;
+	 * la seule différence est le repli : ici le plus récent, là aucun.
 	 */
 	static Optional<Semester> currentSemester(List<Semester> enrolled, LocalDate today) {
-		Comparator<Semester> byStart = Comparator.comparing(Semester::getStartDate);
-		Optional<Semester> containingToday = enrolled.stream()
-			.filter(semester -> !today.isBefore(semester.getStartDate()) && !today.isAfter(semester.getEndDate()))
-			.max(byStart);
-		return containingToday.isPresent() ? containingToday : enrolled.stream().max(byStart);
+		Optional<Semester> containingToday = SemesterQueryService.containing(enrolled, today);
+		return containingToday.isPresent() ? containingToday
+				: enrolled.stream().max(Comparator.comparing(Semester::getStartDate));
 	}
 
 }
