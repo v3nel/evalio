@@ -11,7 +11,6 @@ on:
       - 'prettier.config.js'
       - '.github/workflows/mobile.yml'
   pull_request:
-    branches: [master]
     paths:
       - 'mobile/**'
       - 'packages/**'
