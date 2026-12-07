@@ -31,6 +31,15 @@ configcat:
   poll-interval-seconds: 60
 
 evalio:
+  cas:
+    # Attributs CAS rapprochés des champs ScoDoc au premier login (StudentLinker). Valeurs SUPANN par défaut,
+    # À CONFIRMER avec la DSI (issue 01) : NIP (supannEtuId) ↔ student.nip, puis e-mail (mail) ↔ student.email.
+    attributes:
+      nip: ${EVALIO_CAS_ATTRIBUTE_NIP:supannEtuId}
+      email: ${EVALIO_CAS_ATTRIBUTE_EMAIL:mail}
+  security:
+    # cas_uid qui reçoivent ROLE_ADMIN (séparés par des virgules), relus à chaque connexion.
+    admin-cas-uids: ${EVALIO_SECURITY_ADMIN_CAS_UIDS:}
   scodoc:
     connect-timeout: ${EVALIO_SCODOC_CONNECT_TIMEOUT:5s}
     read-timeout: ${EVALIO_SCODOC_READ_TIMEOUT:30s}

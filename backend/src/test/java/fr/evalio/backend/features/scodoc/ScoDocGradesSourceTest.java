@@ -135,11 +135,13 @@ class ScoDocGradesSourceTest {
 
 	private static EvalioProperties properties(String dept) {
 		return new EvalioProperties(
-				new EvalioProperties.Cas(false, "http://cas", "http://service", "test-key", Duration.ofSeconds(5)),
+				new EvalioProperties.Cas(false, "http://cas", "http://service", "test-key", Duration.ofSeconds(5),
+						new EvalioProperties.Cas.Attributes("supannEtuId", "mail")),
 				new EvalioProperties.Scodoc("http://scodoc", dept, "", "", Duration.ofSeconds(5), Duration.ofSeconds(30)),
 				new EvalioProperties.Privacy(5),
 				new EvalioProperties.Sync(false, "0 0 4 * * *"),
-				new EvalioProperties.Retention(8, 20, 365));
+				new EvalioProperties.Retention(8, 20, 365),
+				new EvalioProperties.Security(List.of()));
 	}
 
 	private static FormSemestreDto formsemestre(long id, String start) {

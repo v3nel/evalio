@@ -2,6 +2,7 @@ package fr.evalio.backend.config;
 
 import java.time.Duration;
 import java.time.MonthDay;
+import java.util.List;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -19,7 +20,8 @@ public record EvalioProperties(
 		@NotNull @Valid Scodoc scodoc,
 		@NotNull @Valid Privacy privacy,
 		@NotNull @Valid Sync sync,
-		@NotNull @Valid Retention retention) {
+		@NotNull @Valid Retention retention,
+		@NotNull @Valid @DefaultValue Security security) {
 
 	/**
 	 * CAS de l'ENT.
@@ -30,13 +32,27 @@ public record EvalioProperties(
 	 * {@code https://evalio.example.org/login/cas}
 	 * @param key secret du {@code CasAuthenticationProvider} (variable {@code EVALIO_CAS_KEY}, obligatoire en prod)
 	 * @param validationTimeout délai maximal (connexion et lecture) de l'appel serveur à serveur qui valide le ticket
+	 * @param attributes noms des attributs CAS utilisés pour retrouver l'étudiant ScoDoc au premier login
 	 */
 	public record Cas(
 			boolean enabled,
 			@NotBlank String serverUrl,
 			@NotBlank String serviceUrl,
 			@NotBlank String key,
-			@DefaultValue("5s") @NotNull Duration validationTimeout) {
+			@DefaultValue("5s") @NotNull Duration validationTimeout,
+			@NotNull @Valid @DefaultValue Attributes attributes) {
+
+		/**
+		 * Noms des attributs renvoyés par le CAS de l'ENT ({@code /p3/serviceValidate}) et rapprochés des champs
+		 * ScoDoc. Valeurs par défaut issues du schéma SUPANN, <strong>à confirmer avec la DSI</strong> (issue 01).
+		 *
+		 * @param nip attribut portant le numéro étudiant, comparé à {@code student.nip} (NIP ScoDoc)
+		 * @param email attribut portant l'e-mail institutionnel, comparé sans casse à {@code student.email}
+		 */
+		public record Attributes(
+				@DefaultValue("supannEtuId") @NotBlank String nip,
+				@DefaultValue("mail") @NotBlank String email) {
+		}
 	}
 
 	public record Scodoc(
@@ -74,6 +90,25 @@ public record EvalioProperties(
 
 		public MonthDay purgeDate() {
 			return MonthDay.of(purgeMonth, purgeDay);
+		}
+	}
+
+	/**
+	 * Rôles applicatifs.
+	 *
+	 * @param adminCasUids identifiants CAS ({@code cas_uid}, comparaison exacte) qui reçoivent {@code ROLE_ADMIN} à
+	 * leur connexion (variable {@code EVALIO_SECURITY_ADMIN_CAS_UIDS}, séparée par des virgules). Relu à chaque
+	 * login : retirer un identifiant retire le rôle à la connexion suivante.
+	 */
+	public record Security(@DefaultValue List<String> adminCasUids) {
+
+		public Security {
+			adminCasUids = (adminCasUids == null) ? List.of()
+					: adminCasUids.stream().map(String::strip).filter(uid -> !uid.isEmpty()).distinct().toList();
+		}
+
+		public boolean isAdmin(String casUid) {
+			return casUid != null && adminCasUids.contains(casUid);
 		}
 	}
 

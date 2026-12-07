@@ -4,8 +4,10 @@ import java.util.List;
 
 import fr.evalio.backend.common.error.ProblemDetailAccessDeniedHandler;
 import fr.evalio.backend.common.error.ProblemDetailAuthenticationEntryPoint;
+import fr.evalio.backend.features.auth.AccountStillValidFilter;
 import fr.evalio.backend.features.auth.cas.CasLoginConfigurer;
 import fr.evalio.backend.features.auth.cas.CasLoginController;
+import fr.evalio.backend.features.user.AppUserRepository;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -22,6 +24,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
@@ -48,6 +51,9 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * {@code XSRF-TOKEN} lisible en JS, recopié dans l'en-tête {@code X-XSRF-TOKEN}.</li>
  * <li>Login CAS de l'ENT ({@code /api/auth/cas/login}, retour sur {@code /login/cas}) branché via
  * {@link CasLoginConfigurer} quand {@code evalio.cas.enabled=true}.</li>
+ * <li>{@code /api/me/**} réservé à {@code ROLE_STUDENT} (compte lié à un étudiant, voir
+ * {@link fr.evalio.backend.features.auth.AccountProvisioner}), sauf {@code /api/me/features} ;
+ * {@code /api/admin/**} réservé à {@code ROLE_ADMIN}.</li>
  * <li>Déconnexion {@code POST /api/auth/logout} : 204 sans corps, session invalidée, cookies {@code EVALIO_SESSION}
  * et {@code XSRF-TOKEN} expirés. Durée de vie : 30 min d'inactivité ({@code server.servlet.session.timeout}) et 8 h
  * au maximum ({@link fr.evalio.backend.common.web.SessionMaxAgeFilter}).</li>
@@ -65,6 +71,12 @@ public class SecurityConfig {
 
 	/** Déconnexion, appelée en {@code POST} par le front (jeton CSRF obligatoire). */
 	public static final String LOGOUT_PATH = "/api/auth/logout";
+
+	/** Données de l'étudiant connecté, réservées à {@code ROLE_STUDENT}. */
+	public static final String ME_PATH = "/api/me";
+
+	/** Flags de fonctionnalités : tout utilisateur connecté, même sans étudiant lié. */
+	public static final String ME_FEATURES_PATH = "/api/me/features";
 
 	/** Nom du cookie de session par défaut du conteneur, si {@code server.servlet.session.cookie.name} est absent. */
 	private static final String DEFAULT_SESSION_COOKIE = "JSESSIONID";
@@ -115,7 +127,8 @@ public class SecurityConfig {
 			SessionRegistry sessionRegistry,
 			Environment environment,
 			ObjectProvider<UrlBasedCorsConfigurationSource> corsConfigurationSource,
-			ObjectProvider<CasLoginConfigurer> casLoginConfigurer) throws Exception {
+			ObjectProvider<CasLoginConfigurer> casLoginConfigurer,
+			ObjectProvider<AppUserRepository> appUserRepository) throws Exception {
 		boolean devLoginEnabled = environment.matchesProfiles(DEV_LOGIN_PROFILES);
 		String sessionCookie = environment.getProperty("server.servlet.session.cookie.name", DEFAULT_SESSION_COOKIE);
 
@@ -132,6 +145,11 @@ public class SecurityConfig {
 					a.requestMatchers("/api/dev/**").permitAll();
 				}
 				a.requestMatchers("/api/admin/**").hasRole("ADMIN");
+				// Données de l'étudiant connecté : réservé aux comptes liés à un étudiant ScoDoc (ROLE_STUDENT). Un
+				// compte sans étudiant lié reçoit 403 STUDENT_NOT_FOUND (ProblemDetailAccessDeniedHandler). Les flags
+				// ne dépendent pas d'un étudiant : ouverts à tout utilisateur connecté (admin sans fiche compris).
+				a.requestMatchers(ME_FEATURES_PATH).authenticated();
+				a.requestMatchers(ME_PATH, ME_PATH + "/**").hasRole("STUDENT");
 				a.requestMatchers("/api/**").authenticated();
 				a.anyRequest().denyAll();
 			})
@@ -170,6 +188,13 @@ public class SecurityConfig {
 		// Filtre CAS (GET /login/cas?ticket=...) et Single Logout, avec la stratégie de session ci-dessus
 		// (changeSessionId, maximumSessions), plus un LogoutHandler (URL de déconnexion de l'ENT, nettoyage du Single
 		// Logout). Absent si evalio.cas.enabled=false : /login/cas n'authentifie alors rien.
+		// Session d'un compte supprimé (purge) ou dont le lien étudiant a changé depuis le login : 401. Absent des
+		// tranches @WebMvcTest, qui n'ont pas de dépôt JPA.
+		AppUserRepository users = appUserRepository.getIfAvailable();
+		if (users != null) {
+			http.addFilterBefore(new AccountStillValidFilter(users, entryPoint), AuthorizationFilter.class);
+		}
+
 		CasLoginConfigurer cas = casLoginConfigurer.getIfAvailable();
 		if (cas != null) {
 			http.with(cas, Customizer.withDefaults());
