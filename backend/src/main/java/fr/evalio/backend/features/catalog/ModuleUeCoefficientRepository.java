@@ -2,6 +2,7 @@ package fr.evalio.backend.features.catalog;
 
 import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +12,28 @@ import org.springframework.data.repository.query.Param;
 
 /** Coefficients des modules dans les UE : écrits par la synchronisation (issue 11). */
 public interface ModuleUeCoefficientRepository extends JpaRepository<ModuleUeCoefficient, ModuleUeCoefficientId> {
+
+	/**
+	 * Contributions de tous les modules d'un semestre, UE chargée (une requête pour toute la liste), dans l'ordre des
+	 * UE. Aucune donnée d'étudiant : le semestre doit avoir été vérifié ({@code SemesterQueryService#requireEnrolled}).
+	 */
+	@Query("""
+			select c from ModuleUeCoefficient c
+			join fetch c.ue u
+			join c.module m
+			where m.semester.id = :semesterId
+			order by u.position, u.code
+			""")
+	List<ModuleUeCoefficient> findBySemesterWithUe(@Param("semesterId") UUID semesterId);
+
+	/** Contributions d'un module, UE chargée, dans l'ordre des UE. */
+	@Query("""
+			select c from ModuleUeCoefficient c
+			join fetch c.ue u
+			where c.id.moduleId = :moduleId
+			order by u.position, u.code
+			""")
+	List<ModuleUeCoefficient> findByModuleWithUe(@Param("moduleId") UUID moduleId);
 
 	/** Upsert idempotent : réécrit la ligne seulement si le coefficient a changé. */
 	@Modifying(clearAutomatically = true, flushAutomatically = true)

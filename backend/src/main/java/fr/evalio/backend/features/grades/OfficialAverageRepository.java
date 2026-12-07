@@ -2,6 +2,7 @@ package fr.evalio.backend.features.grades;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -18,6 +19,29 @@ public interface OfficialAverageRepository extends JpaRepository<OfficialAverage
 			""")
 	List<OfficialAverage> findByStudentAndSemester(@Param("studentId") UUID studentId,
 			@Param("semesterId") UUID semesterId);
+
+	/**
+	 * Moyennes officielles de module ({@code scope = MODULE}) de l'étudiant pour un semestre, avec les statistiques de
+	 * promo que ScoDoc a publiées avec elles : une seule requête pour toute la liste des modules.
+	 */
+	@Query("""
+			select new fr.evalio.backend.features.grades.ModuleOfficialAverage(o.module.id, o.value, o.promoAvg, o.promoCount)
+			from OfficialAverage o
+			where o.student.id = :studentId and o.semester.id = :semesterId
+			  and o.scope = fr.evalio.backend.features.grades.AverageScope.MODULE
+			""")
+	List<ModuleOfficialAverage> findModuleAverages(@Param("studentId") UUID studentId,
+			@Param("semesterId") UUID semesterId);
+
+	/** Moyenne officielle de module de l'étudiant (vide si ScoDoc n'en publie pas), avec les statistiques de promo. */
+	@Query("""
+			select new fr.evalio.backend.features.grades.ModuleOfficialAverage(o.module.id, o.value, o.promoAvg, o.promoCount)
+			from OfficialAverage o
+			where o.student.id = :studentId and o.module.id = :moduleId
+			  and o.scope = fr.evalio.backend.features.grades.AverageScope.MODULE
+			""")
+	Optional<ModuleOfficialAverage> findModuleAverage(@Param("studentId") UUID studentId,
+			@Param("moduleId") UUID moduleId);
 
 	/**
 	 * Moyenne et effectif de la promo pour un module (issue 21). Agrégat seulement : aucune note individuelle ne sort.
