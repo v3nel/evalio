@@ -89,12 +89,13 @@ evalio/
 │       ├── features/
 │       ├── components/
 │       └── lib/
+├── mobile/                  # app Expo iOS / Android (workspace npm, Expo Router)
 ├── packages/
-│   └── shared/              # @evalio/shared : types API, client HTTP, règles de notes (web + mobile)
-├── package.json             # workspaces npm : frontend, packages/* (mobile/ à venir)
+│   └── shared/              # @evalio/shared : types API, client HTTP, règles de notes, mock (web + mobile)
+├── package.json             # workspaces npm : frontend, mobile, packages/*
 ├── docs/                    # cahier des charges, schéma BDD, maquettes (design.md + captures)
 ├── compose.yaml             # PostgreSQL local
-└── .github/workflows/       # backend.yml, frontend.yml
+└── .github/workflows/       # backend.yml, frontend.yml, mobile.yml
 ```
 
 ```mermaid
@@ -139,7 +140,7 @@ L'API écoute sur `http://localhost:8080`. Pour vérifier qu'elle tourne : `http
 ### 4. Frontend
 
 ```bash
-npm ci               # à la racine : installe frontend et packages/shared (workspaces npm)
+npm ci               # à la racine : installe frontend, mobile et packages/shared (workspaces npm)
 npm run dev
 ```
 
@@ -150,6 +151,14 @@ VITE_API_MODE=http npm run dev
 ```
 
 Le proxy Vite envoie `/api` vers `http://localhost:8080`. Détail des routes, du client typé et des contrats API : [`frontend/README.md`](frontend/README.md).
+
+### 5. Mobile
+
+```bash
+cd mobile && npx expo start   # mode mock par défaut (Expo Go suffit)
+```
+
+Variables `EXPO_PUBLIC_API_URL` / `EXPO_PUBLIC_API_MODE`, connexion CAS par WebView et changements backend proposés : [`mobile/README.md`](mobile/README.md).
 
 ## Feature flags (ConfigCat)
 
@@ -196,10 +205,11 @@ Le User ConfigCat est construit à partir de l'utilisateur authentifié (identif
 
 ## CI/CD
 
-Il y a deux workflows indépendants, déclenchés seulement quand leur dossier change :
+Il y a trois workflows indépendants, déclenchés seulement quand leur dossier change :
 
 - `backend.yml` : build, tests et analyse, sur `backend/**`
 - `frontend.yml` : lint, Prettier, typecheck, tests et build, sur `frontend/**`, `packages/**` et les fichiers npm de la racine
+- `mobile.yml` : lint, Prettier, typecheck, tests (jest-expo), `expo-doctor` et export des bundles iOS + Android, sur `mobile/**`, `packages/**` et les fichiers npm de la racine
 
 ## Données personnelles (RGPD)
 

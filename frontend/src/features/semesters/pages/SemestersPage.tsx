@@ -1,19 +1,9 @@
 import { Link } from 'react-router'
-import { formatDayMonthYear, type Semester } from '@evalio/shared'
+import { formatDayMonthYear, semesterTiming as timing } from '@evalio/shared'
 import { EmptyState } from '@/components/feedback/EmptyState.tsx'
 import { Page, PageHeading } from '@/components/layout/Page.tsx'
 import { useSemester } from '@/hooks/useSemester.ts'
 import { cn } from '@/lib/utils.ts'
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10)
-}
-
-function timing(semester: Semester): string {
-  if (semester.isCurrent) return 'Semestre en cours'
-  if (semester.startDate > todayIso()) return 'À venir · Pas encore de notes'
-  return 'Terminé'
-}
 
 /** « Semestres » : absent de la maquette web, déduit de la feuille mobile « Choisir un semestre ». */
 export default function SemestersPage() {

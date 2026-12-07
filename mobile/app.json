@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "Evalio",
+    "slug": "evalio",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "evalio",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#FFFFFF",
+    "ios": {
+      "bundleIdentifier": "fr.evalio.mobile",
+      "icon": "../assets/EvalioAppIcon.icon",
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "fr.evalio.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#234B8A",
+        "foregroundImage": "./assets/images/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#234B8A",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 120
+        }
+      ],
+      "expo-secure-store",
+      "expo-font",
+      "expo-sharing",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#234B8A"
+        }
+      ]
+    ]
+  }
+}

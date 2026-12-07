@@ -23,6 +23,28 @@ export const palette = {
 
 export type PaletteToken = keyof typeof palette
 
+/**
+ * Variante sombre (absente de Figma, déduite : mêmes valeurs que le bloc `.dark` de `frontend/src/index.css`).
+ * Les couleurs de statut sont éclaircies pour garder un contraste AA sur fond sombre.
+ */
+export const darkPalette: Record<PaletteToken, string> = {
+  primary: '#9DBCF0',
+  primarySoft: '#1D2B44',
+  text: '#F3F4F6',
+  textMuted: '#A3ACBA',
+  textSubtle: '#5B6473',
+  border: '#2C3545',
+  surface: '#1B2230',
+  bg: '#141B26',
+  success: '#6DCAA0',
+  successSoft: '#1C3A2E',
+  warning: '#E0B36A',
+  warningSoft: '#3A2E1A',
+  danger: '#F09A9A',
+  dangerSoft: '#3A2224',
+  brandUm: '#E7314B',
+}
+
 function channel(value: number): number {
   const c = value / 255
   return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4

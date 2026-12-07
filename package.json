@@ -2,9 +2,10 @@
   "name": "evalio",
   "private": true,
   "type": "module",
-  "description": "Monorepo Evalio : front web (frontend), paquets partagés (packages/*). L'app mobile rejoindra les workspaces sous mobile/.",
+  "description": "Monorepo Evalio : front web (frontend), app mobile Expo (mobile), paquets partagés (packages/*).",
   "workspaces": [
     "frontend",
+    "mobile",
     "packages/*"
   ],
   "engines": {
