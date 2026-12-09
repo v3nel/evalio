@@ -36,7 +36,7 @@ dependencies {
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	// Bouncy Castle arrive par spring-security-cas -> cas-client-core -> bcpkix 1.84, touchée par CVE-2026-8763
-	// (critique) et CVE-2026-13506 (haute), corrigées en 1.85 (VEN-301, scan Trivy). Montée de patch dans la même
+	// (critique) et CVE-2026-13506 (haute), corrigées en 1.85 (scan Trivy). Montée de patch dans la même
 	// série 1.x ; à retirer quand cas-client-core la tirera lui-même.
 	constraints {
 		listOf("bcprov", "bcpkix", "bcutil").forEach {
