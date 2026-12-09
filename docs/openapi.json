@@ -1392,7 +1392,7 @@
           "code" : {
             "type" : "string",
             "description" : "Code d'erreur stable, à utiliser côté client plutôt que `title` ou `detail`.",
-            "enum" : [ "VALIDATION", "NOT_FOUND", "CONFLICT", "UNAUTHENTICATED", "FORBIDDEN", "STUDENT_NOT_FOUND", "CSRF", "RATE_LIMITED", "SYNC_RUNNING", "INVALID_REDIRECT", "INTERNAL" ]
+            "enum" : [ "VALIDATION", "NOT_FOUND", "CONFLICT", "UNAUTHENTICATED", "FORBIDDEN", "STUDENT_NOT_FOUND", "CSRF", "RATE_LIMITED", "PAYLOAD_TOO_LARGE", "SYNC_RUNNING", "INVALID_REDIRECT", "INTERNAL" ]
           },
           "message" : {
             "type" : "string",
