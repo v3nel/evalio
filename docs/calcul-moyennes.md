@@ -128,6 +128,12 @@ ignorés). Exemple avec R1.03 seul :
 | 12/11 | + 11 | (0 + 18 + 11) ÷ 4 = 7,25 |
 | 20/11 | + 18 | 47 ÷ 5 = 9,40 |
 
+Dans `GET /api/me/dashboard`, le poids d'un module est la somme de ses coefficients dans les UE (ceux qui sont > 0)
+et la date de publication d'une note est le jour (Paris) où Evalio l'a vue pour la première fois
+(`grade.first_seen_at`) : après une première synchronisation, toutes les notes ont le même jour et la courbe n'a qu'un
+point. C'est un rejeu local sur les notes : il peut différer de la moyenne générale officielle (`overallAverage`),
+qui vient toujours de ScoDoc (`scope = SEMESTER`) et n'est jamais recalculée.
+
 ## Poids d'une évaluation dans son module
 
 `coef ÷ Σ coefs de toutes les évaluations du module` (y compris en attente), arrondi à 4 décimales. Exemple :

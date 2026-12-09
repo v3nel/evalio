@@ -52,6 +52,20 @@ public interface OfficialAverageRepository extends JpaRepository<OfficialAverage
 			""")
 	List<UeOfficialAverage> findUeAverages(@Param("studentId") UUID studentId, @Param("semesterId") UUID semesterId);
 
+	/**
+	 * Moyenne officielle du semestre ({@code scope = SEMESTER}, {@code ueId} null) <strong>et</strong> moyennes
+	 * officielles d'UE ({@code scope = UE}) de l'étudiant, en une seule requête (tableau de bord, issue 23).
+	 */
+	@Query("""
+			select new fr.evalio.backend.features.grades.UeOfficialAverage(o.ue.id, o.value)
+			from OfficialAverage o
+			where o.student.id = :studentId and o.semester.id = :semesterId
+			  and o.scope in (fr.evalio.backend.features.grades.AverageScope.SEMESTER,
+			                  fr.evalio.backend.features.grades.AverageScope.UE)
+			""")
+	List<UeOfficialAverage> findSemesterAndUeAverages(@Param("studentId") UUID studentId,
+			@Param("semesterId") UUID semesterId);
+
 	/** Moyenne officielle d'une UE de l'étudiant (vide si ScoDoc n'en publie pas). */
 	@Query("""
 			select new fr.evalio.backend.features.grades.UeOfficialAverage(o.ue.id, o.value)

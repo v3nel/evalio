@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,6 +25,7 @@ import fr.evalio.backend.features.catalog.UeRepository;
 import fr.evalio.backend.features.grades.calc.CalcGrade;
 import fr.evalio.backend.features.grades.calc.FormulaFormatter;
 import fr.evalio.backend.features.grades.calc.GradeCalculator;
+import fr.evalio.backend.features.grades.calc.WeightedModule;
 import fr.evalio.backend.features.grades.dto.UeContributionDto;
 import fr.evalio.backend.features.grades.dto.UeDetailDto;
 import fr.evalio.backend.features.grades.dto.UeModuleDto;
@@ -56,7 +58,8 @@ import org.springframework.transaction.annotation.Transactional;
  * modules, moyenne d'UE, moyennes de modules dans l'UE), quel que soit le nombre de modules ou d'évaluations.
  *
  * <p>
- * Réutilisation (issues 23 et 24) : {@link #list(UUID, UUID)} donne les {@code UeSummaryDto} du tableau de bord.
+ * Réutilisation (issues 23 et 24) : {@link #list(UUID, UUID)} donne les {@code UeSummaryDto} ; le tableau de bord
+ * passe par {@link #overview}, le même chargement, pour en tirer aussi l'évolution sans requête de plus.
  */
 @Service
 @Transactional(readOnly = true)
@@ -97,30 +100,65 @@ public class UeQueryService {
 	 */
 	public List<UeSummaryDto> list(UUID semesterId, UUID studentId) {
 		semesters.requireEnrolled(semesterId, studentId);
+		Map<UUID, BigDecimal> official = new HashMap<>();
+		averages.findUeAverages(studentId, semesterId).forEach(a -> official.putIfAbsent(a.ueId(), a.value()));
+		return overview(semesterId, studentId, official).summaries();
+	}
+
+	/**
+	 * Cœur de {@link #list(UUID, UUID)}, réutilisé par le tableau de bord (issue 23) pour ne charger les UE, les
+	 * coefficients, les évaluations et les notes qu'<strong>une seule fois</strong> : il renvoie en plus les modules
+	 * pondérés (pour le rejeu de l'évolution) construits à partir des mêmes lignes, sans requête supplémentaire.
+	 *
+	 * <p>
+	 * Ne vérifie pas l'inscription par un {@code requireEnrolled} : l'appelant l'a déjà fait (une UE n'est quand
+	 * même renvoyée que si l'étudiant est inscrit à son semestre, voir {@code UeRepository#findBySemesterForStudent}).
+	 *
+	 * @param officialByUe moyennes officielles d'UE ({@code scope = UE}) de l'étudiant, par id d'UE
+	 */
+	public UeOverview overview(UUID semesterId, UUID studentId, Map<UUID, BigDecimal> officialByUe) {
 		List<Ue> semesterUes = ues.findBySemesterForStudent(semesterId, studentId);
 		if (semesterUes.isEmpty()) {
-			return List.of();
+			return new UeOverview(List.of(), List.of());
 		}
-		// Modules qui pèsent dans chaque UE (coefficient > 0).
+		// Modules qui pèsent dans chaque UE (coefficient > 0), et poids total de chaque module (somme de ses
+		// coefficients dans les UE) pour la moyenne générale de l'évolution.
 		Map<UUID, Set<UUID>> weightedModulesByUe = new HashMap<>();
-		Set<UUID> weightedModules = new HashSet<>();
+		Map<UUID, BigDecimal> moduleWeights = new LinkedHashMap<>();
 		for (ModuleUeCoefficient row : coefficients.findBySemesterWithUe(semesterId)) {
 			if (row.getCoefficient().signum() > 0) {
 				weightedModulesByUe.computeIfAbsent(row.getId().ueId(), id -> new HashSet<>()).add(row.getId().moduleId());
-				weightedModules.add(row.getId().moduleId());
+				moduleWeights.merge(row.getId().moduleId(), row.getCoefficient(), BigDecimal::add);
 			}
 		}
-		Map<UUID, List<EvaluationWithGrade>> rowsByModule = evaluationsByModule(studentId, weightedModules);
-		Map<UUID, BigDecimal> official = new HashMap<>();
-		averages.findUeAverages(studentId, semesterId).forEach(a -> official.putIfAbsent(a.ueId(), a.value()));
-		return semesterUes.stream().map(ue -> {
+		Map<UUID, List<EvaluationWithGrade>> rowsByModule = evaluationsByModule(studentId, moduleWeights.keySet());
+		List<UeSummaryDto> summaries = semesterUes.stream().map(ue -> {
 			List<CalcGrade> ueGrades = weightedModulesByUe.getOrDefault(ue.getId(), Set.of())
 				.stream()
 				.flatMap(moduleId -> rowsByModule.getOrDefault(moduleId, List.of()).stream())
 				.map(row -> ModuleQueryService.toCalcGrade(row.evaluation(), row.grade()))
 				.toList();
-			return summary(ue, official.get(ue.getId()), calculator.complete(ueGrades));
+			return summary(ue, officialByUe.get(ue.getId()), calculator.complete(ueGrades));
 		}).toList();
+		List<WeightedModule> weighted = moduleWeights.entrySet()
+			.stream()
+			.map(entry -> new WeightedModule(entry.getValue(),
+					rowsByModule.getOrDefault(entry.getKey(), List.of())
+						.stream()
+						.map(row -> ModuleQueryService.toCalcGrade(row.evaluation(), row.grade()))
+						.toList()))
+			.toList();
+		return new UeOverview(summaries, weighted);
+	}
+
+	/**
+	 * Les UE d'un semestre et, pour la moyenne générale, les modules pondérés avec leurs notes.
+	 *
+	 * @param summaries ce que renvoie {@link #list(UUID, UUID)}
+	 * @param weightedModules modules de coefficient &gt; 0 dans au moins une UE, pondérés par la somme de leurs
+	 * coefficients dans les UE, avec toutes leurs évaluations (entrée de {@code GradeCalculator#evolution})
+	 */
+	public record UeOverview(List<UeSummaryDto> summaries, List<WeightedModule> weightedModules) {
 	}
 
 	/**

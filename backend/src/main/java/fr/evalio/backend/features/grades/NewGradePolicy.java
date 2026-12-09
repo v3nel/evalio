@@ -3,6 +3,7 @@ package fr.evalio.backend.features.grades;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import fr.evalio.backend.features.user.AppUserRepository;
@@ -37,7 +38,17 @@ public class NewGradePolicy {
 
 	/** L'instant au-delà duquel une note est nouvelle pour cet étudiant (une requête : à calculer une fois par appel). */
 	public Instant since(UUID studentId) {
-		return users.findPreviousLoginAtByStudentId(studentId).orElseGet(() -> Instant.now(clock).minus(FIRST_LOGIN_WINDOW));
+		return since(previousLogin(studentId).orElse(null));
+	}
+
+	/** Connexion précédente de l'étudiant ; vide à la première connexion (une requête). */
+	public Optional<Instant> previousLogin(UUID studentId) {
+		return users.findPreviousLoginAtByStudentId(studentId);
+	}
+
+	/** Comme {@link #since(UUID)} pour une connexion précédente déjà lue ({@code null} : première connexion). */
+	public Instant since(Instant previousLoginAt) {
+		return previousLoginAt != null ? previousLoginAt : Instant.now(clock).minus(FIRST_LOGIN_WINDOW);
 	}
 
 	/** Vrai si la note est publiée (NOTE ou ABS) et vue pour la première fois strictement après {@code since}. */
