@@ -2,7 +2,7 @@
 #
 # - TLS automatique (Let's Encrypt) pour EVALIO_DOMAIN ; avec « localhost », Caddy utilise sa propre autorité
 #   interne (certificat de test, « curl -k »).
-# - Seuls l'API (/api, /login/cas) et la santé (/actuator/health) sont relayés ; tout le reste est le SPA statique.
+# - Seuls l'API (/api, /login/cas) et la santé (/actuator/health et /actuator/health/sync) sont relayés ; tout le reste est le SPA statique.
 # - Les en-têtes de sécurité des réponses de l'API sont posés par Spring Security ; ceux du SPA, ici.
 
 {
@@ -39,9 +39,14 @@
 		reverse_proxy api:8080
 	}
 
-	# Santé publique (statut seul, sans détails : show-details: never). Chemin exact : le reste d'Actuator
-	# (métriques, prometheus…) n'est jamais relayé et le port 8081 n'est pas publié.
+	# Santé publique (statut seul, sans détails : show-details: never). Chemins exacts : le reste d'Actuator
+	# (métriques, prometheus, liveness, readiness…) n'est jamais relayé et le port 8081 n'est pas publié.
+	# /actuator/health/sync (VEN-300) : fraîcheur de la synchro ScoDoc, pour une sonde externe distincte de la
+	# disponibilité de l'API (503 quand les notes ne se mettent plus à jour).
 	handle /actuator/health {
+		reverse_proxy api:8081
+	}
+	handle /actuator/health/sync {
 		reverse_proxy api:8081
 	}
 	handle /actuator/* {
