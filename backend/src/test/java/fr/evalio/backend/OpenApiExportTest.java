@@ -52,10 +52,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @ActiveProfiles({ "dev", "test" })
 class OpenApiExportTest {
 
-	/** Routes à documenter ({@code /api/me/export} viendra avec VEN-291, voir {@code docs/contrat-api.md}). */
+	/** Routes à documenter (celles de l'étude, plus l'export RGPD de VEN-291). */
 	private static final List<String> ROUTES = List.of(
 			"/api/me", "/api/me/features", "/api/me/settings", "/api/me/semesters", "/api/me/ressources",
 			"/api/me/ressources/{id}", "/api/me/ues", "/api/me/ues/{ueId}", "/api/me/dashboard", "/api/me/search",
+			"/api/me/export",
 			"/api/auth/csrf", "/api/auth/cas/login", "/api/auth/logout",
 			"/api/admin/sync", "/api/admin/sync/runs", "/api/admin/sync/runs/{id}", "/api/admin/status",
 			"/api/admin/audit", "/api/admin/retention/purge");
@@ -65,7 +66,8 @@ class OpenApiExportTest {
 			"/api/auth/logout");
 
 	/** Ouvertes à tout utilisateur connecté (sans ROLE_STUDENT) : 401 mais pas de 403 « compte sans étudiant ». */
-	private static final Set<String> ANY_USER_ROUTES = Set.of("/api/me/features", "/api/me/settings");
+	private static final Set<String> ANY_USER_ROUTES = Set.of("/api/me/features", "/api/me/settings",
+			"/api/me/export");
 
 	private static final JsonMapper MAPPER = JsonMapper.builder().enable(SerializationFeature.INDENT_OUTPUT).build();
 

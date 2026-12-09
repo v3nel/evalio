@@ -32,8 +32,6 @@ git add ../docs/openapi.json
 
 Exclus du contrat : le faux login `/api/dev/login` (profil `dev`, visible dans Swagger UI mais pas un contrat : `springdoc.paths-to-exclude` dans le test) et les routes de `PrincipalTestController` (test, `@Hidden`).
 
-`GET /api/me/export` (VEN-291, droit d'accès RGPD) n'est pas encore dans le fichier : voir « Routes sans équivalent » plus bas.
-
 ## Comment vérifier que les DTO collent à `types.ts` : option B
 
 On a retenu l'option **B** de l'issue (tests Java sur les noms de champs), complétée par un garde-fou CI :
@@ -81,7 +79,7 @@ Déjà alignés (rien à faire) : `Semester` (#23, `isCurrent` sérialisé sous 
 
 ### Routes sans équivalent dans `types.ts`
 
-- `GET /api/me/export` (`ExportFile` dans `types.ts`, VEN-291) : présente dans `types.ts` (`exportData`) mais **pas encore dans `docs/openapi.json`** si VEN-291 n'est pas fusionnée dans cette branche ; sera ajoutée à la prochaine régénération du fichier.
+- `GET /api/me/export` (VEN-291, `exportData` / `ExportFile` dans `types.ts`) : fichier JSON en pièce jointe ; `ExportFile.blob` et `filename` viennent du corps et de `Content-Disposition`. Le schéma `ExportDto` n'a pas d'équivalent TypeScript (le front ne l'interprète pas, il le télécharge). 404 tant que le flag `grades-export` est désactivé.
 - `POST /api/auth/logout` : `LogoutResult.casLogoutUrl` correspond à l'en-tête de réponse `X-Cas-Logout-Url` (documenté dans le contrat, absent si le CAS est désactivé).
 - `/api/admin/**` (`POST /sync`, `GET /sync/runs[/{id}]`, `/status`, `/audit`, `POST /retention/purge`) : pas de type TypeScript (pas d'écran admin) ; le contrat OpenAPI est la seule référence (`AdminStatus`, `SyncRun`, `PageResponse*`, `PurgeReport`, `AuditLogEntry`).
 - `GET /api/auth/cas/login` : navigation, pas `fetch` (302 vers le CAS) ; `loginWithCas` de `ApiContract` redirige simplement la page.

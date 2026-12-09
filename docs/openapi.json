@@ -433,6 +433,32 @@
         }
       }
     },
+    "/api/me/export" : {
+      "get" : {
+        "tags" : [ "Profil" ],
+        "summary" : "Exporter mes données (droit d'accès RGPD)",
+        "description" : "Toutes les données du compte, en pièce jointe JSON `evalio-export-<date>.json`. Ouvert à tout utilisateur connecté, journalisé dans l'audit. 404 tant que le flag `grades-export` est désactivé.",
+        "operationId" : "exportData",
+        "responses" : {
+          "200" : {
+            "description" : "Fichier JSON (en-tête `Content-Disposition: attachment`).",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ExportDto"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
     "/api/me/features" : {
       "get" : {
         "tags" : [ "Fonctionnalités" ],
@@ -798,6 +824,27 @@
         },
         "required" : [ "endDate", "label", "purgeDue", "purgeOn", "startDate" ]
       },
+      "AccountExport" : {
+        "type" : "object",
+        "properties" : {
+          "role" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "lastLoginAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "previousLoginAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "createdAt", "lastLoginAt", "role" ]
+      },
       "AdminStatus" : {
         "type" : "object",
         "properties" : {
@@ -941,6 +988,39 @@
         },
         "required" : [ "evolution", "recentGrades", "semester", "source", "ueAverages" ]
       },
+      "EnrollmentExport" : {
+        "type" : "object",
+        "properties" : {
+          "semesterId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "semesterCode" : {
+            "type" : "string"
+          },
+          "semesterLabel" : {
+            "type" : "string"
+          },
+          "academicYear" : {
+            "type" : "string"
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "academicYear", "endDate", "group", "semesterCode", "semesterId", "semesterLabel", "startDate", "state" ]
+      },
       "Evaluation" : {
         "type" : "object",
         "properties" : {
@@ -990,6 +1070,107 @@
           }
         },
         "required" : [ "average", "date" ]
+      },
+      "ExportDto" : {
+        "type" : "object",
+        "properties" : {
+          "generatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "account" : {
+            "$ref" : "#/components/schemas/AccountExport"
+          },
+          "profile" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/StudentProfile"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "settings" : {
+            "$ref" : "#/components/schemas/UserSettings"
+          },
+          "enrollments" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EnrollmentExport"
+            }
+          },
+          "grades" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/GradeExport"
+            }
+          },
+          "officialAverages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/OfficialAverageExport"
+            }
+          },
+          "lastSyncAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "purgeOn" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "notice" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "account", "enrollments", "generatedAt", "grades", "notice", "officialAverages", "settings" ]
+      },
+      "GradeExport" : {
+        "type" : "object",
+        "properties" : {
+          "semesterId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "semesterCode" : {
+            "type" : "string"
+          },
+          "moduleCode" : {
+            "type" : "string"
+          },
+          "moduleTitle" : {
+            "type" : "string"
+          },
+          "evaluationTitle" : {
+            "type" : "string"
+          },
+          "evaluationType" : {
+            "type" : "string"
+          },
+          "evaluationDate" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "coefficient" : {
+            "type" : "number"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "score" : {
+            "type" : [ "number", "null" ]
+          },
+          "maxScore" : {
+            "type" : "number"
+          },
+          "firstSeenAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "coefficient", "evaluationTitle", "evaluationType", "firstSeenAt", "maxScore", "moduleCode", "moduleTitle", "semesterCode", "semesterId", "status", "updatedAt" ]
       },
       "GradeValue" : {
         "type" : "object",
@@ -1102,6 +1283,41 @@
           }
         },
         "required" : [ "code", "coefficient", "id", "kind", "title", "ueContributions" ]
+      },
+      "OfficialAverageExport" : {
+        "type" : "object",
+        "properties" : {
+          "semesterId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "semesterCode" : {
+            "type" : "string"
+          },
+          "scope" : {
+            "type" : "string"
+          },
+          "ueCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "ueTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "moduleCode" : {
+            "type" : [ "string", "null" ]
+          },
+          "moduleTitle" : {
+            "type" : [ "string", "null" ]
+          },
+          "value" : {
+            "type" : "number"
+          },
+          "rank" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int32"
+          }
+        },
+        "required" : [ "scope", "semesterCode", "semesterId", "value" ]
       },
       "PageResponseAuditLogEntry" : {
         "type" : "object",
