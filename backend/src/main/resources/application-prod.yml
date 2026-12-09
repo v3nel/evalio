@@ -8,6 +8,9 @@ spring:
     password: ${DB_PASSWORD}
 
 evalio:
+  # Jamais « mock » en prod : MockGradesSource refuse de démarrer en profil prod.
+  # Avant VEN-276 (implémentation ScoDoc), aucun bean GradesSource n'existe en prod : c'est voulu.
+  grades-source: scodoc
   cas:
     enabled: ${EVALIO_CAS_ENABLED:true}
     server-url: ${EVALIO_CAS_SERVER_URL:}
