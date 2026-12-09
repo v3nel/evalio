@@ -82,6 +82,11 @@ evalio:
     purge-month: ${EVALIO_RETENTION_PURGE_MONTH:8}
     purge-day: ${EVALIO_RETENTION_PURGE_DAY:20}
     access-log-days: ${EVALIO_RETENTION_ACCESS_LOG_DAYS:365}
+  monitoring:
+    sync-freshness:
+      # Âge maximal de la dernière synchro réussie avant que /actuator/health/sync passe DOWN, en période de synchro
+      # seulement (SyncFreshnessHealthIndicator). À garder bien supérieur à la période du cron (30 min).
+      max-age: ${EVALIO_MONITORING_SYNC_MAX_AGE:3h}
 
 logging:
   level:
@@ -103,3 +108,11 @@ management:
       probes:
         enabled: true
       show-details: never
+      group:
+        # Fraîcheur de la synchro ScoDoc : sonde externe dédiée (/actuator/health/sync). Hors santé principale
+        # (SyncHealthGroupsPostProcessor) et surtout hors readiness : une panne de ScoDoc ne doit pas sortir l'API du
+        # trafic.
+        sync:
+          include: syncFreshness
+        readiness:
+          include: readinessState, db
