@@ -47,6 +47,11 @@ evalio:
   security:
     # cas_uid qui reçoivent ROLE_ADMIN (séparés par des virgules), relus à chaque connexion.
     admin-cas-uids: ${EVALIO_SECURITY_ADMIN_CAS_UIDS:}
+  sync:
+    # Cron Spring à 6 champs (seconde minute heure jour-du-mois mois jour-de-la-semaine), évalué à l'heure de Paris
+    # (SyncJob) : à la seconde 0, toutes les 30 min, de 7 h à 21 h 30, du lundi au samedi.
+    # Activation par profil (evalio.sync.enabled) ; surcharge possible avec EVALIO_SYNC_CRON.
+    cron: "${EVALIO_SYNC_CRON:0 */30 7-21 * * MON-SAT}"
   scodoc:
     connect-timeout: ${EVALIO_SCODOC_CONNECT_TIMEOUT:5s}
     read-timeout: ${EVALIO_SCODOC_READ_TIMEOUT:30s}
