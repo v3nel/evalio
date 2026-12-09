@@ -1,0 +1,35 @@
+# Mises à jour automatiques des dépendances (VEN-295). Une PR par groupe et par semaine, pour ne pas noyer la revue.
+version: 2
+
+updates:
+  # Backend Spring Boot (Gradle). Les mises à jour de Spring Boot arrivent via le plugin org.springframework.boot.
+  - package-ecosystem: gradle
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      gradle-minor-patch:
+        update-types: [minor, patch]
+
+  # Actions GitHub des workflows .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  # Front, mobile et packages partagés : workspaces npm déclarés par le package.json (et le package-lock.json) de la
+  # racine, donc un seul point d'entrée. Le package.json racine arrive avec le monorepo front/mobile (VEN-302/303) :
+  # tant qu'il n'est pas sur la branche par défaut, Dependabot signale ce dossier comme introuvable.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
