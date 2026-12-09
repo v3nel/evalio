@@ -201,14 +201,18 @@ Il y a deux workflows indépendants, déclenchés seulement quand leur dossier c
 - `backend.yml` : build, tests et analyse, sur `backend/**`
 - `frontend.yml` : lint, typecheck, tests et build, sur `frontend/**`
 
+S'y ajoutent `backend-image.yml` (image GHCR au tag `v*`), `deploy-config.yml` (contrôle de `deploy/`, `compose.prod.yaml` et du modèle `.env.prod.example`) et `deploy-prod.yml` (déploiement SSH au tag `v*`, inerte tant qu'il n'est pas configuré).
+
 ## Production (Docker)
 
 ```bash
-cp .env.prod.example .env.prod   # renseigner les secrets (fichier ignoré par git)
+cp deploy/.env.prod.example .env.prod   # renseigner les secrets (fichier ignoré par git)
 docker compose --env-file .env.prod -f compose.prod.yaml up -d
 ```
 
 `compose.prod.yaml` lance PostgreSQL (`db`), l'API (`api`, image `ghcr.io/v3nel/evalio-backend` publiée au tag `v*` par `backend-image.yml`) et Caddy (`proxy`, image construite depuis `frontend/Dockerfile` : build Vite + Caddy) qui gère le TLS, sert le SPA et relaie `/api`, `/login/cas` et `/actuator/health` ([`deploy/Caddyfile`](deploy/Caddyfile)). Seul le proxy publie des ports (80/443) ; la base et le port de management 8081 restent internes.
+
+Mise en ligne complète (serveur durci, domaine HTTPS, secrets, URL CAS, déploiement, rollback, smoke test) : [`docs/deploiement.md`](docs/deploiement.md).
 
 ## Données personnelles (RGPD)
 
