@@ -14,6 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @param anneeScolaire année de début de l'année scolaire (2025 pour 2025-2026)
  * @param etat          vrai si le semestre n'est pas verrouillé
  * @param modalite      {@code "FI"}, {@code "FAP"}...
+ * @param departement   département du formsemestre (absent selon les versions de ScoDoc)
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record FormSemestreDto(
@@ -28,5 +29,6 @@ public record FormSemestreDto(
 		String modalite,
 		@JsonProperty("dept_id") Long deptId,
 		@JsonProperty("formation_id") Long formationId,
-		List<FormSemestreParcoursDto> parcours) {
+		List<FormSemestreParcoursDto> parcours,
+		DepartementDto departement) {
 }
