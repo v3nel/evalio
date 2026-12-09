@@ -1,131 +1,108 @@
-import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import type { Semester } from '@/api/types.ts'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { Menu, Search, X } from 'lucide-react'
+import type { Semester } from '@evalio/shared'
 import { Icon } from '@/components/Icon.tsx'
-import { useSearch } from '@/hooks/useGrades.ts'
-import { cn } from '@/lib/utils.ts'
+import { SearchBox } from '@/components/layout/SearchBox.tsx'
 
 interface TopBarProps {
   semesters: Semester[]
   semesterId: string
   onSemesterChange: (id: string) => void
-  unreadCount?: number
-  onMenuClick?: () => void
+  unreadCount: number
+  onMenuClick: () => void
 }
 
+/** Barre supérieure (Figma « Top bar ») : semestre, recherche, notifications. */
 export function TopBar({
   semesters,
   semesterId,
   onSemesterChange,
-  unreadCount = 2,
+  unreadCount,
   onMenuClick,
 }: TopBarProps) {
-  const navigate = useNavigate()
-  const semester = semesters.find((item) => item.id === semesterId)
-  const [query, setQuery] = useState('')
-  const [open, setOpen] = useState(false)
-  const rootRef = useRef<HTMLDivElement>(null)
-  const search = useSearch(query, semesterId)
-
-  useEffect(() => {
-    function handleClick(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
-  }, [])
+  const [searchOpen, setSearchOpen] = useState(false)
 
   return (
-    <header className="flex h-20 items-center gap-4 bg-surface px-8">
-      {onMenuClick ? (
+    <header className="sticky top-0 z-20 border-b border-line bg-surface lg:static lg:border-b-0">
+      <div className="flex h-16 items-center gap-2 px-4 sm:gap-4 sm:px-8 lg:h-20">
         <button
           type="button"
           onClick={onMenuClick}
-          className="flex size-9 items-center justify-center rounded-lg text-ink lg:hidden"
-          aria-label="Ouvrir la navigation"
+          className="-ml-2 flex size-10 items-center justify-center rounded-lg text-ink hover:bg-canvas lg:hidden"
+          aria-label="Ouvrir le menu de navigation"
         >
-          <span className="text-lg leading-none">☰</span>
+          <Menu className="size-5" aria-hidden="true" />
         </button>
-      ) : null}
 
-      <label className="flex cursor-pointer items-center gap-3">
-        <span className="sr-only">Choisir un semestre</span>
-        <select
-          value={semesterId}
-          onChange={(event) => onSemesterChange(event.target.value)}
-          className="appearance-none bg-transparent text-sm font-medium leading-5 text-ink"
-        >
-          {semesters.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.label} · {item.academicYear}
-            </option>
-          ))}
-        </select>
-        <Icon name="chevron" size={16} className="text-muted" />
-        {semester ? null : null}
-      </label>
-
-      <div className="flex-1" />
-
-      <div ref={rootRef} className="relative hidden md:block">
-        <div className="flex h-9 w-72 items-center gap-2 rounded-lg bg-canvas p-2">
-          <Icon name="search" size={16} className="text-muted" />
-          <input
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value)
-              setOpen(true)
-            }}
-            onFocus={() => setOpen(true)}
-            placeholder="Rechercher une ressource…"
-            className="w-full bg-transparent text-xs leading-[17px] text-ink placeholder:text-muted"
-          />
-        </div>
-        {open && query.trim().length >= 2 ? (
-          <div className="absolute right-0 z-20 mt-2 w-80 overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
-            {search.isLoading ? (
-              <p className="px-3 py-2 text-xs text-muted">Recherche…</p>
-            ) : search.data?.length ? (
-              search.data.map((hit) => (
-                <button
-                  key={`${hit.kind}-${hit.id}`}
-                  type="button"
-                  className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-canvas"
-                  onClick={() => {
-                    setOpen(false)
-                    setQuery('')
-                    navigate(hit.kind === 'ue' ? `/ue/${hit.id}` : `/ressources/${hit.id}`)
-                  }}
-                >
-                  <span className="text-[11px] font-medium text-muted">{hit.code}</span>
-                  <span className="truncate text-xs text-ink">{hit.title}</span>
-                </button>
-              ))
-            ) : (
-              <p className="px-3 py-2 text-xs text-muted">Aucun résultat</p>
-            )}
+        {semesters.length > 0 ? (
+          <div className="relative flex min-w-0 items-center">
+            <label htmlFor="semester-select" className="sr-only">
+              Semestre affiché
+            </label>
+            <select
+              id="semester-select"
+              value={semesterId}
+              onChange={(event) => onSemesterChange(event.target.value)}
+              className="h-10 max-w-[60vw] min-w-0 cursor-pointer appearance-none truncate rounded-lg bg-transparent py-2 pr-7 pl-1 text-sm leading-5 font-medium text-ink hover:bg-canvas sm:max-w-none"
+            >
+              {semesters.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label} · {item.academicYear}
+                </option>
+              ))}
+            </select>
+            <Icon
+              name="chevron"
+              size={16}
+              className="pointer-events-none absolute right-1.5 text-muted"
+            />
           </div>
         ) : null}
-      </div>
 
-      <Link
-        to="/notes"
-        className="relative flex items-center gap-2"
-        aria-label="Notifications · 2 nouvelles notes"
-      >
-        <Icon name="bell" size={20} className="text-ink" />
-        {unreadCount > 0 ? (
-          <span
-            className={cn(
-              'flex size-5 items-center justify-center rounded-lg bg-brand text-[10px] font-semibold leading-[15px] text-white',
-            )}
-          >
-            {unreadCount}
-          </span>
-        ) : null}
-      </Link>
+        <div className="flex-1" />
+
+        <SearchBox semesterId={semesterId} className="hidden w-72 md:block" />
+        <button
+          type="button"
+          onClick={() => setSearchOpen((value) => !value)}
+          aria-expanded={searchOpen}
+          aria-controls="mobile-search"
+          aria-label={searchOpen ? 'Fermer la recherche' : 'Rechercher'}
+          className="flex size-10 items-center justify-center rounded-lg text-ink hover:bg-canvas md:hidden"
+        >
+          {searchOpen ? (
+            <X className="size-5" aria-hidden="true" />
+          ) : (
+            <Search className="size-5" aria-hidden="true" />
+          )}
+        </button>
+
+        <Link
+          to="/notes"
+          className="flex h-10 items-center gap-2 rounded-lg px-1 text-ink hover:bg-canvas"
+          aria-label={
+            unreadCount > 0
+              ? `${unreadCount} nouvelle${unreadCount > 1 ? 's' : ''} note${unreadCount > 1 ? 's' : ''}`
+              : 'Aucune nouvelle note'
+          }
+        >
+          <Icon name="bell" size={20} />
+          {unreadCount > 0 ? (
+            <span
+              aria-hidden="true"
+              className="flex size-5 items-center justify-center rounded-md bg-brand text-[10px] leading-[15px] font-semibold text-white dark:text-surface"
+            >
+              {unreadCount}
+            </span>
+          ) : null}
+        </Link>
+      </div>
+      {searchOpen ? (
+        <div id="mobile-search" className="px-4 pb-3 md:hidden">
+          <SearchBox semesterId={semesterId} autoFocus onDone={() => setSearchOpen(false)} />
+        </div>
+      ) : null}
     </header>
   )
 }

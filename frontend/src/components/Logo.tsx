@@ -1,33 +1,14 @@
-import evalioLargeDark from '@/assets/EvalioLargeDark.png'
-import evalioLargeLight from '@/assets/EvalioLargeLight.png'
-import evalioSmallDark from '@/assets/EvalioSmallDark.png'
-import evalioSmallLight from '@/assets/EvalioSmallLight.png'
-import { useTheme } from '@/lib/theme.ts'
 import { cn } from '@/lib/utils.ts'
 
 interface LogoProps {
-  variant?: 'large' | 'small'
   className?: string
 }
 
-export function Logo({ variant = 'large', className }: LogoProps) {
-  const { theme } = useTheme()
-  const isDark = theme === 'dark'
-
-  const src =
-    variant === 'small'
-      ? isDark
-        ? evalioSmallDark
-        : evalioSmallLight
-      : isDark
-        ? evalioLargeDark
-        : evalioLargeLight
-
+/** Logotype Figma : « Evalio » en bleu primaire, graisse forte. */
+export function Logo({ className }: LogoProps) {
   return (
-    <img
-      src={src}
-      alt="Evalio"
-      className={cn('block h-8 w-auto object-contain', className)}
-    />
+    <span className={cn('text-[22px] leading-8 font-bold tracking-[-0.2px] text-brand', className)}>
+      Evalio
+    </span>
   )
 }

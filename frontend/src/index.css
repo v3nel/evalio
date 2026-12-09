@@ -3,12 +3,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-brand: var(--brand);
   --color-ent: var(--ent);
+  --color-ent-hover: var(--ent-hover);
+  --color-subtle: var(--subtle);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-line: var(--line);
@@ -42,40 +44,46 @@
 
 :root {
   color-scheme: light;
+  /* Palette Figma « AppDesign » (docs/design.md), recopiée de packages/shared/src/tokens.ts. */
   --ink: #20242c;
   --muted: #616975;
-  --brand: #ce2c43;
+  --subtle: #b6bcc5;
+  --brand: #234b8a;
+  --brand-soft: #edf2fa;
+  --nav: #edf2fa;
   --ent: #ce2c43;
+  --ent-hover: #b5263b;
   --canvas: #f6f7f9;
   --surface: #ffffff;
   --line: #e4e7ec;
-  --nav: #fbecef;
   --good: #24704d;
   --good-soft: #edf6f0;
   --warn: #925d12;
   --warn-soft: #fbf3e5;
   --bad: #af3939;
   --bad-soft: #fbefef;
-  --brand-soft: #fbecef;
 }
 
+/* Thème sombre : absent de Figma, déduit de la palette (contrastes AA vérifiés à la main). */
 .dark {
   color-scheme: dark;
   --ink: #f3f4f6;
-  --muted: #9aa3b2;
-  --brand: #e7314b;
+  --muted: #a3acba;
+  --subtle: #5b6473;
+  --brand: #9dbcf0;
+  --brand-soft: #1d2b44;
+  --nav: #1d2b44;
   --ent: #e7314b;
+  --ent-hover: #cf2b43;
   --canvas: #1b2230;
   --surface: #141b26;
   --line: #2c3545;
-  --nav: #311d26;
   --good: #6dcaa0;
   --good-soft: #1c3a2e;
   --warn: #e0b36a;
   --warn-soft: #3a2e1a;
-  --bad: #e08a8a;
+  --bad: #f09a9a;
   --bad-soft: #3a2224;
-  --brand-soft: #311d26;
 }
 
 @layer base {
@@ -91,10 +99,23 @@
     @apply bg-surface text-ink antialiased;
   }
 
-  button,
-  a,
-  input,
-  select {
-    @apply outline-none;
+  /* Focus clavier toujours visible (WCAG 2.4.7), jamais au clic souris. */
+  :focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

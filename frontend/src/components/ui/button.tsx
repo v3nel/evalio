@@ -8,8 +8,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-brand text-white hover:bg-brand/90',
-        ent: 'h-12 w-full bg-ent text-white hover:bg-[#b5263b]',
+        default: 'bg-brand text-white hover:bg-brand/90 dark:text-surface',
+        ent: 'h-12 w-full bg-ent text-white hover:bg-ent-hover',
         outline: 'border border-line bg-surface text-ink hover:bg-canvas',
         ghost: 'text-muted hover:bg-canvas hover:text-ink',
         link: 'text-brand hover:underline',
@@ -28,7 +28,8 @@ const buttonVariants = cva(
   },
 )
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
   asChild?: boolean
 }
 

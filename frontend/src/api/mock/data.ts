@@ -1,4 +1,4 @@
-import { featureFlagKeys } from '@/api/featureFlags.ts'
+import { featureFlagKeys } from '@evalio/shared'
 import type {
   Dashboard,
   Evaluation,
@@ -12,7 +12,7 @@ import type {
   UeSummary,
   UpcomingEvaluation,
   UserSettings,
-} from '@/api/types.ts'
+} from '@evalio/shared'
 
 export const MOCK_STUDENT: StudentProfile = {
   firstName: 'Camille',
@@ -209,7 +209,9 @@ const modules: ModuleSeed[] = [
     kind: 'RESSOURCE',
     coefficient: 4,
     average: 14.5,
-    ueContributions: [{ ueId: 'ue-1-4', code: 'UE1.4', title: 'Gérer des données', coefficient: 4 }],
+    ueContributions: [
+      { ueId: 'ue-1-4', code: 'UE1.4', title: 'Gérer des données', coefficient: 4 },
+    ],
     evaluations: [
       {
         id: 'ev-r105-sql',
@@ -362,7 +364,9 @@ const modules: ModuleSeed[] = [
     kind: 'RESSOURCE',
     coefficient: 4,
     average: 12.8,
-    ueContributions: [{ ueId: 'ue-1-5', code: 'UE1.5', title: 'Conduire un projet', coefficient: 4 }],
+    ueContributions: [
+      { ueId: 'ue-1-5', code: 'UE1.5', title: 'Conduire un projet', coefficient: 4 },
+    ],
     evaluations: [],
     promotionAverage: 13.0,
     promotionCount: 108,
@@ -645,9 +649,7 @@ export function getDashboard(semesterId: string): Dashboard {
           ]
         : [],
     attention:
-      semesterId === 's1-2026'
-        ? { ueId: 'ue-1-3', ueCode: 'UE1.3', pointsMissing: 0.58 }
-        : null,
+      semesterId === 's1-2026' ? { ueId: 'ue-1-3', ueCode: 'UE1.3', pointsMissing: 0.58 } : null,
   }
 }
 
@@ -656,15 +658,13 @@ export function searchCatalog(query: string, semesterId: string) {
   if (!needle || semesterId !== 's1-2026') return []
   const ueHits = ues
     .filter(
-      (ue) =>
-        ue.code.toLowerCase().includes(needle) || ue.title.toLowerCase().includes(needle),
+      (ue) => ue.code.toLowerCase().includes(needle) || ue.title.toLowerCase().includes(needle),
     )
     .map((ue) => ({ id: ue.id, kind: 'ue' as const, code: ue.code, title: ue.title }))
   const moduleHits = modules
     .filter(
       (module) =>
-        module.code.toLowerCase().includes(needle) ||
-        module.title.toLowerCase().includes(needle),
+        module.code.toLowerCase().includes(needle) || module.title.toLowerCase().includes(needle),
     )
     .map((module) => ({
       id: module.id,

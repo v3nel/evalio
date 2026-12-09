@@ -18,7 +18,7 @@ Plateforme web de consultation des notes pour les étudiants du BUT Informatique
 
 <!-- CI -->
 [![Backend CI](https://github.com/v3nel/evalio/actions/workflows/backend.yml/badge.svg?branch=master)](https://github.com/v3nel/evalio/actions/workflows/backend.yml)
-<!-- [![Frontend CI](https://github.com/v3nel/evalio/actions/workflows/frontend.yml/badge.svg?branch=master)](https://github.com/v3nel/evalio/actions/workflows/frontend.yml) -->
+[![Frontend CI](https://github.com/v3nel/evalio/actions/workflows/frontend.yml/badge.svg?branch=master)](https://github.com/v3nel/evalio/actions/workflows/frontend.yml)
 
 <!-- Stack -->
 ![Java](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
@@ -84,12 +84,15 @@ evalio/
 │   │   ├── application.yml
 │   │   └── db/migration/    # migrations Flyway (V1__init.sql, …)
 │   └── src/test/
-├── frontend/                # SPA React + Vite
+├── frontend/                # SPA React + Vite (workspace npm)
 │   └── src/
 │       ├── features/
 │       ├── components/
 │       └── lib/
-├── docs/                    # cahier des charges, schéma BDD, maquettes
+├── packages/
+│   └── shared/              # @evalio/shared : types API, client HTTP, règles de notes (web + mobile)
+├── package.json             # workspaces npm : frontend, packages/* (mobile/ à venir)
+├── docs/                    # cahier des charges, schéma BDD, maquettes (design.md + captures)
 ├── compose.yaml             # PostgreSQL local
 └── .github/workflows/       # backend.yml, frontend.yml
 ```
@@ -107,7 +110,7 @@ flowchart LR
 ### Prérequis
 
 - JDK 25
-- Bun (ou Node.js LTS)
+- Node.js 22+ (npm)
 - Docker Desktop
 
 ### 1. Cloner
@@ -136,15 +139,14 @@ L'API écoute sur `http://localhost:8080`. Pour vérifier qu'elle tourne : `http
 ### 4. Frontend
 
 ```bash
-cd frontend
-npm install          # ou bun install
+npm ci               # à la racine : installe frontend et packages/shared (workspaces npm)
 npm run dev
 ```
 
-L'application est disponible sur `http://localhost:5173`. Par défaut elle utilise des **données mock** (maquettes Figma, sans backend). Pour interroger l'API Spring :
+L'application est disponible sur `http://localhost:5173`. En dev elle utilise par défaut des **données mock** (maquettes Figma, sans backend). Pour interroger l'API Spring :
 
 ```bash
-VITE_USE_MOCK=false npm run dev
+VITE_API_MODE=http npm run dev
 ```
 
 Le proxy Vite envoie `/api` vers `http://localhost:8080`. Détail des routes, du client typé et des contrats API : [`frontend/README.md`](frontend/README.md).
@@ -182,9 +184,10 @@ Le User ConfigCat est construit à partir de l'utilisateur authentifié (identif
 | `docker compose up -d` | Lance PostgreSQL |
 | `./mvnw spring-boot:run` | Lance l'API |
 | `./mvnw verify` | Tests backend (dont Testcontainers) |
-| `npm run dev` / `bun run dev` | Serveur de dev du frontend |
-| `npm run build` / `bun run build` | Build de production du frontend |
-| `npm run lint` / `bun run lint` | ESLint |
+| `npm run dev` | Serveur de dev du frontend (depuis la racine) |
+| `npm run build` | Build de production du frontend |
+| `npm run lint` | ESLint (frontend et packages) |
+| `npm test` | Vitest (frontend et packages) |
 
 ## Tests
 
@@ -196,7 +199,7 @@ Le User ConfigCat est construit à partir de l'utilisateur authentifié (identif
 Il y a deux workflows indépendants, déclenchés seulement quand leur dossier change :
 
 - `backend.yml` : build, tests et analyse, sur `backend/**`
-- `frontend.yml` : lint, typecheck, tests et build, sur `frontend/**`
+- `frontend.yml` : lint, Prettier, typecheck, tests et build, sur `frontend/**`, `packages/**` et les fichiers npm de la racine
 
 ## Données personnelles (RGPD)
 

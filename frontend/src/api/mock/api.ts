@@ -1,5 +1,4 @@
-import { ApiError } from '@/api/errors.ts'
-import type { ApiContract, UserSettings } from '@/api/types.ts'
+import { ApiError, type ApiContract, type UserSettings } from '@evalio/shared'
 import {
   getDashboard,
   getModuleDetail,
@@ -14,20 +13,23 @@ import {
 } from '@/api/mock/data.ts'
 import { isMockAuthenticated, setMockAuthenticated } from '@/api/mock/session.ts'
 
+/** Latence simulée ; nulle dans les tests (`MODE === 'test'`). */
 function delay(ms = 280): Promise<void> {
+  const wait = import.meta.env.MODE === 'test' ? 0 : ms
   return new Promise((resolve) => {
-    window.setTimeout(resolve, ms)
+    window.setTimeout(resolve, wait)
   })
 }
 
 function requireAuth(): void {
   if (!isMockAuthenticated()) {
-    throw new ApiError(401, 'Non authentifié', 'UNAUTHENTICATED')
+    throw new ApiError(401, 'Authentification requise.', 'UNAUTHENTICATED')
   }
 }
 
 let settings: UserSettings = { ...MOCK_SETTINGS }
 
+/** API en mémoire : données des maquettes Figma (Camille Martin, S1 2026-2027). Développement uniquement. */
 export const mockApi: ApiContract = {
   async getMe() {
     await delay(160)
@@ -41,15 +43,16 @@ export const mockApi: ApiContract = {
     return { ...MOCK_FEATURES }
   },
 
-  async loginWithCas() {
-    await delay(700)
+  async loginWithCas(redirectPath = '/') {
+    await delay(500)
     setMockAuthenticated(true)
-    return { redirectTo: '/' }
+    return { redirectTo: redirectPath }
   },
 
   async logout() {
     await delay(120)
     setMockAuthenticated(false)
+    return { casLogoutUrl: null }
   },
 
   async getSettings() {
@@ -109,5 +112,20 @@ export const mockApi: ApiContract = {
     await delay(120)
     requireAuth()
     return searchCatalog(query, semesterId)
+  },
+
+  async exportData() {
+    await delay(200)
+    requireAuth()
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      profile: MOCK_STUDENT,
+      settings,
+      notice: 'Export de démonstration (mode mock) : aucune donnée réelle.',
+    }
+    return {
+      blob: new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+      filename: 'evalio-export-demo.json',
+    }
   },
 }
