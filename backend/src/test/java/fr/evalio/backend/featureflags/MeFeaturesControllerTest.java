@@ -2,9 +2,11 @@ package fr.evalio.backend.featureflags;
 
 import java.util.Map;
 
+import fr.evalio.backend.config.TimeConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -15,6 +17,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(MeFeaturesController.class)
+// SessionMaxAgeFilter (filtre inclus dans les tranches @WebMvcTest) a besoin de l'horloge.
+@Import(TimeConfig.class)
 class MeFeaturesControllerTest {
 
 	@Autowired

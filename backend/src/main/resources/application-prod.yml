@@ -1,14 +1,24 @@
 server:
-  # Derrière Caddy (TLS terminé par le proxy) : X-Forwarded-Proto/Host/For pris en compte pour que Spring sache que
-  # la requête d'origine est en HTTPS (cookies Secure, HSTS, URL de service CAS, redirections).
-  # Sans risque d'usurpation : l'API n'est joignable que par le proxy (aucun port publié).
-  forward-headers-strategy: framework
+  # Derrière Caddy (seul point d'entrée : l'API ne publie aucun port) : l'IP du client, clé de la limitation de débit
+  # pour les anonymes, vient de X-Forwarded-For. « native » = RemoteIpValve de Tomcat, qui ne croit ces en-têtes que
+  # s'ils viennent d'un proxy interne (server.tomcat.remoteip.internal-proxies : 10/8, 172.16/12, 192.168/16, 127/8…,
+  # donc le réseau Docker de Caddy), et garde la redirection CAS en 302. Ne jamais exposer l'API sans Caddy. Voir
+  # docs/securite/revue-securite.md.
+  forward-headers-strategy: native
   # Arrêt gracieux : sur SIGTERM, plus de nouvelles requêtes, celles en cours (et la sync) ont le temps de finir.
   shutdown: graceful
   servlet:
     session:
       cookie:
         secure: true
+
+# Jamais de documentation OpenAPI en prod : déjà coupée par application.yml, répété ici pour que le profil prod le dise
+# noir sur blanc. Même si elle était générée, ses URL restent fermées (OpenApiConfig.DevDocsSecurity n'existe pas en prod).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 spring:
   lifecycle:
@@ -30,10 +40,19 @@ spring:
     password: ${DB_PASSWORD}
 
 evalio:
+  # Jamais « mock » en prod : MockGradesSource refuse de démarrer en profil prod.
+  # « scodoc » active ScoDocGradesSource (API ScoDoc + ScoDocMapper).
+  grades-source: scodoc
   cas:
     enabled: ${EVALIO_CAS_ENABLED:true}
     server-url: ${EVALIO_CAS_SERVER_URL:}
     service-url: ${EVALIO_CAS_SERVICE_URL:}
+    # Pas de valeur par défaut : le démarrage échoue si EVALIO_CAS_KEY n'est pas fourni.
+    key: ${EVALIO_CAS_KEY}
+  feature-flags:
+    # Pas de valeur par défaut : le démarrage échoue si EVALIO_FEATURE_FLAGS_USER_SALT n'est pas fourni (le sel de dev
+    # est public, il ne pseudonymise rien).
+    user-salt: ${EVALIO_FEATURE_FLAGS_USER_SALT}
   scodoc:
     base-url: ${EVALIO_SCODOC_BASE_URL:}
     dept: ${EVALIO_SCODOC_DEPT:}
@@ -41,7 +60,7 @@ evalio:
     password: ${EVALIO_SCODOC_PASSWORD:}
   sync:
     enabled: ${EVALIO_SYNC_ENABLED:true}
-    cron: ${EVALIO_SYNC_CRON:0 0 4 * * *}
+    # cron : celui d'application.yml (toutes les 30 min, 7 h-21 h 30, lundi-samedi), surchargeable par EVALIO_SYNC_CRON
 
 logging:
   structured:

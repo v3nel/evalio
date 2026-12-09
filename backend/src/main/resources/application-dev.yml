@@ -7,14 +7,31 @@ spring:
     username: ${DB_USER:evalio}
     password: ${DB_PASSWORD:evalio}
 
+# Documentation OpenAPI : /v3/api-docs et Swagger UI (http://localhost:8080/swagger-ui.html), ouverts sans
+# authentification par OpenApiConfig.DevDocsSecurity (profil dev seulement).
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    # « Try it out » recopie le cookie XSRF-TOKEN (posé par GET /api/auth/csrf) dans X-XSRF-TOKEN pour les POST/PATCH.
+    csrf:
+      enabled: true
+
 evalio:
+  # Source des notes : données factices de src/main/resources/mock (MockGradesSource)
+  grades-source: mock
   cors:
     # Origines explicites (jamais "*") autorisées à appeler l'API avec cookies si le front n'utilise pas le proxy Vite.
     allowed-origins: ${EVALIO_CORS_ALLOWED_ORIGINS:http://localhost:5173}
   cas:
     enabled: ${EVALIO_CAS_ENABLED:false}
     server-url: ${EVALIO_CAS_SERVER_URL:http://localhost:8080/cas-dev}
-    service-url: ${EVALIO_CAS_SERVICE_URL:http://localhost:8080/api/auth/cas/callback}
+    service-url: ${EVALIO_CAS_SERVICE_URL:http://localhost:8080/login/cas}
+    key: ${EVALIO_CAS_KEY:dev-only-key}
+  security:
+    # Faux login : GET /api/dev/login?as=dev-admin ouvre une session administrateur.
+    admin-cas-uids: ${EVALIO_SECURITY_ADMIN_CAS_UIDS:dev-admin}
   scodoc:
     base-url: ${EVALIO_SCODOC_BASE_URL:http://localhost:8089}
     dept: ${EVALIO_SCODOC_DEPT:INFO}
@@ -22,4 +39,5 @@ evalio:
     password: ${EVALIO_SCODOC_PASSWORD:}
   sync:
     enabled: ${EVALIO_SYNC_ENABLED:false}
-    cron: ${EVALIO_SYNC_CRON:0 0 4 * * *}
+    # Cron court pour voir le job tourner (EVALIO_SYNC_ENABLED=true) : toutes les 2 minutes.
+    cron: "${EVALIO_SYNC_CRON:0 */2 * * * *}"
