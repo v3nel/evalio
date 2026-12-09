@@ -4,6 +4,7 @@ spring:
       enabled: false
 
 evalio:
+  grades-source: mock
   cas:
     enabled: false
     server-url: http://localhost:8080/cas-test
