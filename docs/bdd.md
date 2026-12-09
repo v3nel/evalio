@@ -194,10 +194,14 @@ supprime semestres, UE, modules, évaluations, étudiants, inscriptions, notes, 
 
 Le `DELETE` sur `academic_year` ne touche pas :
 
-- les comptes **ADMIN** sans fiche étudiant ;
+- les comptes **sans fiche étudiant** (ADMIN, comptes jamais rattachés) ;
 - `sync_run`, qui ne contient aucune donnée personnelle ;
 - `audit_log`, dont `actor_user_id` passe à null quand le compte est supprimé (`on delete set null`).
 
-Le service de rétention (VEN-293) supprime ensuite les `sync_run` et `audit_log` antérieurs à la date de purge.
-Les deux tables ne contiennent ni nom, ni e-mail, ni NIP, ni adresse IP, ni note : `triggered_by`, `target`
-et `details` ne portent que des identifiants techniques.
+`RetentionService` (VEN-293, `features/retention`) fait le reste dans la même transaction : il supprime les comptes sans
+étudiant inactifs depuis plus d'un an, et les `sync_run` et `audit_log` antérieurs à la date de purge. Les deux tables
+ne contiennent ni nom, ni e-mail, ni NIP, ni adresse IP, ni note : `triggered_by`, `target` et `details` ne portent que
+des identifiants techniques. Détail, garde-fous et sauvegardes : [politique de rétention](rgpd/politique-retention.md).
+
+Toute nouvelle table doit être purgée ou déclarée « non concernée » (`RetentionRepository`) : `RetentionSchemaGuardTest`
+échoue sinon.

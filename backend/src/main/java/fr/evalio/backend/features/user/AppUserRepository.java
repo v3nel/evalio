@@ -22,4 +22,7 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
 	@Query("select u.previousLoginAt from AppUser u where u.studentId = :studentId")
 	Optional<Instant> findPreviousLoginAtByStudentId(@Param("studentId") UUID studentId);
 
+	/** Nombre de comptes liés à un étudiant ({@code /api/admin/status}). */
+	long countByStudentIdIsNotNull();
+
 }
