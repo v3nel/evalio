@@ -1,0 +1,68 @@
+# Reverse proxy de production Evalio (monté en lecture seule dans le service « proxy » de compose.prod.yaml).
+#
+# - TLS automatique (Let's Encrypt) pour EVALIO_DOMAIN ; avec « localhost », Caddy utilise sa propre autorité
+#   interne (certificat de test, « curl -k »).
+# - Seuls l'API (/api, /login/cas) et la santé (/actuator/health) sont relayés ; tout le reste est le SPA statique.
+# - Les en-têtes de sécurité des réponses de l'API sont posés par Spring Security ; ceux du SPA, ici.
+
+{
+	# Adresse de contact ACME (avertissements d'expiration du certificat). Facultative : décommenter et renseigner.
+	# email admin@example.fr
+}
+
+# CSP du SPA. Appelé par /etc/caddy/generated/csp-script-hashes.caddy, généré au build de l'image du front
+# (frontend/Dockerfile) avec les empreintes sha256 des scripts inline de index.html : {args[0]}.
+# - style-src 'unsafe-inline' : des composants (ex. sonner) injectent des balises <style> à l'exécution.
+# - Google Fonts : chargé par index.html (police Inter).
+(spa_csp) {
+	header Content-Security-Policy "default-src 'self'; script-src 'self' {args[0]}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+}
+
+{$EVALIO_DOMAIN:localhost} {
+	encode zstd gzip
+
+	# Ne pas annoncer le serveur.
+	header -Server
+
+	handle /api/* {
+		reverse_proxy api:8080
+	}
+
+	# Retour du CAS (ticket de service).
+	handle /login/cas* {
+		reverse_proxy api:8080
+	}
+
+	# Santé publique (statut seul, sans détails : show-details: never). Chemin exact : le reste d'Actuator
+	# (métriques, prometheus…) n'est jamais relayé et le port 8081 n'est pas publié.
+	handle /actuator/health {
+		reverse_proxy api:8081
+	}
+	handle /actuator/* {
+		respond 404
+	}
+
+	# SPA : fichiers statiques, et index.html pour toute autre route (rafraîchir /ue/xyz ne doit pas donner 404).
+	handle {
+		root * /srv/front
+
+		# Fichier généré au build : « import spa_csp "<empreintes>" ». Absent => Caddy refuse de démarrer.
+		import /etc/caddy/generated/csp-script-hashes.caddy
+
+		header {
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			X-Content-Type-Options "nosniff"
+			Referrer-Policy "strict-origin-when-cross-origin"
+			Permissions-Policy "geolocation=(), camera=(), microphone=()"
+		}
+		# Fichiers fingerprintés par Vite : cache long. Le reste (index.html, routes du SPA) est toujours revalidé,
+		# pour qu'un déploiement soit vu immédiatement.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@notAssets not path /assets/*
+		header @notAssets Cache-Control "no-cache"
+
+		try_files {path} /index.html
+		file_server
+	}
+}

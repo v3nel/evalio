@@ -1,10 +1,26 @@
 server:
+  # Derrière Caddy (TLS terminé par le proxy) : X-Forwarded-Proto/Host/For pris en compte pour que Spring sache que
+  # la requête d'origine est en HTTPS (cookies Secure, HSTS, URL de service CAS, redirections).
+  # Sans risque d'usurpation : l'API n'est joignable que par le proxy (aucun port publié).
+  forward-headers-strategy: framework
+  # Arrêt gracieux : sur SIGTERM, plus de nouvelles requêtes, celles en cours (et la sync) ont le temps de finir.
+  shutdown: graceful
   servlet:
     session:
       cookie:
         secure: true
 
 spring:
+  lifecycle:
+    # Doit rester inférieur au stop_grace_period du service api dans compose.prod.yaml (40 s).
+    timeout-per-shutdown-phase: 30s
+  task:
+    scheduling:
+      shutdown:
+        # Le graceful shutdown HTTP n'attend pas les tâches @Scheduled : on laisse la sync ScoDoc en cours finir
+        # (ou atteindre le délai) avant de couper la base, plutôt que de l'interrompre en pleine écriture.
+        await-termination: true
+        await-termination-period: 30s
   docker:
     compose:
       enabled: false
