@@ -9,7 +9,10 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class TimeConfig {
 
-	public static final ZoneId PARIS_ZONE = ZoneId.of("Europe/Paris");
+	/** Fuseau de l'application, en chaîne pour les attributs d'annotation ({@code @Scheduled(zone = ...)}). */
+	public static final String PARIS_ZONE_ID = "Europe/Paris";
+
+	public static final ZoneId PARIS_ZONE = ZoneId.of(PARIS_ZONE_ID);
 
 	@Bean
 	public Clock clock() {

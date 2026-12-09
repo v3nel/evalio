@@ -1,0 +1,37 @@
+package fr.evalio.backend.features.catalog;
+
+import java.math.BigDecimal;
+import java.util.Collection;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+/** Coefficients des modules dans les UE : écrits par la synchronisation (issue 11). */
+public interface ModuleUeCoefficientRepository extends JpaRepository<ModuleUeCoefficient, ModuleUeCoefficientId> {
+
+	/** Upsert idempotent : réécrit la ligne seulement si le coefficient a changé. */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = """
+			insert into module_ue_coefficient (module_id, ue_id, coefficient)
+			values (:moduleId, :ueId, :coefficient)
+			on conflict (module_id, ue_id) do update
+			  set coefficient = excluded.coefficient
+			  where module_ue_coefficient.coefficient is distinct from excluded.coefficient
+			""", nativeQuery = true)
+	int upsert(@Param("moduleId") UUID moduleId, @Param("ueId") UUID ueId,
+			@Param("coefficient") BigDecimal coefficient);
+
+	/** Supprime les coefficients du module vers les UE qui ne sont plus dans le programme. */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = "delete from module_ue_coefficient where module_id = :moduleId and ue_id not in (:keptUeIds)",
+			nativeQuery = true)
+	int deleteOthers(@Param("moduleId") UUID moduleId, @Param("keptUeIds") Collection<UUID> keptUeIds);
+
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = "delete from module_ue_coefficient where module_id = :moduleId", nativeQuery = true)
+	int deleteAllOfModule(@Param("moduleId") UUID moduleId);
+
+}
