@@ -6,7 +6,6 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.net.URLConnection;
 import java.time.Duration;
-import java.util.List;
 
 import fr.evalio.backend.config.EvalioProperties;
 import org.apereo.cas.client.ssl.HttpURLConnectionFactory;
@@ -20,9 +19,7 @@ import org.springframework.security.cas.ServiceProperties;
 import org.springframework.security.cas.authentication.CasAssertionAuthenticationToken;
 import org.springframework.security.cas.authentication.CasAuthenticationProvider;
 import org.springframework.security.cas.web.CasAuthenticationEntryPoint;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.AuthenticationUserDetailsService;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.util.StringUtils;
 
 /**
@@ -39,8 +36,6 @@ import org.springframework.util.StringUtils;
 public class CasSecurityConfig {
 
 	public static final String ENABLED_PROPERTY = "evalio.cas.enabled";
-
-	static final String ROLE_STUDENT = "ROLE_STUDENT";
 
 	/** URL de retour : doit être identique à l'enregistrement CAS (DSI) et à celle envoyée à la validation. */
 	@Bean
@@ -70,16 +65,6 @@ public class CasSecurityConfig {
 		return validator;
 	}
 
-	/**
-	 * Provisoire : tout compte CAS valide devient un étudiant, sans rien persister. L'issue 15 (VEN-281) remplace ce
-	 * bean par le provisionnement d'un {@code AppUser} (rôles réels, compte bloqué, etc.).
-	 */
-	@Bean
-	AuthenticationUserDetailsService<CasAssertionAuthenticationToken> casUserDetailsService() {
-		return token -> new User(token.getAssertion().getPrincipal().getName(), "",
-				List.of(new SimpleGrantedAuthority(ROLE_STUDENT)));
-	}
-
 	@Bean
 	CasSessionMappingStorage casSessionMappingStorage() {
 		return new CasSessionMappingStorage();
@@ -87,8 +72,8 @@ public class CasSecurityConfig {
 
 	@Bean
 	CasLoginConfigurer casLoginConfigurer(ServiceProperties serviceProperties, TicketValidator ticketValidator,
-			AuthenticationUserDetailsService<CasAssertionAuthenticationToken> casUserDetailsService,
-			CasSessionMappingStorage casSessionMappingStorage, EvalioProperties props) {
+			CasUserDetailsService casUserDetailsService, CasSessionMappingStorage casSessionMappingStorage,
+			EvalioProperties props) {
 		return new CasLoginConfigurer(serviceProperties,
 				casAuthenticationProvider(serviceProperties, ticketValidator, casUserDetailsService, props),
 				casSessionMappingStorage, new CasLogoutHandler(casLogoutUrl(props), casSessionMappingStorage));

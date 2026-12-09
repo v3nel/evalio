@@ -1,16 +1,19 @@
 package fr.evalio.backend.config;
 
 import java.security.Principal;
+import java.util.UUID;
 
 import fr.evalio.backend.common.error.ProblemDetailAccessDeniedHandler;
 import fr.evalio.backend.common.error.ProblemDetailAuthenticationEntryPoint;
 import fr.evalio.backend.features.auth.CsrfController;
+import fr.evalio.backend.features.auth.EvalioPrincipal;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -183,12 +187,92 @@ class SecurityConfigTest {
 			.andExpect(header().doesNotExist("Access-Control-Allow-Credentials"));
 	}
 
+	@Test
+	void principalLinkedToAStudentReachesMe() throws Exception {
+		EvalioPrincipal principal = EvalioPrincipal.of(UUID.randomUUID(), UUID.randomUUID(), "abcd1234", false);
+
+		mockMvc.perform(get("/api/me").with(authentication(asToken(principal))))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.name").value(principal.userId().toString()));
+	}
+
+	@Test
+	void principalWithoutStudentGets403StudentNotFoundOnMe() throws Exception {
+		EvalioPrincipal principal = EvalioPrincipal.of(UUID.randomUUID(), null, "abcd1234", false);
+
+		mockMvc.perform(get("/api/me").with(authentication(asToken(principal))))
+			.andExpect(status().isForbidden())
+			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+			.andExpect(jsonPath("$.status").value(403))
+			.andExpect(jsonPath("$.code").value("STUDENT_NOT_FOUND"));
+		mockMvc.perform(post("/api/me/actions").with(authentication(asToken(principal))).with(csrf()))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("STUDENT_NOT_FOUND"));
+	}
+
+	@Test
+	void principalWithoutStudentCanStillReadFeatureFlags() throws Exception {
+		EvalioPrincipal principal = EvalioPrincipal.of(UUID.randomUUID(), null, "abcd1234", false);
+
+		mockMvc.perform(get("/api/me/features").with(authentication(asToken(principal))))
+			.andExpect(status().isOk());
+	}
+
+	@Test
+	void anonymousGets401OnFeatureFlags() throws Exception {
+		mockMvc.perform(get("/api/me/features"))
+			.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void adminWithoutStudentReachesAdminButNotMe() throws Exception {
+		EvalioPrincipal admin = EvalioPrincipal.of(UUID.randomUUID(), null, "abcd1234", true);
+
+		mockMvc.perform(get("/api/admin/x").with(authentication(asToken(admin))))
+			.andExpect(status().isOk());
+		mockMvc.perform(get("/api/me").with(authentication(asToken(admin))))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("STUDENT_NOT_FOUND"));
+	}
+
+	@Test
+	void adminLinkedToAStudentReachesBoth() throws Exception {
+		EvalioPrincipal admin = EvalioPrincipal.of(UUID.randomUUID(), UUID.randomUUID(), "abcd1234", true);
+
+		mockMvc.perform(get("/api/admin/x").with(authentication(asToken(admin)))).andExpect(status().isOk());
+		mockMvc.perform(get("/api/me").with(authentication(asToken(admin)))).andExpect(status().isOk());
+	}
+
+	@Test
+	void principalWithoutStudentGetsPlainForbiddenOnAdmin() throws Exception {
+		EvalioPrincipal principal = EvalioPrincipal.of(UUID.randomUUID(), null, "abcd1234", false);
+
+		mockMvc.perform(get("/api/admin/x").with(authentication(asToken(principal))))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("FORBIDDEN"));
+	}
+
+	@Test
+	void otherPrincipalWithoutStudentRoleGetsPlainForbiddenOnMe() throws Exception {
+		mockMvc.perform(get("/api/me").with(user("a").roles()))
+			.andExpect(status().isForbidden())
+			.andExpect(jsonPath("$.code").value("FORBIDDEN"));
+	}
+
+	private static UsernamePasswordAuthenticationToken asToken(EvalioPrincipal principal) {
+		return UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
+	}
+
 	@RestController
 	static class SecuredTestController {
 
 		@GetMapping("/api/me")
 		Me me(Principal principal) {
 			return new Me(principal.getName());
+		}
+
+		@GetMapping("/api/me/features")
+		void features() {
 		}
 
 		@PostMapping("/api/me/actions")

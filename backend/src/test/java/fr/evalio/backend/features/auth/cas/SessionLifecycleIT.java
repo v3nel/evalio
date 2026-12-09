@@ -15,7 +15,9 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import fr.evalio.backend.TestcontainersConfiguration;
+import fr.evalio.backend.common.logging.LogHashes;
 import fr.evalio.backend.config.TimeConfig;
+import fr.evalio.backend.features.auth.EvalioPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import org.apereo.cas.client.validation.AssertionImpl;
 import org.apereo.cas.client.validation.TicketValidator;
@@ -29,7 +31,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.security.core.session.SessionRegistry;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -91,7 +92,7 @@ class SessionLifecycleIT {
 		int before = sessionMappingStorage.size();
 		login("ST-11-bG9nb3V0", "logout");
 		assertThat(sessionMappingStorage.size()).isEqualTo(before + 1);
-		assertThat(principalNames()).contains("logout");
+		assertThat(principalNames()).contains(LogHashes.shortSha256("logout"));
 		String xsrf = fetchCsrfToken();
 
 		HttpResponse<String> logout = send(HttpRequest.newBuilder(uri("/api/auth/logout"))
@@ -104,7 +105,7 @@ class SessionLifecycleIT {
 				"https://cas.example.org/cas/logout?service=https%3A%2F%2Fevalio.example.org%2F");
 		assertThat(cookies).doesNotContainKeys("EVALIO_SESSION", "XSRF-TOKEN");
 		assertThat(sessionMappingStorage.size()).isEqualTo(before);
-		assertThat(principalNames()).doesNotContain("logout");
+		assertThat(principalNames()).doesNotContain(LogHashes.shortSha256("logout"));
 	}
 
 	@Test
@@ -116,7 +117,7 @@ class SessionLifecycleIT {
 
 		assertThat(logout.statusCode()).isEqualTo(403);
 		assertThat(cookies).containsEntry("EVALIO_SESSION", sessionCookie);
-		assertThat(get("/api/me").statusCode()).isEqualTo(200);
+		assertThat(get(CasLoginIT.WHOAMI).statusCode()).isEqualTo(200);
 	}
 
 	@Test
@@ -128,7 +129,7 @@ class SessionLifecycleIT {
 
 		Thread.sleep(2_500);
 
-		assertThat(get("/api/me").statusCode()).isEqualTo(401);
+		assertThat(get(CasLoginIT.WHOAMI).statusCode()).isEqualTo(401);
 		assertThat(sessionMappingStorage.size()).isEqualTo(before);
 	}
 
@@ -137,11 +138,11 @@ class SessionLifecycleIT {
 		int before = sessionMappingStorage.size();
 		login("ST-14-bWF4LWFnZQ", "maxage");
 		clock.advance(Duration.ofHours(7));
-		assertThat(get("/api/me").statusCode()).isEqualTo(200);
+		assertThat(get(CasLoginIT.WHOAMI).statusCode()).isEqualTo(200);
 
 		clock.advance(Duration.ofHours(1).plusMinutes(1));
 
-		assertThat(get("/api/me").statusCode()).isEqualTo(401);
+		assertThat(get(CasLoginIT.WHOAMI).statusCode()).isEqualTo(401);
 		assertThat(sessionMappingStorage.size()).isEqualTo(before);
 	}
 
@@ -152,15 +153,16 @@ class SessionLifecycleIT {
 		HttpResponse<String> callback = get("/login/cas?ticket=" + ticket);
 		assertThat(callback.statusCode()).isEqualTo(302);
 		assertThat(callback.headers().firstValue("Location")).hasValue("/");
-		assertThat(get("/api/me").statusCode()).isEqualTo(200);
+		assertThat(get(CasLoginIT.WHOAMI).statusCode()).isEqualTo(200);
 		return cookies.get("EVALIO_SESSION");
 	}
 
+	/** Empreintes des cas_uid ayant une session active (le principal ne contient pas le cas_uid en clair). */
 	private List<String> principalNames() {
 		return sessionRegistry.getAllPrincipals()
 			.stream()
 			.filter(p -> !sessionRegistry.getAllSessions(p, false).isEmpty())
-			.map(p -> ((UserDetails) p).getUsername())
+			.map(p -> ((EvalioPrincipal) p).casUidHash())
 			.toList();
 	}
 

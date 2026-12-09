@@ -7,6 +7,7 @@ import java.util.List;
 
 import fr.evalio.backend.TestcontainersConfiguration;
 import fr.evalio.backend.common.logging.LogHashes;
+import fr.evalio.backend.features.auth.EvalioPrincipal;
 import org.apereo.cas.client.validation.AssertionImpl;
 import org.apereo.cas.client.validation.TicketValidationException;
 import org.apereo.cas.client.validation.TicketValidator;
@@ -35,6 +36,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -75,6 +78,12 @@ class CasLoginIT {
 
 	private static final String CAS_UID = "cmartin";
 
+	/**
+	 * Route de test simplement authentifiée : {@code /api/me/**} exige un étudiant lié (voir {@link FirstLoginIT}),
+	 * ces tests portent sur la session, pas sur le rattachement.
+	 */
+	static final String WHOAMI = "/api/test/whoami";
+
 	@MockitoBean
 	private TicketValidator ticketValidator;
 
@@ -108,10 +117,14 @@ class CasLoginIT {
 		assertThat(session.getId()).isNotEqualTo(before);
 		assertThat(session.getAttribute(CasLoginController.REDIRECT_SESSION_KEY)).isNull();
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(WHOAMI).session(session))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.name").value(CAS_UID))
-			.andExpect(jsonPath("$.roles[0]").value("ROLE_STUDENT"));
+			// Principal Evalio : l'id technique du compte, jamais le cas_uid ; aucun étudiant lié ici, donc aucun rôle
+			.andExpect(jsonPath("$.name").value(not(CAS_UID)))
+			.andExpect(jsonPath("$.casUidHash").value(LogHashes.shortSha256(CAS_UID)))
+			// (Spring Security ajoute seulement l'autorité de facteur FACTOR_CAS.)
+			.andExpect(jsonPath("$.roles").value(not(hasItem("ROLE_STUDENT"))))
+			.andExpect(jsonPath("$.roles").value(not(hasItem("ROLE_ADMIN"))));
 
 		assertThat(output)
 			.doesNotContain(TICKET)
@@ -130,7 +143,7 @@ class CasLoginIT {
 			.andExpect(status().isFound())
 			.andExpect(redirectedUrl("/connexion?error=cas"));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(WHOAMI).session(session))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
 
@@ -169,14 +182,14 @@ class CasLoginIT {
 		MockHttpSession session = startLogin("/");
 		mockMvc.perform(callback(TICKET).session(session))
 			.andExpect(status().isFound());
-		mockMvc.perform(get("/api/me").session(session)).andExpect(status().isOk());
+		mockMvc.perform(get(WHOAMI).session(session)).andExpect(status().isOk());
 
 		// Requête envoyée par le serveur CAS (serveur à serveur, sans cookie ni jeton CSRF).
 		mockMvc.perform(post("/login/cas").param("logoutRequest", logoutRequest(TICKET)))
 			.andExpect(status().isOk());
 
 		assertThat(session.isInvalid()).isTrue();
-		mockMvc.perform(get("/api/me").session(session)).andExpect(status().isUnauthorized());
+		mockMvc.perform(get(WHOAMI).session(session)).andExpect(status().isUnauthorized());
 	}
 
 	@Test
@@ -197,7 +210,7 @@ class CasLoginIT {
 		// Pas de fuite : l'entrée ticket → session du Single Logout a été retirée.
 		assertThat(sessionMappingStorage.size()).isEqualTo(before);
 		assertThat(sessionMappingStorage.removeSessionByMappingId(ticket)).isNull();
-		mockMvc.perform(get("/api/me").session(session)).andExpect(status().isUnauthorized());
+		mockMvc.perform(get(WHOAMI).session(session)).andExpect(status().isUnauthorized());
 	}
 
 	@Test
@@ -245,16 +258,19 @@ class CasLoginIT {
 	@RestController
 	static class WhoAmIController {
 
-		@GetMapping("/api/me")
+		@GetMapping(WHOAMI)
 		Me me(Principal principal) {
-			List<String> roles = ((Authentication) principal).getAuthorities()
+			Authentication authentication = (Authentication) principal;
+			List<String> roles = authentication.getAuthorities()
 				.stream()
 				.map(GrantedAuthority::getAuthority)
 				.toList();
-			return new Me(principal.getName(), roles);
+			String casUidHash = (authentication.getPrincipal() instanceof EvalioPrincipal evalio)
+					? evalio.casUidHash() : null;
+			return new Me(principal.getName(), casUidHash, roles);
 		}
 
-		record Me(String name, List<String> roles) {
+		record Me(String name, String casUidHash, List<String> roles) {
 		}
 
 	}
