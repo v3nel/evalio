@@ -30,4 +30,8 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
 	int upsert(@Param("etudid") long etudid, @Param("nip") String nip, @Param("email") String email,
 			@Param("firstName") String firstName, @Param("lastName") String lastName, @Param("yearId") UUID yearId);
 
+	/** Pour la synchronisation : l'uuid Evalio de l'étudiant, sans charger l'entité. */
+	@Query("select s.id from Student s where s.scodocEtudid = :etudid")
+	Optional<UUID> findIdByScodocEtudid(@Param("etudid") long etudid);
+
 }

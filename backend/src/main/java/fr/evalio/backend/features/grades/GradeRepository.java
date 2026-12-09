@@ -1,9 +1,12 @@
 package fr.evalio.backend.features.grades;
 
+import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -28,5 +31,47 @@ public interface GradeRepository extends JpaRepository<Grade, GradeId> {
 			  and m.semester.id = :semesterId
 			""")
 	List<Grade> findByStudentAndSemester(@Param("studentId") UUID studentId, @Param("semesterId") UUID semesterId);
+
+	/**
+	 * Upsert idempotent (issue 11). {@code first_seen_at} n'est jamais réécrit : c'est la date à laquelle Evalio a vu
+	 * la note pour la première fois (notes « nouvelles »). Le {@code where ... is distinct from} évite de réécrire une
+	 * note inchangée : {@code updated_at} ne bouge que si la note change, et la requête renvoie 0 dans ce cas.
+	 *
+	 * @return 1 si la note a été insérée ou modifiée, 0 si elle était déjà à jour
+	 */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = """
+			insert into grade (student_id, evaluation_id, status, score, max_score, first_seen_at, updated_at)
+			values (:studentId, :evaluationId, :status, cast(:score as numeric), :maxScore, now(), now())
+			on conflict (student_id, evaluation_id) do update
+			  set status = excluded.status, score = excluded.score,
+			      max_score = excluded.max_score, updated_at = now()
+			  where (grade.status, grade.score, grade.max_score)
+			        is distinct from (excluded.status, excluded.score, excluded.max_score)
+			""", nativeQuery = true)
+	int upsert(@Param("studentId") UUID studentId, @Param("evaluationId") UUID evaluationId,
+			@Param("status") String status, @Param("score") BigDecimal score, @Param("maxScore") BigDecimal maxScore);
+
+	/** Supprime les notes de l'étudiant pour ce semestre, sauf celles des évaluations conservées. */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = """
+			delete from grade g
+			using evaluation e, module m
+			where g.evaluation_id = e.id and e.module_id = m.id
+			  and g.student_id = :studentId and m.semester_id = :semesterId
+			  and g.evaluation_id not in (:keptEvaluationIds)
+			""", nativeQuery = true)
+	int deleteOthersInSemester(@Param("studentId") UUID studentId, @Param("semesterId") UUID semesterId,
+			@Param("keptEvaluationIds") Collection<UUID> keptEvaluationIds);
+
+	/** Supprime toutes les notes de l'étudiant pour ce semestre. */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = """
+			delete from grade g
+			using evaluation e, module m
+			where g.evaluation_id = e.id and e.module_id = m.id
+			  and g.student_id = :studentId and m.semester_id = :semesterId
+			""", nativeQuery = true)
+	int deleteAllInSemester(@Param("studentId") UUID studentId, @Param("semesterId") UUID semesterId);
 
 }
