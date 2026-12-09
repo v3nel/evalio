@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -33,7 +34,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		"DB_USER=unused",
 		"DB_PASSWORD=unused",
 		"EVALIO_CAS_SERVER_URL=https://cas.example.org/cas",
-		"EVALIO_CAS_SERVICE_URL=https://evalio.example.org/api/auth/cas/callback",
+		"EVALIO_CAS_SERVICE_URL=https://evalio.example.org/login/cas",
+		"EVALIO_CAS_KEY=test-only-key",
+		"EVALIO_FEATURE_FLAGS_USER_SALT=test-only-salt",
 		"EVALIO_SCODOC_BASE_URL=https://scodoc.example.org",
 		"EVALIO_SCODOC_DEPT=INFO",
 		"EVALIO_SYNC_ENABLED=false",
@@ -78,6 +81,14 @@ class DevLoginDisabledInProdTest {
 			.andExpect(status().isUnauthorized())
 			.andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
+	}
+
+	@Test
+	void casLoginIsEnabledByDefaultInProd() throws Exception {
+		mockMvc.perform(get("/api/auth/cas/login"))
+			.andExpect(status().isFound())
+			.andExpect(header().string("Location",
+					"https://cas.example.org/cas/login?service=https%3A%2F%2Fevalio.example.org%2Flogin%2Fcas"));
 	}
 
 	@Test

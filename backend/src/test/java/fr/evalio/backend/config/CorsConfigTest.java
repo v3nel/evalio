@@ -22,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({
 		SecurityConfig.class,
 		CorsConfig.class,
+		TimeConfig.class,
 		ProblemDetailAuthenticationEntryPoint.class,
 		ProblemDetailAccessDeniedHandler.class
 })
@@ -49,6 +50,14 @@ class CorsConfigTest {
 		mockMvc.perform(get("/api/auth/csrf").header("Origin", VITE_ORIGIN))
 			.andExpect(status().isNoContent())
 			.andExpect(header().string("Access-Control-Allow-Origin", VITE_ORIGIN));
+	}
+
+	@Test
+	void contentDispositionIsExposedToTheFront() throws Exception {
+		// Le front lit le nom du fichier de l'export RGPD dans cet en-tête (GET /api/me/export, VEN-291).
+		mockMvc.perform(get("/api/auth/csrf").header("Origin", VITE_ORIGIN))
+			.andExpect(header().string("Access-Control-Expose-Headers",
+					org.hamcrest.Matchers.containsString("Content-Disposition")));
 	}
 
 	@Test

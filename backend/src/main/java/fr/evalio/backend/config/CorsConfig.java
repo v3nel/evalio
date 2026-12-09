@@ -2,11 +2,14 @@ package fr.evalio.backend.config;
 
 import java.util.List;
 
+import fr.evalio.backend.features.auth.cas.CasLogoutHandler;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
@@ -38,7 +41,10 @@ public class CorsConfig {
 		configuration.setAllowCredentials(true);
 		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
 		configuration.setAllowedHeaders(List.of("Content-Type", "X-XSRF-TOKEN", "X-Request-Id"));
-		configuration.setExposedHeaders(List.of("X-Request-Id"));
+		// X-Cas-Logout-Url : lu par le front sur la réponse de POST /api/auth/logout (si le CAS est actif).
+		// Content-Disposition : nom du fichier de l'export RGPD (GET /api/me/export), lu par le front.
+		configuration.setExposedHeaders(
+				List.of("X-Request-Id", CasLogoutHandler.LOGOUT_URL_HEADER, HttpHeaders.CONTENT_DISPOSITION));
 		configuration.setMaxAge(3600L);
 
 		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
