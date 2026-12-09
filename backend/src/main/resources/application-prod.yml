@@ -30,7 +30,7 @@ evalio:
     password: ${EVALIO_SCODOC_PASSWORD:}
   sync:
     enabled: ${EVALIO_SYNC_ENABLED:true}
-    cron: ${EVALIO_SYNC_CRON:0 0 4 * * *}
+    # cron : celui d'application.yml (toutes les 30 min, 7 h-21 h 30, lundi-samedi), surchargeable par EVALIO_SYNC_CRON
 
 logging:
   structured:
