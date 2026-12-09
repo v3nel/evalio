@@ -2,10 +2,10 @@ package fr.evalio.backend.features.sync;
 
 import java.time.Clock;
 import java.time.Duration;
-import java.util.List;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.List;
 
 import fr.evalio.backend.config.EvalioProperties;
 import org.junit.jupiter.api.Test;
