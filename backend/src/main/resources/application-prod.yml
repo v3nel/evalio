@@ -4,6 +4,14 @@ server:
       cookie:
         secure: true
 
+# Jamais de documentation OpenAPI en prod : déjà coupée par application.yml, répété ici pour que le profil prod le dise
+# noir sur blanc. Même si elle était générée, ses URL restent fermées (OpenApiConfig.DevDocsSecurity n'existe pas en prod).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 spring:
   docker:
     compose:

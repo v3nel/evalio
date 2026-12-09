@@ -1,0 +1,1651 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "title" : "Evalio API",
+    "description" : "API REST d'Evalio (notes des étudiants du BUT, synchronisées depuis ScoDoc).\n\n**Authentification** : cookie de session `EVALIO_SESSION`, ouvert par la connexion CAS de l'ENT (en dev : `GET /api/dev/login?as=...`, dans un autre onglet).\n\n**CSRF** : les requêtes `POST`, `PATCH`, `PUT` et `DELETE` doivent porter l'en-tête `X-XSRF-TOKEN`, recopié du cookie `XSRF-TOKEN` posé par `GET /api/auth/csrf`.\n\n**Erreurs** : toutes les réponses d'erreur sont des `application/problem+json` (RFC 9457) avec un champ `code` stable (voir le schéma `ProblemDetail`).\n\nLe contrat côté client est décrit dans `docs/contrat-api.md`.",
+    "version" : "0.1.0"
+  },
+  "servers" : [ {
+    "url" : "/",
+    "description" : "Serveur courant"
+  } ],
+  "security" : [ {
+    "session" : [ ]
+  } ],
+  "tags" : [ {
+    "name" : "Authentification",
+    "description" : "Connexion CAS, jeton CSRF, déconnexion"
+  }, {
+    "name" : "Profil",
+    "description" : "Profil de l'étudiant connecté et réglages du compte"
+  }, {
+    "name" : "Semestres",
+    "description" : "Semestres de l'étudiant"
+  }, {
+    "name" : "Notes",
+    "description" : "Ressources, SAÉ, UE et tableau de bord"
+  }, {
+    "name" : "Recherche",
+    "description" : "Recherche dans le catalogue du semestre"
+  }, {
+    "name" : "Fonctionnalités",
+    "description" : "Feature flags d'interface"
+  }, {
+    "name" : "Administration",
+    "description" : "Synchronisation, état, audit et purge RGPD (ROLE_ADMIN)"
+  } ],
+  "paths" : {
+    "/api/admin/audit" : {
+      "get" : {
+        "tags" : [ "Administration" ],
+        "summary" : "Journal d'audit",
+        "operationId" : "listAuditLog",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Zero-based page index (0..N)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "The size of the page to be returned",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAuditLogEntry"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/admin/retention/purge" : {
+      "post" : {
+        "tags" : [ "Administration" ],
+        "summary" : "Purge RGPD d'une année universitaire",
+        "description" : "`dryRun=true` (défaut) compte sans rien supprimer ; `dryRun=false` supprime, de façon irréversible. Exige le jeton CSRF.",
+        "operationId" : "purgeAcademicYear",
+        "parameters" : [ {
+          "name" : "academicYear",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "name" : "dryRun",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : true
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PurgeReport"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/admin/status" : {
+      "get" : {
+        "tags" : [ "Administration" ],
+        "summary" : "État d'Evalio",
+        "description" : "Dernière synchronisation, joignabilité de ScoDoc, volumes, années universitaires et prochaine purge.",
+        "operationId" : "getAdminStatus",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminStatus"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/admin/sync" : {
+      "post" : {
+        "tags" : [ "Administration" ],
+        "summary" : "Lancer une synchronisation ScoDoc",
+        "description" : "Démarre en arrière-plan ; suivre le run avec l'en-tête `Location`. Exige le jeton CSRF.",
+        "operationId" : "startSync",
+        "responses" : {
+          "202" : {
+            "description" : "Run créé (`RUNNING`).",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StartSyncResponse"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflict"
+          }
+        }
+      }
+    },
+    "/api/admin/sync/runs" : {
+      "get" : {
+        "tags" : [ "Administration" ],
+        "summary" : "Historique des synchronisations",
+        "operationId" : "listSyncRuns",
+        "parameters" : [ {
+          "name" : "page",
+          "in" : "query",
+          "description" : "Zero-based page index (0..N)",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "name" : "size",
+          "in" : "query",
+          "description" : "The size of the page to be returned",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "name" : "sort",
+          "in" : "query",
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "default" : [ "startedAt,DESC" ],
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseSyncRun"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/admin/sync/runs/{id}" : {
+      "get" : {
+        "tags" : [ "Administration" ],
+        "summary" : "Une synchronisation",
+        "operationId" : "getSyncRun",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SyncRun"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/auth/cas/login" : {
+      "get" : {
+        "tags" : [ "Authentification" ],
+        "summary" : "Se connecter avec le CAS de l'ENT",
+        "description" : "À ouvrir par navigation (pas par `fetch`). Mémorise `redirect` (chemin interne, `/` par défaut) puis redirige vers le CAS ; le retour sur `/login/cas` ouvre la session.",
+        "operationId" : "loginWithCas",
+        "parameters" : [ {
+          "name" : "redirect",
+          "in" : "query",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "302" : {
+            "description" : "Redirection vers la page de connexion du CAS."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/auth/csrf" : {
+      "get" : {
+        "tags" : [ "Authentification" ],
+        "summary" : "Obtenir le jeton CSRF",
+        "description" : "Pose le cookie `XSRF-TOKEN` à recopier dans l'en-tête `X-XSRF-TOKEN` des requêtes POST, PATCH, PUT et DELETE.",
+        "operationId" : "getCsrfToken",
+        "responses" : {
+          "204" : {
+            "description" : "Cookie `XSRF-TOKEN` posé."
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/auth/logout" : {
+      "post" : {
+        "tags" : [ "Authentification" ],
+        "summary" : "Déconnexion",
+        "description" : "Ferme la session, expire les cookies `EVALIO_SESSION` et `XSRF-TOKEN`. Idempotent : 204 même sans session. Exige le jeton CSRF.",
+        "operationId" : "logout",
+        "responses" : {
+          "204" : {
+            "description" : "Déconnecté. Si le CAS est actif, l'en-tête `X-Cas-Logout-Url` porte l'URL de déconnexion de l'ENT, vers laquelle envoyer le navigateur.",
+            "headers" : {
+              "X-Cas-Logout-Url" : {
+                "description" : "URL de déconnexion du CAS (absent si le CAS est désactivé)",
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            }
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          }
+        },
+        "security" : [ ]
+      }
+    },
+    "/api/me" : {
+      "get" : {
+        "tags" : [ "Profil" ],
+        "summary" : "Profil de l'étudiant connecté",
+        "description" : "Sert aussi de test « suis-je connecté ? » : 401 si anonyme, 403 STUDENT_NOT_FOUND si le compte n'est lié à aucun étudiant.",
+        "operationId" : "getMe",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentProfile"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/me/dashboard" : {
+      "get" : {
+        "tags" : [ "Notes" ],
+        "summary" : "Tableau de bord d'un semestre",
+        "description" : "Tout l'accueil en un appel. Porte un `ETag` : renvoyez-le dans `If-None-Match` pour obtenir 304.",
+        "operationId" : "getDashboard",
+        "parameters" : [ {
+          "name" : "semesterId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "304" : {
+            "description" : "Inchangé depuis la dernière synchronisation (corps vide)."
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/me/features" : {
+      "get" : {
+        "tags" : [ "Fonctionnalités" ],
+        "summary" : "Flags d'interface",
+        "description" : "Objet `{ clé: booléen }`. Ouvert à tout utilisateur connecté, même sans étudiant lié.",
+        "operationId" : "getFeatures",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "object",
+                  "additionalProperties" : {
+                    "type" : "boolean"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/api/me/ressources" : {
+      "get" : {
+        "tags" : [ "Notes" ],
+        "summary" : "Ressources et SAÉ d'un semestre",
+        "description" : "Moyenne et contributions aux UE de chaque module.",
+        "operationId" : "getModules",
+        "parameters" : [ {
+          "name" : "semesterId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/ModuleSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/me/ressources/{id}" : {
+      "get" : {
+        "tags" : [ "Notes" ],
+        "summary" : "Détail d'une ressource ou SAÉ",
+        "description" : "Évaluations avec la note de l'étudiant, moyenne de la promotion, formule pondérée.",
+        "operationId" : "getModule",
+        "parameters" : [ {
+          "name" : "id",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ModuleDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/me/search" : {
+      "get" : {
+        "tags" : [ "Recherche" ],
+        "summary" : "Rechercher une UE, une ressource ou une SAÉ",
+        "description" : "Par code ou intitulé, sans tenir compte de la casse ni des accents ; 20 résultats au plus.",
+        "operationId" : "search",
+        "parameters" : [ {
+          "name" : "q",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 2
+          }
+        }, {
+          "name" : "semesterId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SearchHit"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/me/semesters" : {
+      "get" : {
+        "tags" : [ "Semestres" ],
+        "summary" : "Semestres de l'étudiant",
+        "description" : "Un semestre par inscription, triés par date de début ; `[]` si aucune inscription.",
+        "operationId" : "getSemesters",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/Semester"
+                  }
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/me/settings" : {
+      "get" : {
+        "tags" : [ "Profil" ],
+        "summary" : "Réglages du compte",
+        "description" : "Thème et notifications. Ouvert à tout utilisateur connecté, même sans étudiant lié.",
+        "operationId" : "getSettings",
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserSettings"
+                }
+              }
+            }
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          }
+        }
+      },
+      "patch" : {
+        "tags" : [ "Profil" ],
+        "summary" : "Modifier les réglages (partiel)",
+        "description" : "Seuls les champs présents (et non `null`) sont modifiés. Exige le jeton CSRF.",
+        "operationId" : "updateSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SettingsPatch"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UserSettings"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/api/me/ues" : {
+      "get" : {
+        "tags" : [ "Notes" ],
+        "summary" : "UE d'un semestre",
+        "description" : "Moyenne officielle et statut de chaque UE.",
+        "operationId" : "getUes",
+        "parameters" : [ {
+          "name" : "semesterId",
+          "in" : "query",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/UeSummary"
+                  }
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/me/ues/{ueId}" : {
+      "get" : {
+        "tags" : [ "Notes" ],
+        "summary" : "Détail d'une UE",
+        "description" : "Modules avec leur moyenne dans l'UE, formule pondérée, évaluations à venir.",
+        "operationId" : "getUe",
+        "parameters" : [ {
+          "name" : "ueId",
+          "in" : "path",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK",
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/UeDetail"
+                }
+              }
+            }
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthorized"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          }
+        }
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "AcademicYearStatus" : {
+        "type" : "object",
+        "properties" : {
+          "label" : {
+            "type" : "string"
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "purgeOn" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "purgeDue" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "endDate", "label", "purgeDue", "purgeOn", "startDate" ]
+      },
+      "AdminStatus" : {
+        "type" : "object",
+        "properties" : {
+          "lastSuccessAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "lastRun" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/SyncRun"
+            }, {
+              "type" : "null"
+            } ]
+          },
+          "scodocReachable" : {
+            "type" : "boolean"
+          },
+          "counts" : {
+            "$ref" : "#/components/schemas/AdminStatusCounts"
+          },
+          "academicYears" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AcademicYearStatus"
+            }
+          },
+          "nextPurgeOn" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "nextScheduledSyncAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "academicYears", "counts", "scodocReachable" ]
+      },
+      "AdminStatusCounts" : {
+        "type" : "object",
+        "properties" : {
+          "students" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "linkedAccounts" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "grades" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "grades", "linkedAccounts", "students" ]
+      },
+      "Attention" : {
+        "type" : "object",
+        "properties" : {
+          "ueId" : {
+            "type" : "string"
+          },
+          "ueCode" : {
+            "type" : "string"
+          },
+          "pointsMissing" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "pointsMissing", "ueCode", "ueId" ]
+      },
+      "AuditLogEntry" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "at" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "actorUserId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "action" : {
+            "type" : "string"
+          },
+          "target" : {
+            "type" : [ "string", "null" ]
+          },
+          "details" : {
+            "type" : [ "object", "null" ],
+            "description" : "Détails de l'action (objet JSON libre, sans donnée personnelle)"
+          }
+        },
+        "required" : [ "action", "at", "id" ]
+      },
+      "Dashboard" : {
+        "type" : "object",
+        "properties" : {
+          "semester" : {
+            "$ref" : "#/components/schemas/Semester"
+          },
+          "overallAverage" : {
+            "type" : [ "number", "null" ]
+          },
+          "ueAverages" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UeSummary"
+            }
+          },
+          "recentGrades" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RecentGrade"
+            }
+          },
+          "lastSyncAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "source" : {
+            "type" : "string",
+            "enum" : [ "SCODOC" ]
+          },
+          "evolution" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/EvolutionPoint"
+            }
+          },
+          "attention" : {
+            "anyOf" : [ {
+              "$ref" : "#/components/schemas/Attention"
+            }, {
+              "type" : "null"
+            } ]
+          }
+        },
+        "required" : [ "evolution", "recentGrades", "semester", "source", "ueAverages" ]
+      },
+      "Evaluation" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "TP", "DS", "Projet", "Soutenance", "AUTRE" ]
+          },
+          "date" : {
+            "type" : [ "string", "null" ],
+            "format" : "date"
+          },
+          "coefficient" : {
+            "type" : "number"
+          },
+          "grade" : {
+            "$ref" : "#/components/schemas/GradeValue"
+          },
+          "isNew" : {
+            "type" : "boolean"
+          },
+          "publishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "weightInModule" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "coefficient", "grade", "id", "isNew", "title", "type" ]
+      },
+      "EvolutionPoint" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "average" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "average", "date" ]
+      },
+      "GradeValue" : {
+        "type" : "object",
+        "properties" : {
+          "status" : {
+            "type" : "string",
+            "enum" : [ "NOTE", "ABS", "ABJ", "DISP", "ATT" ]
+          },
+          "score" : {
+            "type" : [ "number", "null" ]
+          },
+          "maxScore" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "maxScore", "status" ]
+      },
+      "ModuleDetail" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "RESSOURCE", "SAE" ]
+          },
+          "coefficient" : {
+            "type" : "number"
+          },
+          "average" : {
+            "type" : [ "number", "null" ]
+          },
+          "ueContributions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UeContribution"
+            }
+          },
+          "semesterId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "evaluations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/Evaluation"
+            }
+          },
+          "countedEvaluations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalEvaluations" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "absencesAsZero" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "promotionAverage" : {
+            "type" : [ "number", "null" ]
+          },
+          "promotionCount" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "weightedFormula" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "absencesAsZero", "code", "coefficient", "countedEvaluations", "evaluations", "id", "kind", "promotionCount", "semesterId", "title", "totalEvaluations", "ueContributions", "weightedFormula" ]
+      },
+      "ModuleSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "RESSOURCE", "SAE" ]
+          },
+          "coefficient" : {
+            "type" : "number"
+          },
+          "average" : {
+            "type" : [ "number", "null" ]
+          },
+          "ueContributions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UeContribution"
+            }
+          }
+        },
+        "required" : [ "code", "coefficient", "id", "kind", "title", "ueContributions" ]
+      },
+      "PageResponseAuditLogEntry" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AuditLogEntry"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "content", "page", "size", "totalElements" ]
+      },
+      "PageResponseSyncRun" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SyncRun"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "content", "page", "size", "totalElements" ]
+      },
+      "ProblemDetail" : {
+        "type" : "object",
+        "description" : "Erreur au format RFC 9457 (Problem Details).",
+        "properties" : {
+          "type" : {
+            "type" : "string",
+            "description" : "URN de l'erreur, `urn:evalio:error:<code>`."
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "detail" : {
+            "type" : "string"
+          },
+          "instance" : {
+            "type" : "string",
+            "description" : "Chemin de la requête."
+          },
+          "code" : {
+            "type" : "string",
+            "description" : "Code d'erreur stable, à utiliser côté client plutôt que `title` ou `detail`.",
+            "enum" : [ "VALIDATION", "NOT_FOUND", "CONFLICT", "UNAUTHENTICATED", "FORBIDDEN", "STUDENT_NOT_FOUND", "CSRF", "RATE_LIMITED", "SYNC_RUNNING", "INVALID_REDIRECT", "INTERNAL" ]
+          },
+          "message" : {
+            "type" : "string",
+            "description" : "Copie de `detail`, en français."
+          },
+          "errors" : {
+            "type" : "array",
+            "description" : "Présent pour VALIDATION seulement : un élément par champ fautif.",
+            "items" : {
+              "type" : "object",
+              "properties" : {
+                "field" : {
+                  "type" : "string"
+                },
+                "message" : {
+                  "type" : "string"
+                }
+              },
+              "required" : [ "field", "message" ]
+            }
+          }
+        },
+        "required" : [ "code", "detail", "message", "status", "title", "type" ]
+      },
+      "PurgeReport" : {
+        "type" : "object",
+        "properties" : {
+          "academicYear" : {
+            "type" : "string"
+          },
+          "dryRun" : {
+            "type" : "boolean"
+          },
+          "deleted" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "integer",
+              "format" : "int64"
+            }
+          }
+        },
+        "required" : [ "academicYear", "deleted", "dryRun" ]
+      },
+      "RecentGrade" : {
+        "type" : "object",
+        "properties" : {
+          "evaluationId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "moduleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "moduleCode" : {
+            "type" : "string"
+          },
+          "moduleTitle" : {
+            "type" : "string"
+          },
+          "evaluationTitle" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string",
+            "enum" : [ "TP", "DS", "Projet", "Soutenance", "AUTRE" ]
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "grade" : {
+            "$ref" : "#/components/schemas/GradeValue"
+          },
+          "isNew" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "date", "evaluationId", "evaluationTitle", "grade", "isNew", "moduleCode", "moduleId", "moduleTitle", "type" ]
+      },
+      "SearchHit" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "ue", "ressource", "sae" ]
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "kind", "title" ]
+      },
+      "Semester" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "academicYear" : {
+            "type" : "string"
+          },
+          "startDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "endDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "isCurrent" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "academicYear", "code", "endDate", "id", "isCurrent", "label", "startDate" ]
+      },
+      "SettingsPatch" : {
+        "type" : "object",
+        "properties" : {
+          "theme" : {
+            "type" : [ "string", "null" ],
+            "enum" : [ "light", "dark", "system" ]
+          },
+          "notifyOnNewGrade" : {
+            "type" : [ "boolean", "null" ]
+          }
+        }
+      },
+      "StartSyncResponse" : {
+        "type" : "object",
+        "properties" : {
+          "runId" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "runId" ]
+      },
+      "StudentProfile" : {
+        "type" : "object",
+        "properties" : {
+          "firstName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "nip" : {
+            "type" : "string"
+          },
+          "formation" : {
+            "type" : "string"
+          },
+          "group" : {
+            "type" : [ "string", "null" ]
+          },
+          "campus" : {
+            "type" : "string"
+          },
+          "currentSemesterId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "campus", "email", "firstName", "formation", "lastName", "nip" ]
+      },
+      "SyncRun" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "trigger" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "MANUAL" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "RUNNING", "SUCCESS", "PARTIAL", "FAILED" ]
+          },
+          "startedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "finishedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "durationMs" : {
+            "type" : [ "integer", "null" ],
+            "format" : "int64"
+          },
+          "students" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "gradesUpserted" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "errors" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "errorSummary" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "errors", "gradesUpserted", "id", "startedAt", "status", "students", "trigger" ]
+      },
+      "UeContribution" : {
+        "type" : "object",
+        "properties" : {
+          "ueId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "coefficient" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "code", "coefficient", "title", "ueId" ]
+      },
+      "UeDetail" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "average" : {
+            "type" : [ "number", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "validee", "en_cours", "non_validee" ]
+          },
+          "ects" : {
+            "type" : "number"
+          },
+          "semesterId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "modules" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UeModuleSummary"
+            }
+          },
+          "totalCoefficient" : {
+            "type" : "number"
+          },
+          "weightedFormula" : {
+            "type" : "string"
+          },
+          "upcomingEvaluations" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UpcomingEvaluation"
+            }
+          }
+        },
+        "required" : [ "code", "ects", "id", "modules", "semesterId", "status", "title", "totalCoefficient", "upcomingEvaluations", "weightedFormula" ]
+      },
+      "UeModuleSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "RESSOURCE", "SAE" ]
+          },
+          "coefficient" : {
+            "type" : "number"
+          },
+          "average" : {
+            "type" : [ "number", "null" ]
+          },
+          "ueContributions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/UeContribution"
+            }
+          },
+          "averageInUe" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "code", "coefficient", "id", "kind", "title", "ueContributions" ]
+      },
+      "UeSummary" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "average" : {
+            "type" : [ "number", "null" ]
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "validee", "en_cours", "non_validee" ]
+          },
+          "ects" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "code", "ects", "id", "status", "title" ]
+      },
+      "UpcomingEvaluation" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "moduleId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "moduleCode" : {
+            "type" : "string"
+          },
+          "moduleTitle" : {
+            "type" : "string"
+          },
+          "moduleKind" : {
+            "type" : "string",
+            "enum" : [ "RESSOURCE", "SAE" ]
+          },
+          "weightInModule" : {
+            "type" : "number"
+          },
+          "ueCoefficient" : {
+            "type" : "number"
+          },
+          "currentModuleAverage" : {
+            "type" : [ "number", "null" ]
+          }
+        },
+        "required" : [ "date", "id", "label", "moduleCode", "moduleId", "moduleKind", "moduleTitle", "ueCoefficient", "weightInModule" ]
+      },
+      "UserSettings" : {
+        "type" : "object",
+        "properties" : {
+          "theme" : {
+            "type" : "string",
+            "enum" : [ "light", "dark", "system" ]
+          },
+          "notifyOnNewGrade" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "notifyOnNewGrade", "theme" ]
+      }
+    },
+    "responses" : {
+      "BadRequest" : {
+        "description" : "Requête invalide (`code` VALIDATION ou INVALID_REDIRECT), `errors[]` liste les champs fautifs.",
+        "content" : {
+          "application/problem+json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "Unauthorized" : {
+        "description" : "Non authentifié ou session expirée (`code` UNAUTHENTICATED).",
+        "content" : {
+          "application/problem+json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "Forbidden" : {
+        "description" : "Accès refusé : rôle manquant (FORBIDDEN), compte sans étudiant lié (STUDENT_NOT_FOUND) ou jeton CSRF absent ou invalide (CSRF).",
+        "content" : {
+          "application/problem+json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "NotFound" : {
+        "description" : "Ressource inconnue, ou qui n'appartient pas à l'étudiant (`code` NOT_FOUND, même réponse dans les deux cas).",
+        "content" : {
+          "application/problem+json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      },
+      "Conflict" : {
+        "description" : "Conflit avec l'état courant (`code` CONFLICT ou SYNC_RUNNING).",
+        "content" : {
+          "application/problem+json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ProblemDetail"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes" : {
+      "session" : {
+        "type" : "apiKey",
+        "description" : "Session ouverte par la connexion CAS (ou `/api/dev/login` en dev).",
+        "name" : "EVALIO_SESSION",
+        "in" : "cookie"
+      }
+    }
+  }
+}

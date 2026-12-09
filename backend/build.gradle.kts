@@ -28,6 +28,9 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("com.configcat:configcat-java-client:10.1.0")
+	// Documentation OpenAPI (VEN-296). La série 3.x est celle de Spring Boot 4 (Spring Framework 7, Jackson 3) ;
+	// la 2.x ne démarre pas. Coupée par défaut, active en dev seulement (voir application*.yml).
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	compileOnly("org.projectlombok:lombok")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")

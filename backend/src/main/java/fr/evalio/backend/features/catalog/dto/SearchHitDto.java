@@ -2,6 +2,8 @@ package fr.evalio.backend.features.catalog.dto;
 
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 /**
  * Un résultat de recherche. Miroir exact de {@code SearchHit} de {@code packages/shared/src/types.ts} (vérifié par
  * {@code SearchHitDtoTest}).
@@ -13,5 +15,7 @@ import java.util.UUID;
  * @param code code de l'UE ou du module, ex. {@code UE1.1} ou {@code R1.01}
  * @param title intitulé
  */
-public record SearchHitDto(UUID id, String kind, String code, String title) {
+@Schema(name = "SearchHit")
+public record SearchHitDto(UUID id,
+		@Schema(allowableValues = { "ue", "ressource", "sae" }) String kind, String code, String title) {
 }

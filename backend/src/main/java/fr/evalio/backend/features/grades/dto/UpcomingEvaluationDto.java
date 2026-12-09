@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Une évaluation à venir d'une UE, pour le simulateur « Quelle note me faut-il ? ». Miroir exact de
  * {@code UpcomingEvaluation} de {@code packages/shared/src/types.ts} (vérifié par {@code UeDtoTest}).
@@ -22,6 +25,7 @@ import java.util.UUID;
  * @param currentModuleAverage moyenne actuelle du module (la même que {@code ModuleSummary.average} : officielle
  * sinon calcul local), {@code null} si rien n'est encore compté
  */
+@Schema(name = "UpcomingEvaluation")
 public record UpcomingEvaluationDto(
 		UUID id,
 		String label,
@@ -29,8 +33,8 @@ public record UpcomingEvaluationDto(
 		UUID moduleId,
 		String moduleCode,
 		String moduleTitle,
-		String moduleKind,
+		@Schema(allowableValues = { "RESSOURCE", "SAE" }) String moduleKind,
 		BigDecimal weightInModule,
 		BigDecimal ueCoefficient,
-		BigDecimal currentModuleAverage) {
+		@Nullable BigDecimal currentModuleAverage) {
 }
