@@ -1,5 +1,7 @@
 package fr.evalio.backend.support;
 
+import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -59,7 +61,9 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
  * injecte {@code Clock} la voit, {@link #TODAY} est « aujourd'hui » ;</li>
  * <li>le jeu de données (voir ci-dessous), recréé à <strong>chaque</strong> test ({@code @BeforeEach}, après effacement
  * de la base : {@link #resetDatabase()}). Une sous-classe qui a besoin de données en plus déclare son propre
- * {@code @BeforeEach} (exécuté après celui-ci) et utilise les helpers {@code insert*} / {@link #enroll} ;</li>
+ * {@code @BeforeEach} (exécuté après celui-ci) et utilise les helpers {@code insert*} / {@link #enroll} (année,
+ * semestre, comptes, mais aussi {@link #insertUe}, {@link #insertModule}, {@link #setModuleCoefficient},
+ * {@link #insertEvaluation}, {@link #insertGrade} et {@link #insertModuleAverage} pour le catalogue et les notes) ;</li>
  * <li>l'authentification : {@link #asStudent(Account)} à passer à {@code .with(...)} (équivalent de
  * {@code authentication(UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities))}) ; sans
  * {@code .with(...)} la requête est anonyme (401).</li>
@@ -241,6 +245,100 @@ public abstract class AbstractMeIT {
 		long n = SEQUENCE.incrementAndGet();
 		UUID userId = insertUser("cas-t" + n, null, "ADMIN");
 		return new Account(userId, null, EvalioPrincipal.of(userId, null, "test" + n, true));
+	}
+
+	protected UUID insertUe(UUID semester, String code, String title, int position) {
+		return jdbc.sql("""
+				insert into ue (semester_id, scodoc_ue_id, code, title, ects, position)
+				values (:sem, :id, :code, :title, 5, :pos) returning id""")
+			.param("sem", semester)
+			.param("id", SEQUENCE.incrementAndGet())
+			.param("code", code)
+			.param("title", title)
+			.param("pos", position)
+			.query(UUID.class)
+			.single();
+	}
+
+	/** {@code kind} : {@code RESSOURCE} ou {@code SAE}. */
+	protected UUID insertModule(UUID semester, String code, String title, String kind, int position) {
+		return jdbc.sql("""
+				insert into module (semester_id, scodoc_moduleimpl_id, code, title, kind, position)
+				values (:sem, :id, :code, :title, :kind, :pos) returning id""")
+			.param("sem", semester)
+			.param("id", SEQUENCE.incrementAndGet())
+			.param("code", code)
+			.param("title", title)
+			.param("kind", kind)
+			.param("pos", position)
+			.query(UUID.class)
+			.single();
+	}
+
+	/** Coefficient du module dans l'UE ({@code module_ue_coefficient}). */
+	protected void setModuleCoefficient(UUID module, UUID ue, String coefficient) {
+		jdbc.sql("insert into module_ue_coefficient (module_id, ue_id, coefficient) values (:m, :u, :c)")
+			.param("m", module)
+			.param("u", ue)
+			.param("c", new BigDecimal(coefficient))
+			.update();
+	}
+
+	/** {@code type} : {@code TP}, {@code DS}, {@code Projet}, {@code Soutenance} ou {@code AUTRE} ; date facultative. */
+	protected UUID insertEvaluation(UUID module, String title, String type, LocalDate date, String coefficient) {
+		return jdbc.sql("""
+				insert into evaluation (scodoc_evaluation_id, module_id, title, type, scodoc_type, eval_date, coefficient)
+				values (:id, :module, :title, :type, 0, :date, :coef) returning id""")
+			.param("id", SEQUENCE.incrementAndGet())
+			.param("module", module)
+			.param("title", title)
+			.param("type", type)
+			.param("date", date)
+			.param("coef", new BigDecimal(coefficient))
+			.query(UUID.class)
+			.single();
+	}
+
+	/**
+	 * Note de l'étudiant du compte. {@code status} : {@code NOTE}, {@code ABS}, {@code ABJ}, {@code DISP} ou
+	 * {@code ATT} ; {@code score} {@code null} sauf pour NOTE (et facultatif pour ABS) ; barème 20.
+	 */
+	protected void insertGrade(Account account, UUID evaluation, String status, String score, Instant firstSeenAt) {
+		jdbc.sql("""
+				insert into grade (student_id, evaluation_id, status, score, max_score, first_seen_at, updated_at)
+				values (:s, :e, :status, :score, 20, :seen, :seen)""")
+			.param("s", account.studentId())
+			.param("e", evaluation)
+			.param("status", status)
+			.param("score", score == null ? null : new BigDecimal(score))
+			.param("seen", Timestamp.from(firstSeenAt))
+			.update();
+	}
+
+	/**
+	 * Moyenne officielle de module ({@code scope = MODULE}) de l'étudiant du compte, avec les statistiques de promo
+	 * publiées par ScoDoc ({@code promoAvg} et {@code promoCount} {@code null} si ScoDoc ne les publie pas).
+	 */
+	protected void insertModuleAverage(Account account, UUID semester, UUID module, String value, String promoAvg,
+			Integer promoCount) {
+		jdbc.sql("""
+				insert into official_average (student_id, semester_id, scope, module_id, value, promo_avg, promo_count)
+				values (:s, :sem, 'MODULE', :m, :value, :pavg, :pcount)""")
+			.param("s", account.studentId())
+			.param("sem", semester)
+			.param("m", module)
+			.param("value", new BigDecimal(value))
+			.param("pavg", promoAvg == null ? null : new BigDecimal(promoAvg))
+			.param("pcount", promoCount)
+			.update();
+	}
+
+	/** Date de la connexion précédente du compte ({@code app_user.previous_login_at}) ; {@code null} = première. */
+	protected void setPreviousLogin(Account account, Instant previousLoginAt) {
+		jdbc.sql("update app_user set previous_login_at = :at where id = :id")
+			.param("at", previousLoginAt == null ? null : Timestamp.from(previousLoginAt))
+			.param("id", account.userId())
+			.update();
 	}
 
 	private UUID insertUser(String casUid, UUID studentId, String role) {
