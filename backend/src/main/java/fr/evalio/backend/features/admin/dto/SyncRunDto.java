@@ -7,6 +7,7 @@ import java.util.UUID;
 import fr.evalio.backend.features.sync.SyncRun;
 import fr.evalio.backend.features.sync.SyncStatus;
 import fr.evalio.backend.features.sync.SyncTrigger;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -20,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  * @param gradesUpserted notes insérées ou modifiées
  * @param errors       unités en échec (semestre, bulletin, arrêt)
  */
+@Schema(name = "SyncRun")
 public record SyncRunDto(
 		UUID id,
 		SyncTrigger trigger,

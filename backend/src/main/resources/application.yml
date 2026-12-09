@@ -54,6 +54,16 @@ server:
         http-only: true
         same-site: lax
 
+# Documentation OpenAPI (VEN-296) : coupée partout, activée par application-dev.yml seulement. Sans cela, ni
+# /v3/api-docs ni Swagger UI n'existent (404/401) : une API documentée en production en livre la carte complète.
+springdoc:
+  default-produces-media-type: application/json
+  default-consumes-media-type: application/json
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 configcat:
   sdk-key: ${CONFIGCAT_SDK_KEY:}
   poll-interval-seconds: 60

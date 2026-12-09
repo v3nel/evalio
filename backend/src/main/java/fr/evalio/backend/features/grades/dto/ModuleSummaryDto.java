@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Une ressource ou une SAÉ dans la liste des notes. Miroir exact de {@code ModuleSummary} de
  * {@code packages/shared/src/types.ts} (vérifié par {@code ModuleDtoTest}).
@@ -20,12 +23,13 @@ import java.util.UUID;
  * ({@code GradeCalculator}), {@code null} si rien n'est compté
  * @param ueContributions UE auxquelles le module contribue, dans l'ordre des UE
  */
+@Schema(name = "ModuleSummary")
 public record ModuleSummaryDto(
 		UUID id,
 		String code,
 		String title,
-		String kind,
+		@Schema(allowableValues = { "RESSOURCE", "SAE" }) String kind,
 		BigDecimal coefficient,
-		BigDecimal average,
+		@Nullable BigDecimal average,
 		List<UeContributionDto> ueContributions) {
 }

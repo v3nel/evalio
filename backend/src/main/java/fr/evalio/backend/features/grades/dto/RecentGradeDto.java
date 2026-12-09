@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Une note récente du tableau de bord ({@code GET /api/me/dashboard}). Miroir exact de {@code RecentGrade} de
@@ -23,13 +24,14 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * ({@code NewGradePolicy}) ; toujours {@code false} pour {@code ABJ} et {@code DISP}. Sérialisé en {@code "isNew"} (et
  * non {@code "new"}, nom que Jackson déduirait de l'accesseur {@code isNew()})
  */
+@Schema(name = "RecentGrade")
 public record RecentGradeDto(
 		UUID evaluationId,
 		UUID moduleId,
 		String moduleCode,
 		String moduleTitle,
 		String evaluationTitle,
-		String type,
+		@Schema(allowableValues = { "TP", "DS", "Projet", "Soutenance", "AUTRE" }) String type,
 		LocalDate date,
 		GradeDto grade,
 		@JsonProperty("isNew") boolean isNew) {

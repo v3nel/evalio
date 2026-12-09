@@ -4,9 +4,13 @@ import java.util.regex.Pattern;
 
 import fr.evalio.backend.common.error.ApiException;
 import fr.evalio.backend.common.error.ErrorCode;
+import fr.evalio.backend.common.openapi.ProtectedApi;
 import fr.evalio.backend.features.auth.EvalioPrincipal;
 import fr.evalio.backend.features.retention.PurgeReport;
 import fr.evalio.backend.features.retention.RetentionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,6 +30,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/admin/retention")
+@Tag(name = "Administration")
+@ProtectedApi
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminRetentionController {
 
@@ -45,6 +51,12 @@ public class AdminRetentionController {
 	 * close, ou si une synchronisation est en cours (purge réelle)
 	 */
 	@PostMapping("/purge")
+	@Operation(operationId = "purgeAcademicYear", summary = "Purge RGPD d'une année universitaire",
+			description = "`dryRun=true` (défaut) compte sans rien supprimer ; `dryRun=false` supprime, de façon irréversible. Exige le jeton CSRF.")
+	@ApiResponse(responseCode = "200", description = "OK")
+	@ApiResponse(responseCode = "400", ref = "BadRequest")
+	@ApiResponse(responseCode = "404", ref = "NotFound")
+	@ApiResponse(responseCode = "409", ref = "Conflict")
 	public PurgeReport purge(@AuthenticationPrincipal EvalioPrincipal admin, @RequestParam String academicYear,
 			@RequestParam(defaultValue = "true") boolean dryRun) {
 		if (!LABEL.matcher(academicYear).matches()) {

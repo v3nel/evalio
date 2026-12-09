@@ -3,6 +3,7 @@ package fr.evalio.backend.features.auth;
 import java.util.List;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,8 +11,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Contrôleur de test qui se comporte comme les futurs contrôleurs {@code /api/me/**} : le {@code studentId} vient du
- * principal ({@link EvalioPrincipal#requireStudentId()}), jamais de l'URL.
+ * principal ({@link EvalioPrincipal#requireStudentId()}), jamais de l'URL. {@code @Hidden} : ses routes de test ne
+ * doivent jamais apparaître dans {@code docs/openapi.json}.
  */
+@Hidden
 @RestController
 public class PrincipalTestController {
 

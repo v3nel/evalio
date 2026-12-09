@@ -6,6 +6,8 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Une évaluation d'un module avec la note de l'étudiant connecté. Miroir exact de {@code Evaluation} de
@@ -27,14 +29,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * des coefficients de toutes les évaluations du module, y compris celles en attente ; {@code null} si cette somme
  * est nulle
  */
+@Schema(name = "Evaluation")
 public record EvaluationDto(
 		UUID id,
 		String title,
-		String type,
-		LocalDate date,
+		@Schema(allowableValues = { "TP", "DS", "Projet", "Soutenance", "AUTRE" }) String type,
+		@Nullable LocalDate date,
 		BigDecimal coefficient,
 		GradeDto grade,
 		@JsonProperty("isNew") boolean isNew,
-		Instant publishedAt,
-		BigDecimal weightInModule) {
+		@Nullable Instant publishedAt,
+		@Nullable BigDecimal weightInModule) {
 }

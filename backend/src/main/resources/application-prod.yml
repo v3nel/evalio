@@ -12,6 +12,14 @@ server:
       cookie:
         secure: true
 
+# Jamais de documentation OpenAPI en prod : déjà coupée par application.yml, répété ici pour que le profil prod le dise
+# noir sur blanc. Même si elle était générée, ses URL restent fermées (OpenApiConfig.DevDocsSecurity n'existe pas en prod).
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
 spring:
   lifecycle:
     # Doit rester inférieur au stop_grace_period du service api dans compose.prod.yaml (40 s).

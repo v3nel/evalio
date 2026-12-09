@@ -47,6 +47,15 @@ docker build -t evalio-backend:dev .
 
 Build multi-étapes ([`Dockerfile`](Dockerfile)) : Gradle sur JDK 25, JRE 25 minimal assemblé par `jlink` (modules détectés par `jdeps` + modules chargés par réflexion), puis Alpine avec le JAR découpé en couches. L'image tourne en utilisateur non root (UID 10001), en profil `prod` par défaut, et son `HEALTHCHECK` interroge `http://127.0.0.1:8081/actuator/health/liveness` (port de management). Déploiement complet : `compose.prod.yaml` à la racine.
 
+## Documentation de l'API (OpenAPI)
+
+L'API est documentée automatiquement par [springdoc-openapi](https://springdoc.org/) (série 3.x, celle de Spring Boot 4), **en profil `dev` uniquement** :
+
+- Swagger UI : <http://localhost:8080/swagger-ui.html> (ouvrir `/api/dev/login?as=dev-admin` dans un autre onglet pour essayer les routes protégées) ;
+- JSON : <http://localhost:8080/v3/api-docs>.
+
+En production ces URL répondent 404 ou 401. Le contrat est exporté dans [`docs/openapi.json`](../docs/openapi.json) et régénéré par `./gradlew test --tests '*OpenApiExportTest'` (la CI échoue s'il n'est pas à jour). Détails, vérification contre `types.ts` et écarts connus : [`docs/contrat-api.md`](../docs/contrat-api.md).
+
 ## Contribution
 
 - Branche principale : `master`
