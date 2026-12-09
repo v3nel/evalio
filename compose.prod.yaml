@@ -1,6 +1,7 @@
 # Production Evalio : PostgreSQL + API Spring Boot + Caddy (TLS, front statique, reverse proxy).
+# Procédure complète (serveur, secrets, déploiement, rollback) : docs/exploitation/deploiement.md
 #
-#   cp .env.prod.example .env.prod      # puis renseigner (jamais commité)
+#   cp deploy/.env.prod.example .env.prod   # puis renseigner (jamais commité)
 #   docker compose --env-file .env.prod -f compose.prod.yaml up -d
 #
 # « --env-file » sert à l'interpolation des ${...} ci-dessous (tag, domaine, identifiants Postgres) ; le service
@@ -89,7 +90,8 @@ networks:
   # Interne : pas d'accès sortant, seuls api et db s'y parlent (le proxy ne voit jamais la base).
   backend:
     internal: true
-  # api <-> proxy, et accès sortant de l'api (ScoDoc, CAS, ConfigCat).
+  # api <-> proxy, et accès sortant de l'api (ScoDoc, CAS, ConfigCat). Seul le proxy doit s'y trouver avec l'api :
+  # l'API ne croit X-Forwarded-For que des proxys internes (VEN-295), donc n'y attacher aucun autre conteneur.
   edge: {}
 
 volumes:

@@ -25,6 +25,12 @@
 	header -Server
 
 	handle /api/* {
+		# Plafond des corps dès le bord (VEN-295) : 413 sans solliciter l'API. Le backend applique la même limite
+		# (RequestSizeLimitFilter) en défense en profondeur. Pas de « trusted_proxies » : reverse_proxy doit continuer
+		# d'écraser X-Forwarded-For du client (l'API en tire l'IP de la limitation de débit).
+		request_body {
+			max_size 64KB
+		}
 		reverse_proxy api:8080
 	}
 
