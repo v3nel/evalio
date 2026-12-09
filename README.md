@@ -211,6 +211,15 @@ Il y a trois workflows indépendants, déclenchés seulement quand leur dossier 
 - `frontend.yml` : lint, Prettier, typecheck, tests et build, sur `frontend/**`, `packages/**` et les fichiers npm de la racine
 - `mobile.yml` : lint, Prettier, typecheck, tests (jest-expo), `expo-doctor` et export des bundles iOS + Android, sur `mobile/**`, `packages/**` et les fichiers npm de la racine
 
+## Production (Docker)
+
+```bash
+cp .env.prod.example .env.prod   # renseigner les secrets (fichier ignoré par git)
+docker compose --env-file .env.prod -f compose.prod.yaml up -d
+```
+
+`compose.prod.yaml` lance PostgreSQL (`db`), l'API (`api`, image `ghcr.io/v3nel/evalio-backend` publiée au tag `v*` par `backend-image.yml`) et Caddy (`proxy`, image construite depuis `frontend/Dockerfile` : build Vite + Caddy) qui gère le TLS, sert le SPA et relaie `/api`, `/login/cas` et `/actuator/health` ([`deploy/Caddyfile`](deploy/Caddyfile)). Seul le proxy publie des ports (80/443) ; la base et le port de management 8081 restent internes.
+
 ## Données personnelles (RGPD)
 
 Les notes sont des **données personnelles**. Le projet applique :

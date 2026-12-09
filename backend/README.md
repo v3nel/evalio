@@ -14,7 +14,7 @@ cp .env.example .env   # optionnel : surcharger les valeurs locales
 ./gradlew bootRun
 ```
 
-- Le profil `dev` est actif par défaut en local (`spring.profiles.default: dev`).
+- `./gradlew bootRun` active le profil `dev` (réglé dans `build.gradle.kts`, sauf si `SPRING_PROFILES_ACTIVE` est défini). Il n'y a **pas** de profil par défaut dans `application.yml` : un JAR ou une image lancés sans profil refusent de démarrer au lieu d'activer le faux login de dev. Depuis l'IDE, lancer `BackendApplication` avec le profil actif `dev` (ou `SPRING_PROFILES_ACTIVE=dev`).
 - `spring-boot-docker-compose` (dépendance `developmentOnly`, exclue du JAR de prod) démarre automatiquement le conteneur PostgreSQL 17 défini dans [`compose.yaml`](compose.yaml).
 - L'API écoute sur `http://localhost:8080` (santé : `GET /actuator/health`, feature flags UI : `GET /api/me/features`).
 
@@ -32,12 +32,20 @@ La configuration est externalisée dans `src/main/resources/` :
 
 | Fichier | Rôle |
 | --- | --- |
-| `application.yml` | Configuration commune (`ddl-auto: validate`, `open-in-view: false`, profil par défaut `dev`, ConfigCat, défauts privacy/retention) |
+| `application.yml` | Configuration commune (`ddl-auto: validate`, `open-in-view: false`, aucun profil par défaut, ConfigCat, défauts privacy/retention) |
 | `application-dev.yml` | Développement local (Docker Compose activé, valeurs factices non sensibles) |
 | `application-test.yml` | Tests automatisés (Docker Compose désactivé, Testcontainers utilisé) |
-| `application-prod.yml` | Production (`SPRING_PROFILES_ACTIVE=prod`, variables d'environnement obligatoires) |
+| `application-prod.yml` | Production (`SPRING_PROFILES_ACTIVE=prod`, variables d'environnement obligatoires, `forward-headers-strategy: framework`, arrêt gracieux) |
 
 Les propriétés applicatives sous `evalio.*` sont typées et validées au démarrage via [`EvalioProperties`](src/main/java/fr/evalio/backend/config/EvalioProperties.java). Toute propriété obligatoire manquante fait échouer le démarrage en production.
+
+## Image Docker
+
+```bash
+docker build -t evalio-backend:dev .
+```
+
+Build multi-étapes ([`Dockerfile`](Dockerfile)) : Gradle sur JDK 25, JRE 25 minimal assemblé par `jlink` (modules détectés par `jdeps` + modules chargés par réflexion), puis Alpine avec le JAR découpé en couches. L'image tourne en utilisateur non root (UID 10001), en profil `prod` par défaut, et son `HEALTHCHECK` interroge `http://127.0.0.1:8081/actuator/health/liveness` (port de management). Déploiement complet : `compose.prod.yaml` à la racine.
 
 ## Contribution
 
