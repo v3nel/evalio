@@ -90,6 +90,26 @@ Même règle que `ueStatus()` dans `frontend/src/lib/grade.ts`, seuil 10 :
 | ≥ 10 | oui | validée |
 | ≥ 10 | non | en cours |
 
+### Moyenne d'une UE et moyenne d'un module dans l'UE
+
+La moyenne d'une UE (`GET /api/me/ues`) est **toujours la moyenne officielle ScoDoc** (`official_average`,
+`scope = UE`) ; sans elle, `average = null` (statut « en cours »). Elle n'est jamais recalculée à la main : elle
+dépend des moyennes de ressources et SAÉ **dans cette UE**, que ScoDoc publie séparément
+(`scope = MODULE_IN_UE`, exposée en `averageInUe` dans `UeDetail.modules`) et qui peuvent différer de la moyenne du
+module toutes UE confondues (`scope = MODULE`, `average`) pour une ressource présente dans plusieurs UE. `averageInUe`
+vaut `null` quand ScoDoc ne la publie pas (jamais déduite). Avec `averageInUe` et le coefficient du module dans l'UE,
+le simulateur « Quelle note me faut-il ? » retrouve exactement la moyenne de l'UE :
+`Σ (averageInUe × coefficient) ÷ Σ coefficient`.
+
+`weightedFormula` d'une UE : `188,40 points ÷ 20 coefficients = 9,42/20` (points = Σ moyenne dans l'UE × coefficient,
+avec la moyenne du module à défaut de `averageInUe`) quand cette somme retrouve la moyenne officielle arrondie ;
+sinon « Moyenne officielle ScoDoc » ; sans moyenne officielle « Aucune moyenne d'UE publiée ».
+
+**Évaluations à venir** d'une UE : évaluations de ses modules (coefficient dans l'UE > 0) sans note ou `ATT`, datées
+d'aujourd'hui (incluse) ou plus tard. `ABS`, `ABJ`, `DISP` et les notes n'y figurent jamais. Une évaluation sans date
+est exclue (on ne peut pas dire qu'elle est à venir). Un module de coefficient 0 dans l'UE est listé mais ne pèse pas :
+ni complétude, ni évaluation à venir.
+
 ## Alerte « attention »
 
 Parmi les UE dont la moyenne est < 10, celle à laquelle il manque le moins de points

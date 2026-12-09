@@ -27,6 +27,9 @@ public class FormulaFormatter {
 	/** Aucune note comptée et pas de moyenne officielle. */
 	public static final String NO_GRADE = "Aucune note comptée";
 
+	/** Pas de moyenne officielle d'UE publiée : rien à expliquer (une moyenne d'UE n'est jamais recalculée à la main). */
+	public static final String UE_NO_AVERAGE = "Aucune moyenne d'UE publiée";
+
 	/** Ex. "(18 × 1 + 11 × 1 + 9 × 2 + 0 × 1) ÷ 5 = 9,40/20" (virgule décimale, 2 décimales). */
 	public String weightedFormula(List<CalcGrade> counted, BigDecimal average) {
 		if (counted.isEmpty() || average == null) {
@@ -51,6 +54,38 @@ public class FormulaFormatter {
 			return OFFICIAL;
 		}
 		return local.weightedFormula();
+	}
+
+	/**
+	 * Formule d'UE, comme les maquettes du front : {@code 188,40 points ÷ 20 coefficients = 9,42/20}, où « points » =
+	 * Σ (moyenne du module dans l'UE × coefficient dans l'UE) et « coefficients » = Σ des coefficients de ces mêmes
+	 * modules (ceux qui ont une moyenne). Renvoie :
+	 * <ul>
+	 * <li>{@link #UE_NO_AVERAGE} si ScoDoc n'a publié aucune moyenne d'UE ({@code official} null) ;</li>
+	 * <li>{@link #OFFICIAL} si la somme pondérée ne retrouve pas la moyenne officielle (arrondie à 2 décimales) :
+	 * moyennes de modules incomplètes ou approximatives, la moyenne officielle l'emporte ;</li>
+	 * <li>la formule détaillée sinon. « point » et « coefficient » prennent le pluriel à partir de 2.</li>
+	 * </ul>
+	 *
+	 * @param official moyenne officielle de l'UE, null si non publiée
+	 * @param points Σ (moyenne × coefficient) des modules qui ont une moyenne
+	 * @param coefficients Σ coefficients de ces modules
+	 */
+	public String ueFormula(BigDecimal official, BigDecimal points, BigDecimal coefficients) {
+		if (official == null) {
+			return UE_NO_AVERAGE;
+		}
+		if (coefficients.signum() == 0
+				|| points.divide(coefficients, GradeCalculator.MC).setScale(GradeCalculator.SCALE, RoundingMode.HALF_UP)
+					.compareTo(official) != 0) {
+			return OFFICIAL;
+		}
+		return number(points) + plural(points, " point") + " ÷ " + number(coefficients) + plural(coefficients, " coefficient")
+				+ " = " + twoDecimals(official) + "/20";
+	}
+
+	private static String plural(BigDecimal value, String word) {
+		return value.compareTo(BigDecimal.TWO) >= 0 ? word + "s" : word;
 	}
 
 	/** Entier → sans décimale ({@code 18}) ; sinon 2 décimales HALF_UP ({@code 14,50}). */

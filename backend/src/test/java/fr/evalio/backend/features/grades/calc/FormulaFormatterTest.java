@@ -124,4 +124,38 @@ class FormulaFormatterTest {
 			Locale.setDefault(previous);
 		}
 	}
+
+	// --- formule d'UE (issue 22) --------------------------------------------------------------------------------
+
+	@Test
+	void ueFormulaMatchesFrontMockOfUe13() {
+		// Mock UE1.3 : 188,40 points ÷ 20 coefficients = 9,42/20.
+		assertThat(formatter.ueFormula(bd("9.42"), bd("188.40"), bd("20")))
+				.isEqualTo("188,40 points ÷ 20 coefficients = 9,42/20");
+	}
+
+	@Test
+	void ueFormulaHasNoPluralBelowTwo() {
+		assertThat(formatter.ueFormula(bd("1.50"), bd("1.50"), bd("1"))).isEqualTo("1,50 point ÷ 1 coefficient = 1,50/20");
+	}
+
+	@Test
+	void ueFormulaRoundsHalfUpLikeTheAverage() {
+		// 146,70 ÷ 12 = 12,225 : arrondi HALF_UP à 12,23.
+		assertThat(formatter.ueFormula(bd("12.23"), bd("146.70"), bd("12")))
+				.isEqualTo("146,70 points ÷ 12 coefficients = 12,23/20");
+	}
+
+	@Test
+	void ueFormulaFallsBackToOfficialWhenTheSumDoesNotMatch() {
+		assertThat(formatter.ueFormula(bd("8.00"), bd("33.40"), bd("3"))).isEqualTo(FormulaFormatter.OFFICIAL);
+		// Aucun module avec moyenne : rien à détailler.
+		assertThat(formatter.ueFormula(bd("8.00"), BigDecimal.ZERO, BigDecimal.ZERO)).isEqualTo(FormulaFormatter.OFFICIAL);
+	}
+
+	@Test
+	void ueFormulaWithoutOfficialAverage() {
+		assertThat(formatter.ueFormula(null, bd("188.40"), bd("20"))).isEqualTo(FormulaFormatter.UE_NO_AVERAGE);
+	}
+
 }

@@ -63,7 +63,8 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
  * de la base : {@link #resetDatabase()}). Une sous-classe qui a besoin de données en plus déclare son propre
  * {@code @BeforeEach} (exécuté après celui-ci) et utilise les helpers {@code insert*} / {@link #enroll} (année,
  * semestre, comptes, mais aussi {@link #insertUe}, {@link #insertModule}, {@link #setModuleCoefficient},
- * {@link #insertEvaluation}, {@link #insertGrade} et {@link #insertModuleAverage} pour le catalogue et les notes) ;</li>
+ * {@link #insertEvaluation}, {@link #insertGrade}, {@link #insertModuleAverage}, {@link #insertUeAverage} et
+ * {@link #insertModuleInUeAverage} pour le catalogue, les notes et les moyennes officielles) ;</li>
  * <li>l'authentification : {@link #asStudent(Account)} à passer à {@code .with(...)} (équivalent de
  * {@code authentication(UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities))}) ; sans
  * {@code .with(...)} la requête est anonyme (401).</li>
@@ -330,6 +331,34 @@ public abstract class AbstractMeIT {
 			.param("value", new BigDecimal(value))
 			.param("pavg", promoAvg == null ? null : new BigDecimal(promoAvg))
 			.param("pcount", promoCount)
+			.update();
+	}
+
+	/** Moyenne officielle d'UE ({@code scope = UE}) de l'étudiant du compte, sans statistiques de promo. */
+	protected void insertUeAverage(Account account, UUID semester, UUID ue, String value) {
+		jdbc.sql("""
+				insert into official_average (student_id, semester_id, scope, ue_id, value)
+				values (:s, :sem, 'UE', :u, :value)""")
+			.param("s", account.studentId())
+			.param("sem", semester)
+			.param("u", ue)
+			.param("value", new BigDecimal(value))
+			.update();
+	}
+
+	/**
+	 * Moyenne officielle d'un module dans une UE ({@code scope = MODULE_IN_UE}) de l'étudiant du compte : celle qui
+	 * entre dans la moyenne de l'UE.
+	 */
+	protected void insertModuleInUeAverage(Account account, UUID semester, UUID ue, UUID module, String value) {
+		jdbc.sql("""
+				insert into official_average (student_id, semester_id, scope, ue_id, module_id, value)
+				values (:s, :sem, 'MODULE_IN_UE', :u, :m, :value)""")
+			.param("s", account.studentId())
+			.param("sem", semester)
+			.param("u", ue)
+			.param("m", module)
+			.param("value", new BigDecimal(value))
 			.update();
 	}
 

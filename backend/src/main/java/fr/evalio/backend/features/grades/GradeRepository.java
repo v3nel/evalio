@@ -48,6 +48,22 @@ public interface GradeRepository extends JpaRepository<Grade, GradeId> {
 			@Param("moduleId") UUID moduleId);
 
 	/**
+	 * Évaluations de plusieurs modules avec la note de l'étudiant (null sans ligne {@code grade}), en <strong>une seule
+	 * requête</strong> (issue 22 : UE, dont les modules viennent de {@code module_ue_coefficient}). Même jointure
+	 * externe que {@link #findEvaluationsWithGrades} : aucune note d'un autre étudiant. Les évaluations sans date sont en
+	 * dernier ; {@code moduleIds} ne doit pas être vide.
+	 */
+	@Query("""
+			select new fr.evalio.backend.features.grades.EvaluationWithGrade(ev, g)
+			from Evaluation ev
+			left join Grade g on g.id.evaluationId = ev.id and g.id.studentId = :studentId
+			where ev.module.id in :moduleIds
+			order by ev.evalDate nulls last, ev.title, ev.id
+			""")
+	List<EvaluationWithGrade> findEvaluationsWithGradesOfModules(@Param("studentId") UUID studentId,
+			@Param("moduleIds") Collection<UUID> moduleIds);
+
+	/**
 	 * Upsert idempotent (issue 11). {@code first_seen_at} n'est jamais réécrit : c'est la date à laquelle Evalio a vu
 	 * la note pour la première fois (notes « nouvelles »). Le {@code where ... is distinct from} évite de réécrire une
 	 * note inchangée : {@code updated_at} ne bouge que si la note change, et la requête renvoie 0 dans ce cas.

@@ -35,6 +35,18 @@ public interface ModuleUeCoefficientRepository extends JpaRepository<ModuleUeCoe
 			""")
 	List<ModuleUeCoefficient> findByModuleWithUe(@Param("moduleId") UUID moduleId);
 
+	/**
+	 * Modules d'une UE avec leur coefficient dans cette UE, module chargé (une requête), dans l'ordre du programme.
+	 * Aucune donnée d'étudiant : l'UE doit avoir été vérifiée ({@code UeRepository#findUeForStudent}).
+	 */
+	@Query("""
+			select c from ModuleUeCoefficient c
+			join fetch c.module m
+			where c.id.ueId = :ueId
+			order by m.position, m.code
+			""")
+	List<ModuleUeCoefficient> findByUeWithModule(@Param("ueId") UUID ueId);
+
 	/** Upsert idempotent : réécrit la ligne seulement si le coefficient a changé. */
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query(value = """
