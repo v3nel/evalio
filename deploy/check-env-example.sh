@@ -75,7 +75,8 @@ done <<<"$active_lines"
 # Avertissements : variables inconnues et facultatives non documentées.
 known=$(printf '%s\n%s\n%s\n%s\n%s\n' "$required" "$optional" "$compose_keys" "$compose_interp" \
 	"SPRING_SECURITY_USER_NAME
-SPRING_SECURITY_USER_PASSWORD" | grep -v '^$' | sort -u)
+SPRING_SECURITY_USER_PASSWORD
+EVALIO_ALERT_WEBHOOK_URL" | grep -v '^$' | sort -u)
 for v in $(printf '%s\n%s\n' "$active" "$commented" | sort -u); do
 	# Surcharges par liaison relâchée (evalio.rate-limit.limits.*, evalio.request-limits.*) : pas de ${...} dans les yml.
 	[[ $v =~ ^EVALIO_(RATE_LIMIT|REQUEST_LIMITS)_ ]] && continue
