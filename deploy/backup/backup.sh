@@ -129,6 +129,7 @@ tmp=$backup_dir/.$name.part # ne correspond pas à « *.dump.age » : deploy.sh 
 # mot de passe sur la ligne de commande ni dans l'environnement de l'hôte. « pipefail » : un pg_dump en échec fait échouer le tube.
 step=dump
 log "dump de la base (service $db_service) chiffré vers $name"
+# shellcheck disable=SC2016 # volontaire : $POSTGRES_* doivent être développées DANS le conteneur, pas sur l'hôte
 "${compose[@]}" exec -T "$db_service" sh -c 'exec pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' | age "${age_args[@]}" -o "$tmp"
 
 step=verification
