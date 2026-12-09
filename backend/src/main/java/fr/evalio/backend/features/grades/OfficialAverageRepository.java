@@ -43,6 +43,36 @@ public interface OfficialAverageRepository extends JpaRepository<OfficialAverage
 	Optional<ModuleOfficialAverage> findModuleAverage(@Param("studentId") UUID studentId,
 			@Param("moduleId") UUID moduleId);
 
+	/** Moyennes officielles d'UE ({@code scope = UE}) de l'étudiant pour un semestre : une requête pour toute la liste. */
+	@Query("""
+			select new fr.evalio.backend.features.grades.UeOfficialAverage(o.ue.id, o.value)
+			from OfficialAverage o
+			where o.student.id = :studentId and o.semester.id = :semesterId
+			  and o.scope = fr.evalio.backend.features.grades.AverageScope.UE
+			""")
+	List<UeOfficialAverage> findUeAverages(@Param("studentId") UUID studentId, @Param("semesterId") UUID semesterId);
+
+	/** Moyenne officielle d'une UE de l'étudiant (vide si ScoDoc n'en publie pas). */
+	@Query("""
+			select new fr.evalio.backend.features.grades.UeOfficialAverage(o.ue.id, o.value)
+			from OfficialAverage o
+			where o.student.id = :studentId and o.ue.id = :ueId
+			  and o.scope = fr.evalio.backend.features.grades.AverageScope.UE
+			""")
+	Optional<UeOfficialAverage> findUeAverage(@Param("studentId") UUID studentId, @Param("ueId") UUID ueId);
+
+	/**
+	 * Moyennes officielles « module dans l'UE » ({@code scope = MODULE_IN_UE}) de l'étudiant pour une UE : une requête
+	 * pour tous les modules de l'UE. C'est la moyenne que ScoDoc utilise réellement pour calculer la moyenne de l'UE.
+	 */
+	@Query("""
+			select new fr.evalio.backend.features.grades.ModuleInUeAverage(o.module.id, o.value)
+			from OfficialAverage o
+			where o.student.id = :studentId and o.ue.id = :ueId
+			  and o.scope = fr.evalio.backend.features.grades.AverageScope.MODULE_IN_UE
+			""")
+	List<ModuleInUeAverage> findModuleInUeAverages(@Param("studentId") UUID studentId, @Param("ueId") UUID ueId);
+
 	/**
 	 * Moyenne et effectif de la promo pour un module (issue 21). Agrégat seulement : aucune note individuelle ne sort.
 	 */

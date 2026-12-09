@@ -165,7 +165,7 @@ public class ModuleQueryService {
 				coefficient, average, contributions);
 	}
 
-	private static Map<UUID, List<UeContributionDto>> contributionsByModule(Collection<ModuleUeCoefficient> rows) {
+	static Map<UUID, List<UeContributionDto>> contributionsByModule(Collection<ModuleUeCoefficient> rows) {
 		Map<UUID, List<UeContributionDto>> byModule = new HashMap<>();
 		for (ModuleUeCoefficient row : rows) {
 			byModule.computeIfAbsent(row.getId().moduleId(), id -> new ArrayList<>())
@@ -192,7 +192,7 @@ public class ModuleQueryService {
 	 * La note vue par le calcul. Sans ligne {@code grade}, l'évaluation est « en attente » (ATT, exclue de la
 	 * moyenne mais comptée dans {@code totalEvaluations}).
 	 */
-	private static CalcGrade toCalcGrade(Evaluation evaluation, Grade grade) {
+	static CalcGrade toCalcGrade(Evaluation evaluation, Grade grade) {
 		GradeStatus status = status(grade);
 		return new CalcGrade(status, grade == null ? null : grade.getScore(), maxScore(grade),
 				evaluation.getCoefficient(), NewGradePolicy.isPublished(status)
