@@ -53,6 +53,13 @@
 		respond 404
 	}
 
+	# Documentation OpenAPI : n'existe pas en prod (VEN-296), mais sans cette règle le repli du SPA répondrait 200 (index.html)
+	# sur ces URL. Un 404 net évite toute confusion et le prouve à un simple « curl » (checklist VEN-301).
+	@apidocs path /v3/api-docs* /swagger-ui*
+	handle @apidocs {
+		respond 404
+	}
+
 	# SPA : fichiers statiques, et index.html pour toute autre route (rafraîchir /ue/xyz ne doit pas donner 404).
 	handle {
 		root * /srv/front
