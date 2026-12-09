@@ -5,6 +5,10 @@ spring:
   # evalio.* obligatoires absents) au lieu de tomber silencieusement en dev (faux login actif).
   # En local, « ./gradlew bootRun » active « dev » (voir build.gradle.kts) ; en prod, l'image et le compose
   # fixent SPRING_PROFILES_ACTIVE=prod.
+  servlet:
+    multipart:
+      # Aucun envoi de fichier dans l'API.
+      enabled: false
   jpa:
     open-in-view: false
     hibernate:
@@ -32,6 +36,16 @@ spring:
       include-binding-errors: never
 
 server:
+  # Pas de « Server: Apache-Tomcat » : aucune version annoncée (VEN-295).
+  server-header: ""
+  error:
+    whitelabel:
+      enabled: false
+  tomcat:
+    # Formulaires et corps « avalés » après une erreur. Ne plafonne PAS un corps JSON : c'est RequestSizeLimitFilter
+    # (evalio.request-limits.max-body-size) qui renvoie 413.
+    max-swallow-size: 64KB
+    max-http-form-post-size: 64KB
   servlet:
     session:
       timeout: 30m
@@ -45,6 +59,13 @@ configcat:
   poll-interval-seconds: 60
 
 evalio:
+  # Limites de requêtes (VEN-295). Valeurs par défaut des règles dans RateLimitRule : CAS_LOGIN 20/min par IP,
+  # SEARCH 60/min, EXPORT 3/h, DEFAULT 300/min (par utilisateur connecté, sinon par IP). Surcharge par règle :
+  # evalio.rate-limit.limits.export.capacity / .period.
+  rate-limit:
+    enabled: true
+  request-limits:
+    max-body-size: 64KB
   cas:
     # Attributs CAS rapprochés des champs ScoDoc au premier login (StudentLinker). Valeurs SUPANN par défaut,
     # À CONFIRMER avec la DSI (issue 01) : NIP (supannEtuId) ↔ student.nip, puis e-mail (mail) ↔ student.email.

@@ -1,8 +1,10 @@
 server:
-  # Derrière Caddy (TLS terminé par le proxy) : X-Forwarded-Proto/Host/For pris en compte pour que Spring sache que
-  # la requête d'origine est en HTTPS (cookies Secure, HSTS, URL de service CAS, redirections).
-  # Sans risque d'usurpation : l'API n'est joignable que par le proxy (aucun port publié).
-  forward-headers-strategy: framework
+  # Derrière Caddy (seul point d'entrée : l'API ne publie aucun port) : l'IP du client, clé de la limitation de débit
+  # pour les anonymes, vient de X-Forwarded-For. « native » = RemoteIpValve de Tomcat, qui ne croit ces en-têtes que
+  # s'ils viennent d'un proxy interne (server.tomcat.remoteip.internal-proxies : 10/8, 172.16/12, 192.168/16, 127/8…,
+  # donc le réseau Docker de Caddy), et garde la redirection CAS en 302. Ne jamais exposer l'API sans Caddy. Voir
+  # docs/securite/revue-securite.md.
+  forward-headers-strategy: native
   # Arrêt gracieux : sur SIGTERM, plus de nouvelles requêtes, celles en cours (et la sync) ont le temps de finir.
   shutdown: graceful
   servlet:

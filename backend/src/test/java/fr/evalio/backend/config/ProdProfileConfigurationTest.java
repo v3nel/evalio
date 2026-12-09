@@ -27,7 +27,7 @@ class ProdProfileConfigurationTest {
 	void prodTrustsProxyHeadersAndShutsDownGracefully() throws IOException {
 		PropertySource<?> prod = load("application-prod.yml");
 
-		assertThat(prod.getProperty("server.forward-headers-strategy")).hasToString("framework");
+		assertThat(prod.getProperty("server.forward-headers-strategy")).hasToString("native");
 		assertThat(prod.getProperty("server.shutdown")).hasToString("graceful");
 		assertThat(prod.getProperty("spring.task.scheduling.shutdown.await-termination")).hasToString("true");
 	}
