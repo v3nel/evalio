@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -62,6 +63,24 @@ public interface GradeRepository extends JpaRepository<Grade, GradeId> {
 			""")
 	List<EvaluationWithGrade> findEvaluationsWithGradesOfModules(@Param("studentId") UUID studentId,
 			@Param("moduleIds") Collection<UUID> moduleIds);
+
+	/**
+	 * Dernières notes de l'étudiant pour un semestre, de la plus récemment vue à la plus ancienne
+	 * ({@code first_seen_at} décroissant), évaluation et module chargés en une requête. Les lignes {@code ATT} (en
+	 * attente : pas encore de note) sont exclues. Aucune note d'un autre étudiant ni d'un autre semestre.
+	 * Tableau de bord (issue 23) : {@code PageRequest.of(0, 10)}.
+	 */
+	@Query("""
+			select g from Grade g
+			join fetch g.evaluation ev
+			join fetch ev.module m
+			where g.id.studentId = :studentId
+			  and m.semester.id = :semesterId
+			  and g.status <> fr.evalio.backend.features.grades.GradeStatus.ATT
+			order by g.firstSeenAt desc, ev.evalDate desc nulls last, ev.title, ev.id
+			""")
+	List<Grade> findRecentForStudent(@Param("studentId") UUID studentId, @Param("semesterId") UUID semesterId,
+			Pageable limit);
 
 	/**
 	 * Upsert idempotent (issue 11). {@code first_seen_at} n'est jamais réécrit : c'est la date à laquelle Evalio a vu
