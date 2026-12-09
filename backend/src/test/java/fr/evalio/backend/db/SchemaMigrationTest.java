@@ -63,9 +63,10 @@ class SchemaMigrationTest {
 
 		MigrationInfo[] applied = flyway.info().applied();
 		assertThat(Arrays.stream(applied).map(m -> m.getVersion().getVersion()))
-			.containsExactly("1", "2", "3", "4");
+			.containsExactly("1", "2", "3", "4", "5");
 		assertThat(Arrays.stream(applied).map(MigrationInfo::getDescription))
-			.containsExactly("referentiel", "etudiants notes", "comptes", "exploitation");
+			.containsExactly("referentiel", "etudiants notes", "comptes", "exploitation",
+					"moyennes promo facultatives");
 		assertThat(applied).allMatch(m -> m.getState() == MigrationState.SUCCESS);
 		assertThat(flyway.info().pending()).isEmpty();
 	}
@@ -242,6 +243,21 @@ class SchemaMigrationTest {
 			insertAverage(f, "SEMESTER", null, null);
 
 			assertSqlState(() -> insertAverage(f, "SEMESTER", null, null), UNIQUE_VIOLATION);
+		}
+
+		@Test
+		void promoStatisticsAreOptional() {
+			// V5 : sans l'option ScoDoc show_moypromo, ni moyenne ni effectif de promo
+			Fixture f = Fixture.create(jdbc);
+
+			assertThatCode(() -> jdbc.update("""
+					INSERT INTO official_average (student_id, semester_id, scope, value, promo_avg, promo_count, rank)
+					VALUES (?, ?, 'SEMESTER', 12.5, NULL, NULL, NULL)
+					""", f.studentId, f.semesterId)).doesNotThrowAnyException();
+			assertSqlState(() -> jdbc.update("""
+					INSERT INTO official_average (student_id, semester_id, scope, ue_id, value, promo_count)
+					VALUES (?, ?, 'UE', ?, 12.5, -1)
+					""", f.studentId, f.semesterId, f.ueId), CHECK_VIOLATION);
 		}
 
 		private void insertAverage(Fixture f, String scope, UUID ueId, UUID moduleId) {

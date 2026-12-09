@@ -7,6 +7,13 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  jackson:
+    deserialization:
+      # Spring Boot désactive cette option par défaut (alors que le défaut de Jackson 3 est de refuser). Activée pour
+      # que {"color":"red"} sur un corps de requête donne un 400 VALIDATION (ex. PATCH /api/me/settings). Les DTO ScoDoc
+      # restent tolérants aux champs ajoutés par ScoDoc : chacun porte @JsonIgnoreProperties(ignoreUnknown = true)
+      # (vérifié par BulletinDtoTest).
+      fail-on-unknown-properties: true
   mvc:
     problemdetails:
       enabled: true
@@ -17,12 +24,44 @@ spring:
       include-exception: false
       include-binding-errors: never
 
+server:
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: EVALIO_SESSION
+        http-only: true
+        same-site: lax
+
 configcat:
   sdk-key: ${CONFIGCAT_SDK_KEY:}
   poll-interval-seconds: 60
 
 evalio:
+  cas:
+    # Attributs CAS rapprochés des champs ScoDoc au premier login (StudentLinker). Valeurs SUPANN par défaut,
+    # À CONFIRMER avec la DSI (issue 01) : NIP (supannEtuId) ↔ student.nip, puis e-mail (mail) ↔ student.email.
+    attributes:
+      nip: ${EVALIO_CAS_ATTRIBUTE_NIP:supannEtuId}
+      email: ${EVALIO_CAS_ATTRIBUTE_EMAIL:mail}
+  security:
+    # cas_uid qui reçoivent ROLE_ADMIN (séparés par des virgules), relus à chaque connexion.
+    admin-cas-uids: ${EVALIO_SECURITY_ADMIN_CAS_UIDS:}
+  sync:
+    # Cron Spring à 6 champs (seconde minute heure jour-du-mois mois jour-de-la-semaine), évalué à l'heure de Paris
+    # (SyncJob) : à la seconde 0, toutes les 30 min, de 7 h à 21 h 30, du lundi au samedi.
+    # Activation par profil (evalio.sync.enabled) ; surcharge possible avec EVALIO_SYNC_CRON.
+    cron: "${EVALIO_SYNC_CRON:0 */30 7-21 * * MON-SAT}"
+  scodoc:
+    connect-timeout: ${EVALIO_SCODOC_CONNECT_TIMEOUT:5s}
+    read-timeout: ${EVALIO_SCODOC_READ_TIMEOUT:30s}
+  institution:
+    # Affichés dans le profil (GET /api/me) : ni ScoDoc ni la base ne les portent.
+    campus: ${EVALIO_INSTITUTION_CAMPUS:IUT Montpellier-Sète}
+    formation: ${EVALIO_INSTITUTION_FORMATION:BUT Informatique}
   feature-flags:
+    # Clé secrète du HMAC qui pseudonymise l'identifiant envoyé à ConfigCat (ConfigCatUsers). Obligatoire en prod.
+    user-salt: ${EVALIO_FEATURE_FLAGS_USER_SALT:dev-salt}
     defaults:
       beta-promotion-comparison: false
       grades-export: false

@@ -4,12 +4,15 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.health.actuate.endpoint.HealthEndpointGroups;
+import org.springframework.boot.health.registry.HealthContributorRegistry;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalManagementPort;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.web.client.RestClient;
@@ -39,6 +42,12 @@ class ActuatorEndpointsTest {
 
 	@Autowired
 	private JsonMapper jsonMapper;
+
+	@Autowired
+	private HealthEndpointGroups healthGroups;
+
+	@Autowired
+	private HealthContributorRegistry healthContributors;
 
 	private final RestClient restClient = RestClient.builder()
 		.defaultStatusHandler(status -> true, (request, response) -> {
@@ -72,10 +81,27 @@ class ActuatorEndpointsTest {
 	}
 
 	@Test
+	void scoDocHealthIsReportedButNotPartOfProbes() {
+		assertThat(healthContributors.getContributor("scoDoc")).isNotNull();
+		assertThat(healthGroups.getPrimary().isMember("scoDoc")).isTrue();
+		assertThat(healthGroups.get("readiness").isMember("scoDoc")).isFalse();
+		assertThat(healthGroups.get("liveness").isMember("scoDoc")).isFalse();
+	}
+
+	@Test
 	void infoEndpointIsExposed() {
 		ResponseEntity<String> response = getFromManagementAuthenticated("/actuator/info");
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+	}
+
+	@Test
+	void nonHealthEndpointsRequireAuthenticationAndAnswerJson() {
+		ResponseEntity<String> response = getFromManagement("/actuator/prometheus");
+
+		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+		assertThat(response.getHeaders().getContentType()).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON);
+		assertThat(response.getBody()).contains("\"code\":\"UNAUTHENTICATED\"");
 	}
 
 	@Test

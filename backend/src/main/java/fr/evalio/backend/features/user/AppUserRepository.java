@@ -9,4 +9,7 @@ public interface AppUserRepository extends JpaRepository<AppUser, UUID> {
 
 	Optional<AppUser> findByCasUid(String casUid);
 
+	/** Vrai si un compte est déjà lié à cet étudiant ({@code app_user.student_id} est unique). */
+	boolean existsByStudentId(UUID studentId);
+
 }
