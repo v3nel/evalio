@@ -61,6 +61,23 @@ public class SemesterQueryService {
 	}
 
 	/**
+	 * Le semestre sous forme de DTO (avec {@code isCurrent}, comme dans {@link #semestersOf(UUID)}), seulement si
+	 * l'étudiant y est inscrit. Même contrat que {@link #requireEnrolled(UUID, UUID)} : le {@code studentId} vient du
+	 * principal, et semestre inconnu <strong>ou</strong> d'un autre étudiant donnent la même 404. Une seule requête
+	 * (celle de {@link #semestersOf(UUID)}) : {@code isCurrent} dépend des autres semestres de l'étudiant, d'où cette
+	 * méthode plutôt que {@code requireEnrolled} suivi d'un calcul à part (tableau de bord, issue 23).
+	 *
+	 * @throws NotFoundException 404 si le semestre n'existe pas ou si l'étudiant n'y est pas inscrit
+	 */
+	@Transactional(readOnly = true)
+	public SemesterDto requireEnrolledDto(UUID semesterId, UUID studentId) {
+		return semestersOf(studentId).stream()
+			.filter(semester -> semester.id().equals(semesterId))
+			.findFirst()
+			.orElseThrow(() -> new NotFoundException("Semestre introuvable."));
+	}
+
+	/**
 	 * Le semestre qui contient {@code today} (bornes incluses) parmi {@code enrolled} ; le plus récent (plus grande
 	 * date de début) si plusieurs se chevauchent ; vide si aucun ne contient la date. Définition unique de « courant »,
 	 * partagée avec {@code GET /api/me} ({@code MeService}) : {@code isCurrent} de cet endpoint en est la forme
