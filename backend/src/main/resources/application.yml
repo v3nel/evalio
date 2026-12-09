@@ -7,6 +7,13 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  jackson:
+    deserialization:
+      # Spring Boot désactive cette option par défaut (alors que le défaut de Jackson 3 est de refuser). Activée pour
+      # que {"color":"red"} sur un corps de requête donne un 400 VALIDATION (ex. PATCH /api/me/settings). Les DTO ScoDoc
+      # restent tolérants aux champs ajoutés par ScoDoc : chacun porte @JsonIgnoreProperties(ignoreUnknown = true)
+      # (vérifié par BulletinDtoTest).
+      fail-on-unknown-properties: true
   mvc:
     problemdetails:
       enabled: true
@@ -40,6 +47,11 @@ evalio:
   security:
     # cas_uid qui reçoivent ROLE_ADMIN (séparés par des virgules), relus à chaque connexion.
     admin-cas-uids: ${EVALIO_SECURITY_ADMIN_CAS_UIDS:}
+  sync:
+    # Cron Spring à 6 champs (seconde minute heure jour-du-mois mois jour-de-la-semaine), évalué à l'heure de Paris
+    # (SyncJob) : à la seconde 0, toutes les 30 min, de 7 h à 21 h 30, du lundi au samedi.
+    # Activation par profil (evalio.sync.enabled) ; surcharge possible avec EVALIO_SYNC_CRON.
+    cron: "${EVALIO_SYNC_CRON:0 */30 7-21 * * MON-SAT}"
   scodoc:
     connect-timeout: ${EVALIO_SCODOC_CONNECT_TIMEOUT:5s}
     read-timeout: ${EVALIO_SCODOC_READ_TIMEOUT:30s}
