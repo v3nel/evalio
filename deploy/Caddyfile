@@ -24,6 +24,14 @@
 	# Ne pas annoncer le serveur.
 	header -Server
 
+	# Routes de développement qui n'existent pas en prod : documentation OpenAPI (VEN-296) et faux login (VEN-279). Sans
+	# cette règle, /v3/api-docs et /swagger-ui répondraient 200 (repli du SPA sur index.html) et /api/dev/login 401 (API).
+	# Un 404 net, posé AVANT /api/*, évite toute confusion et le prouve à un simple « curl » (checklist VEN-301).
+	@devonly path /v3/api-docs* /swagger-ui* /api/dev/*
+	handle @devonly {
+		respond 404
+	}
+
 	handle /api/* {
 		# Plafond des corps dès le bord (VEN-295) : 413 sans solliciter l'API. Le backend applique la même limite
 		# (RequestSizeLimitFilter) en défense en profondeur. Pas de « trusted_proxies » : reverse_proxy doit continuer
@@ -50,13 +58,6 @@
 		reverse_proxy api:8081
 	}
 	handle /actuator/* {
-		respond 404
-	}
-
-	# Documentation OpenAPI : n'existe pas en prod (VEN-296), mais sans cette règle le repli du SPA répondrait 200 (index.html)
-	# sur ces URL. Un 404 net évite toute confusion et le prouve à un simple « curl » (checklist VEN-301).
-	@apidocs path /v3/api-docs* /swagger-ui*
-	handle @apidocs {
 		respond 404
 	}
 
