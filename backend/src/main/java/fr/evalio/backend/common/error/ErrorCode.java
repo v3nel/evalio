@@ -46,6 +46,11 @@ public enum ErrorCode {
 			"rate-limited",
 			"Trop de requêtes",
 			"Trop de requêtes effectuées. Veuillez réessayer ultérieurement."),
+	PAYLOAD_TOO_LARGE(
+			HttpStatus.CONTENT_TOO_LARGE,
+			"payload-too-large",
+			"Corps de requête trop volumineux",
+			"Le corps de la requête dépasse la taille maximale autorisée."),
 	SYNC_RUNNING(
 			HttpStatus.CONFLICT,
 			"sync-running",

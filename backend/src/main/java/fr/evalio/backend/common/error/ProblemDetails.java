@@ -103,7 +103,7 @@ public final class ProblemDetails {
 		return ErrorCode.VALIDATION;
 	}
 
-	static void write(HttpServletResponse response, ProblemDetail problem, JsonMapper jsonMapper) throws IOException {
+	public static void write(HttpServletResponse response, ProblemDetail problem, JsonMapper jsonMapper) throws IOException {
 		response.setStatus(problem.getStatus());
 		response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
 		jsonMapper.writeValue(response.getOutputStream(), problem);

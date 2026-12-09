@@ -19,6 +19,14 @@ evalio:
     # Jamais de sync planifiée pendant les tests : pas de bean SyncJob.
     enabled: false
     cron: "0 0 4 * * *"
+  # Limites relevées : les tests d'intégration appellent beaucoup de routes avec peu d'utilisateurs. Les tests de
+  # limitation de débit (RateLimit*) fixent leurs propres valeurs.
+  rate-limit:
+    limits:
+      cas-login: { capacity: 100000, period: 1m }
+      search: { capacity: 100000, period: 1m }
+      export: { capacity: 100000, period: 1m }
+      default: { capacity: 100000, period: 1m }
   retention:
     # Jamais de purge planifiée pendant les tests : pas de bean RetentionJob (RetentionService est appelé à la main).
     enabled: false
