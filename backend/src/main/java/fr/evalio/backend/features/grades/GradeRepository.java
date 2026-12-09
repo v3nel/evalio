@@ -23,6 +23,20 @@ public interface GradeRepository extends JpaRepository<Grade, GradeId> {
 			""")
 	List<Grade> findByStudentAndModule(@Param("studentId") UUID studentId, @Param("moduleId") UUID moduleId);
 
+	/**
+	 * Toutes les notes de l'étudiant, tous semestres confondus, évaluation, module et semestre chargés en une requête
+	 * (export RGPD). Filtrées par {@code student_id} uniquement.
+	 */
+	@Query("""
+			select g from Grade g
+			join fetch g.evaluation ev
+			join fetch ev.module m
+			join fetch m.semester s
+			where g.id.studentId = :studentId
+			order by s.startDate, s.id, m.code, ev.evalDate nulls last, ev.title, ev.id
+			""")
+	List<Grade> findAllForStudent(@Param("studentId") UUID studentId);
+
 	/** Toutes les notes de l'étudiant pour un semestre, évaluation et module chargés. */
 	@Query("""
 			select g from Grade g

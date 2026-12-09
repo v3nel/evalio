@@ -32,6 +32,15 @@ public class SettingsService {
 		return UserSettingsDto.from(current);
 	}
 
+	/**
+	 * Réglages en lecture seule : les défauts (system, false) si la ligne n'existe pas encore, <strong>sans</strong> la
+	 * créer. Pour les appelants transactionnels en lecture seule (export RGPD) qui ne doivent rien écrire.
+	 */
+	@Transactional(readOnly = true)
+	public UserSettingsDto find(UUID userId) {
+		return UserSettingsDto.from(settings.findById(userId).orElseGet(() -> new UserSettings(userId)));
+	}
+
 	/** Modifie seulement les champs non null du patch ; renvoie l'objet complet. */
 	@Transactional
 	public UserSettingsDto patch(UUID userId, SettingsPatch patch) {
