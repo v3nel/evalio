@@ -1,8 +1,10 @@
 spring:
   application:
     name: backend
-  profiles:
-    default: dev
+  # Pas de « spring.profiles.default » : sans profil explicite, l'application ne démarre pas (datasource et
+  # evalio.* obligatoires absents) au lieu de tomber silencieusement en dev (faux login actif).
+  # En local, « ./gradlew bootRun » active « dev » (voir build.gradle.kts) ; en prod, l'image et le compose
+  # fixent SPRING_PROFILES_ACTIVE=prod.
   jpa:
     open-in-view: false
     hibernate:

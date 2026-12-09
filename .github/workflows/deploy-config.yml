@@ -1,0 +1,61 @@
+name: Deploy config
+
+# Contrôle statique des fichiers de déploiement (aucun accès au serveur, aucun secret) :
+#   - deploy/.env.prod.example reste aligné sur ce que le backend lit en prod (deploy/check-env-example.sh) ;
+#   - scripts shell propres (shellcheck) ; compose.prod.yaml et Caddyfile valides.
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'deploy/**'
+      - 'compose.prod.yaml'
+      - 'backend/src/main/resources/application*.yml'
+      - '.github/workflows/deploy-config.yml'
+      - '.github/workflows/deploy-prod.yml'
+  pull_request:
+    paths:
+      - 'deploy/**'
+      - 'compose.prod.yaml'
+      - 'backend/src/main/resources/application*.yml'
+      - '.github/workflows/deploy-config.yml'
+      - '.github/workflows/deploy-prod.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-config-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deploy-config:
+    name: Deploy config
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: .env.prod.example aligné sur application*.yml
+        run: deploy/check-env-example.sh
+
+      - name: shellcheck
+        run: shellcheck -x deploy/*.sh deploy/server/*.sh
+
+      - name: compose.prod.yaml valide avec l'exemple
+        run: |
+          cp deploy/.env.prod.example .env.prod
+          docker compose --env-file deploy/.env.prod.example -f compose.prod.yaml config -q
+          rm -f .env.prod
+
+      - name: Caddyfile valide
+        run: |
+          # Le fichier d'empreintes CSP est généré au build de frontend/Dockerfile : un substitut suffit ici.
+          mkdir generated
+          printf '%s\n' "import spa_csp \"'sha256-ci'\"" > generated/csp-script-hashes.caddy
+          docker run --rm \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" \
+            -v "$PWD/generated:/etc/caddy/generated:ro" \
+            caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile

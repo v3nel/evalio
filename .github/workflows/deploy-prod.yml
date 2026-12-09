@@ -1,0 +1,126 @@
+name: Deploy prod
+
+# Déploie un tag de version sur le serveur de production, en SSH, avec une clé dédiée dont la commande forcée
+# (authorized_keys) est /usr/local/bin/evalio-deploy : elle ne peut rien faire d'autre que déployer un tag.
+# Procédure complète : docs/exploitation/deploiement.md.
+#
+# INERTE tant que la variable de dépôt DEPLOY_ENABLED n'est pas « true » (le job est alors ignoré : pas d'attente
+# d'approbation, aucun accès SSH) ; et, même activé, sans secrets d'environnement il ne fait rien (avertissement).
+#
+#   git tag v1.2.3 && git push origin v1.2.3   -> image GHCR (backend-image.yml) puis déploiement, après approbation
+#   Actions > Deploy prod > Run workflow (tag = un tag plus ancien)  -> rollback
+#
+# Pas d'action tierce : ssh et curl du runner, donc rien à épingler par SHA.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag à déployer (ex. v1.2.3). Un tag plus ancien que l''actuel est un rollback.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy via SSH
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Environnement « production » : relecteurs obligatoires + secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY,
+    # DEPLOY_KNOWN_HOSTS (Settings > Environments). Le job attend l'approbation avant de lire les secrets.
+    environment:
+      name: production
+      url: https://${{ vars.DEPLOY_DOMAIN }}
+    steps:
+      - name: Tag à déployer
+        id: tag
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag=$REF_NAME
+          if [[ $EVENT == workflow_dispatch ]]; then tag=$INPUT_TAG; fi
+          if [[ ! $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::Tag invalide : attendu vMAJEUR.MINEUR.PATCH[-suffixe]"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Le tag doit appartenir à master
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          # « behind » ou « identical » : le commit du tag est un ancêtre de master (ou master lui-même).
+          status=$(gh api "repos/$REPO/compare/master...$TAG" --jq .status)
+          if [[ $status != behind && $status != identical ]]; then
+            echo "::error::Le tag $TAG n'est pas sur master (statut : $status) : déploiement refusé."
+            exit 1
+          fi
+
+      - name: Secrets présents ?
+        id: secrets
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+        run: |
+          ready=true
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS DEPLOY_DOMAIN; do
+            if [[ -z ${!name} ]]; then
+              echo "::warning::$name est vide : déploiement ignoré (workflow inerte tant que le serveur n'est pas configuré)."
+              ready=false
+            fi
+          done
+          echo "ready=$ready" >> "$GITHUB_OUTPUT"
+
+      - name: Déployer
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+          # La commande distante est le tag : sshd l'exécute via la commande forcée (evalio-deploy) qui le valide.
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o ServerAliveInterval=30 "$DEPLOY_USER@$DEPLOY_HOST" "$TAG"
+
+      - name: Smoke test public
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          DOMAIN: ${{ vars.DEPLOY_DOMAIN }}
+        run: |
+          base="https://$DOMAIN"
+          for attempt in $(seq 1 12); do
+            if curl -fsS --max-time 10 "$base/actuator/health" | grep -q '"status":"UP"'; then ok=1; break; fi
+            echo "health pas encore UP (tentative $attempt/12)"; sleep 10
+          done
+          [[ ${ok:-0} == 1 ]] || { echo "::error::/actuator/health n'est pas UP"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$base/api/me")
+          [[ $code == 401 ]] || { echo "::error::/api/me attendu 401 sans session, reçu $code"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$base/")
+          [[ $code == 200 ]] || { echo "::error::/ attendu 200, reçu $code"; exit 1; }
+          echo "Smoke test OK sur $base"
+
+      - name: Nettoyage de la clé
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts

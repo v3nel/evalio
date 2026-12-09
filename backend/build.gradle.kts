@@ -89,3 +89,12 @@ tasks.test {
 tasks.check {
 	dependsOn(tasks.jacocoTestCoverageVerification)
 }
+
+// Profil « dev » par défaut pour bootRun / bootTestRun uniquement (confort local). Il n'est plus défini dans
+// application.yml : un JAR ou une image lancés sans profil ne doivent jamais activer le faux login de dev.
+// SPRING_PROFILES_ACTIVE ou --args='--spring.profiles.active=...' restent prioritaires.
+tasks.withType<org.springframework.boot.gradle.tasks.run.BootRun>().configureEach {
+	if (!providers.environmentVariable("SPRING_PROFILES_ACTIVE").isPresent) {
+		systemProperty("spring.profiles.active", "dev")
+	}
+}
