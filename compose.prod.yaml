@@ -67,9 +67,12 @@ services:
     #       static_configs: [{ targets: ["api:8081"] }]
 
   proxy:
-    # Caddy + build du front (frontend/Dockerfile), construit par compose sur le serveur.
+    # Caddy + build du front (frontend/Dockerfile), construit par compose sur le serveur. Contexte = racine du dépôt :
+    # le front est un workspace npm qui dépend de packages/shared.
     image: evalio-front:${EVALIO_TAG:-latest}
-    build: ./frontend
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
     restart: unless-stopped
     ports:
       - "80:80"

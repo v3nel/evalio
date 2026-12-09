@@ -1,0 +1,20 @@
+# Contexte de build = racine du dépôt (voir frontend/Dockerfile). Tout est exclu par défaut, puis seuls les
+# manifestes npm et les sources du front et de @evalio/shared sont réintégrés : ni backend, ni mobile, ni .git,
+# ni fichiers d'environnement dans le contexte envoyé au démon Docker.
+*
+!package.json
+!package-lock.json
+!frontend/
+!packages/shared/
+!mobile/package.json
+
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/.env
+**/.env.*
+**/*.local
+frontend/skills/
+frontend/Dockerfile
+frontend/Dockerfile.dockerignore
+**/.DS_Store
