@@ -19,3 +19,6 @@ evalio:
     # Jamais de sync planifiée pendant les tests : pas de bean SyncJob.
     enabled: false
     cron: "0 0 4 * * *"
+  retention:
+    # Jamais de purge planifiée pendant les tests : pas de bean RetentionJob (RetentionService est appelé à la main).
+    enabled: false

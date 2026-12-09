@@ -1,5 +1,7 @@
 package fr.evalio.backend.common.audit;
 
+import java.time.Clock;
+import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 
@@ -13,6 +15,10 @@ import tools.jackson.databind.json.JsonMapper;
  * ({@code app_user.id}), la cible un identifiant technique préfixé ({@code student:<uuid>}, {@code user:<uuid>}) et
  * les détails des valeurs non identifiantes (clé de rapprochement, rôle…), jamais un nom, un e-mail, un NIP ni un
  * {@code cas_uid}.
+ *
+ * <p>
+ * L'horodatage vient de l'{@link Clock} injectée (comme la date de purge, avec laquelle il est comparé : la purge
+ * supprime les lignes antérieures à une date), pas de {@code now()} de la base.
  *
  * <p>
  * Insertion SQL directe plutôt qu'une entité JPA : le journal est en écriture seule ici, et {@code details} est un
@@ -33,6 +39,9 @@ public class AuditLogger {
 	/** Lancement manuel d'une synchronisation par un admin ({@code POST /api/admin/sync}). */
 	public static final String SYNC_TRIGGERED = "SYNC_TRIGGERED";
 
+	/** Purge RGPD d'une année universitaire, réelle ou dry-run ({@code POST /api/admin/retention/purge}, job). */
+	public static final String PURGE = "PURGE";
+
 	/** Export des données du compte par son titulaire (droit d'accès RGPD, {@code GET /api/me/export}). */
 	public static final String EXPORT = "EXPORT";
 
@@ -40,17 +49,21 @@ public class AuditLogger {
 
 	private final JsonMapper jsonMapper;
 
-	public AuditLogger(JdbcClient jdbc, JsonMapper jsonMapper) {
+	private final Clock clock;
+
+	public AuditLogger(JdbcClient jdbc, JsonMapper jsonMapper, Clock clock) {
 		this.jdbc = jdbc;
 		this.jsonMapper = jsonMapper;
+		this.clock = clock;
 	}
 
 	public void record(@Nullable UUID actorUserId, String action, @Nullable String target,
 			Map<String, ?> details) {
 		jdbc.sql("""
-				insert into audit_log (actor_user_id, action, target, details)
-				values (:actor, :action, :target, cast(:details as jsonb))
+				insert into audit_log (at, actor_user_id, action, target, details)
+				values (:at, :actor, :action, :target, cast(:details as jsonb))
 				""")
+			.param("at", clock.instant().atOffset(ZoneOffset.UTC))
 			.param("actor", actorUserId)
 			.param("action", action)
 			.param("target", target)
@@ -64,6 +77,11 @@ public class AuditLogger {
 
 	public static String userTarget(UUID userId) {
 		return "user:" + userId;
+	}
+
+	/** Cible d'une purge : le libellé de l'année (« 2026-2027 »), jamais une donnée personnelle. */
+	public static String academicYearTarget(String label) {
+		return "academic_year:" + label;
 	}
 
 	public static String syncRunTarget(UUID runId) {

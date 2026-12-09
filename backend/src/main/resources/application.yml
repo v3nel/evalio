@@ -73,6 +73,10 @@ evalio:
   privacy:
     min-group-size: ${EVALIO_PRIVACY_MIN_GROUP_SIZE:5}
   retention:
+    # Job de purge RGPD (RetentionJob) : actif sauf si « false » (profil test). Cron Spring à 6 champs, heure de
+    # Paris : tous les jours à 3 h (la purge ne fait rien tant qu'aucune année n'a atteint sa date de purge).
+    enabled: ${EVALIO_RETENTION_ENABLED:true}
+    cron: "${EVALIO_RETENTION_CRON:0 0 3 * * *}"
     purge-month: ${EVALIO_RETENTION_PURGE_MONTH:8}
     purge-day: ${EVALIO_RETENTION_PURGE_DAY:20}
     access-log-days: ${EVALIO_RETENTION_ACCESS_LOG_DAYS:365}
