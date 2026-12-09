@@ -63,12 +63,18 @@ class SchemaMigrationTest {
 
 		MigrationInfo[] applied = flyway.info().applied();
 		assertThat(Arrays.stream(applied).map(m -> m.getVersion().getVersion()))
-			.containsExactly("1", "2", "3", "4", "5");
+			.containsExactly("1", "2", "3", "4", "5", "6");
 		assertThat(Arrays.stream(applied).map(MigrationInfo::getDescription))
 			.containsExactly("referentiel", "etudiants notes", "comptes", "exploitation",
-					"moyennes promo facultatives");
+					"moyennes promo facultatives", "unaccent");
 		assertThat(applied).allMatch(m -> m.getState() == MigrationState.SUCCESS);
 		assertThat(flyway.info().pending()).isEmpty();
+	}
+
+	@Test
+	void unaccentExtensionIsInstalled() {
+		// V6 : sans elle, GET /api/me/search échoue (la requête appelle unaccent()).
+		assertThat(jdbc.queryForObject("SELECT unaccent('Systèmes SAÉ')", String.class)).isEqualTo("Systemes SAE");
 	}
 
 	@Test
