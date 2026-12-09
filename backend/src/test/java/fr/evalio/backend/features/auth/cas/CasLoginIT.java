@@ -7,6 +7,7 @@ import java.util.List;
 
 import fr.evalio.backend.TestcontainersConfiguration;
 import fr.evalio.backend.common.logging.LogHashes;
+import fr.evalio.backend.features.auth.EvalioPrincipal;
 import org.apereo.cas.client.validation.AssertionImpl;
 import org.apereo.cas.client.validation.TicketValidationException;
 import org.apereo.cas.client.validation.TicketValidator;
@@ -35,10 +36,13 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -68,7 +72,17 @@ class CasLoginIT {
 
 	private static final String TICKET = "ST-1-c2VjcmV0LXRpY2tldA";
 
+	/** Retour après déconnexion de l'ENT : la racine d'Evalio (même origine que l'URL de service). */
+	private static final String ENT_LOGOUT_URL = CAS_SERVER_URL + "/logout?service="
+			+ URLEncoder.encode("https://evalio.example.org/", StandardCharsets.UTF_8);
+
 	private static final String CAS_UID = "cmartin";
+
+	/**
+	 * Route de test simplement authentifiée : {@code /api/me/**} exige un étudiant lié (voir {@link FirstLoginIT}),
+	 * ces tests portent sur la session, pas sur le rattachement.
+	 */
+	static final String WHOAMI = "/api/test/whoami";
 
 	@MockitoBean
 	private TicketValidator ticketValidator;
@@ -78,6 +92,9 @@ class CasLoginIT {
 
 	@Autowired
 	private ApplicationContext context;
+
+	@Autowired
+	private CasSessionMappingStorage sessionMappingStorage;
 
 	@Test
 	void validTicketOpensSessionAndRedirects(CapturedOutput output) throws Exception {
@@ -100,10 +117,14 @@ class CasLoginIT {
 		assertThat(session.getId()).isNotEqualTo(before);
 		assertThat(session.getAttribute(CasLoginController.REDIRECT_SESSION_KEY)).isNull();
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(WHOAMI).session(session))
 			.andExpect(status().isOk())
-			.andExpect(jsonPath("$.name").value(CAS_UID))
-			.andExpect(jsonPath("$.roles[0]").value("ROLE_STUDENT"));
+			// Principal Evalio : l'id technique du compte, jamais le cas_uid ; aucun étudiant lié ici, donc aucun rôle
+			.andExpect(jsonPath("$.name").value(not(CAS_UID)))
+			.andExpect(jsonPath("$.casUidHash").value(LogHashes.shortSha256(CAS_UID)))
+			// (Spring Security ajoute seulement l'autorité de facteur FACTOR_CAS.)
+			.andExpect(jsonPath("$.roles").value(not(hasItem("ROLE_STUDENT"))))
+			.andExpect(jsonPath("$.roles").value(not(hasItem("ROLE_ADMIN"))));
 
 		assertThat(output)
 			.doesNotContain(TICKET)
@@ -122,7 +143,7 @@ class CasLoginIT {
 			.andExpect(status().isFound())
 			.andExpect(redirectedUrl("/connexion?error=cas"));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(WHOAMI).session(session))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
 
@@ -161,14 +182,43 @@ class CasLoginIT {
 		MockHttpSession session = startLogin("/");
 		mockMvc.perform(callback(TICKET).session(session))
 			.andExpect(status().isFound());
-		mockMvc.perform(get("/api/me").session(session)).andExpect(status().isOk());
+		mockMvc.perform(get(WHOAMI).session(session)).andExpect(status().isOk());
 
 		// Requête envoyée par le serveur CAS (serveur à serveur, sans cookie ni jeton CSRF).
 		mockMvc.perform(post("/login/cas").param("logoutRequest", logoutRequest(TICKET)))
 			.andExpect(status().isOk());
 
 		assertThat(session.isInvalid()).isTrue();
-		mockMvc.perform(get("/api/me").session(session)).andExpect(status().isUnauthorized());
+		mockMvc.perform(get(WHOAMI).session(session)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void localLogoutForgetsTheCasTicketAndGivesTheEntLogoutUrl() throws Exception {
+		String ticket = "ST-2-bG9jYWwtbG9nb3V0";
+		when(ticketValidator.validate(eq(ticket), anyString())).thenReturn(new AssertionImpl(CAS_UID));
+		MockHttpSession session = startLogin("/");
+		int before = sessionMappingStorage.size();
+		mockMvc.perform(callback(ticket).session(session))
+			.andExpect(status().isFound());
+		assertThat(sessionMappingStorage.size()).isEqualTo(before + 1);
+
+		mockMvc.perform(post("/api/auth/logout").session(session).with(csrf()))
+			.andExpect(status().isNoContent())
+			.andExpect(header().string(CasLogoutHandler.LOGOUT_URL_HEADER, ENT_LOGOUT_URL));
+
+		assertThat(session.isInvalid()).isTrue();
+		// Pas de fuite : l'entrée ticket → session du Single Logout a été retirée.
+		assertThat(sessionMappingStorage.size()).isEqualTo(before);
+		assertThat(sessionMappingStorage.removeSessionByMappingId(ticket)).isNull();
+		mockMvc.perform(get(WHOAMI).session(session)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void anonymousLogoutAlsoGivesTheEntLogoutUrl() throws Exception {
+		// La session ENT peut survivre à celle d'Evalio (expirée) : le front doit pouvoir la fermer quand même.
+		mockMvc.perform(post("/api/auth/logout").with(csrf()))
+			.andExpect(status().isNoContent())
+			.andExpect(header().string(CasLogoutHandler.LOGOUT_URL_HEADER, ENT_LOGOUT_URL));
 	}
 
 	@Test
@@ -208,16 +258,19 @@ class CasLoginIT {
 	@RestController
 	static class WhoAmIController {
 
-		@GetMapping("/api/me")
+		@GetMapping(WHOAMI)
 		Me me(Principal principal) {
-			List<String> roles = ((Authentication) principal).getAuthorities()
+			Authentication authentication = (Authentication) principal;
+			List<String> roles = authentication.getAuthorities()
 				.stream()
 				.map(GrantedAuthority::getAuthority)
 				.toList();
-			return new Me(principal.getName(), roles);
+			String casUidHash = (authentication.getPrincipal() instanceof EvalioPrincipal evalio)
+					? evalio.casUidHash() : null;
+			return new Me(principal.getName(), casUidHash, roles);
 		}
 
-		record Me(String name, List<String> roles) {
+		record Me(String name, String casUidHash, List<String> roles) {
 		}
 
 	}

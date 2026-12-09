@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.util.List;
 
 import fr.evalio.backend.config.EvalioProperties;
 import org.junit.jupiter.api.Test;
@@ -100,12 +101,14 @@ class SyncScheduleTest {
 
 	private static EvalioProperties properties(boolean enabled, String cron) {
 		return new EvalioProperties(
-				new EvalioProperties.Cas(false, "http://cas", "http://service", "test-key", Duration.ofSeconds(5)),
+				new EvalioProperties.Cas(false, "http://cas", "http://service", "test-key", Duration.ofSeconds(5),
+						new EvalioProperties.Cas.Attributes("supannEtuId", "mail")),
 				new EvalioProperties.Scodoc("http://scodoc", "INFO", "", "", Duration.ofSeconds(5),
 						Duration.ofSeconds(30)),
 				new EvalioProperties.Privacy(5),
 				new EvalioProperties.Sync(enabled, cron),
-				new EvalioProperties.Retention(8, 20, 365));
+				new EvalioProperties.Retention(8, 20, 365),
+				new EvalioProperties.Security(List.of()));
 	}
 
 }

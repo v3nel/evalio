@@ -59,6 +59,58 @@ class EvalioPropertiesTest {
 	}
 
 	@Test
+	void casAttributesAndAdminsHaveSafeDefaults() {
+		runner.withPropertyValues(VALID_PROPERTIES).run(context -> {
+			EvalioProperties props = context.getBean(EvalioProperties.class);
+			assertThat(props.cas().attributes().nip()).isEqualTo("supannEtuId");
+			assertThat(props.cas().attributes().email()).isEqualTo("mail");
+			assertThat(props.security().adminCasUids()).isEmpty();
+			assertThat(props.security().isAdmin("anyone")).isFalse();
+		});
+	}
+
+	@Test
+	void bindsCasAttributesAndAdminCasUids() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.cas.attributes.nip=numEtu", "evalio.cas.attributes.email=email",
+					"evalio.security.admin-cas-uids= admin1 ,,admin2")
+			.run(context -> {
+				EvalioProperties props = context.getBean(EvalioProperties.class);
+				assertThat(props.cas().attributes().nip()).isEqualTo("numEtu");
+				assertThat(props.cas().attributes().email()).isEqualTo("email");
+				assertThat(props.security().adminCasUids()).containsExactly("admin1", "admin2");
+				assertThat(props.security().isAdmin("admin2")).isTrue();
+				assertThat(props.security().isAdmin("ADMIN2")).isFalse();
+				assertThat(props.security().isAdmin(null)).isFalse();
+			});
+	}
+
+	@Test
+	void emptyAdminListBindsToNoAdmin() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.security.admin-cas-uids=")
+			.run(context -> assertThat(context.getBean(EvalioProperties.class).security().adminCasUids()).isEmpty());
+	}
+
+	@Test
+	void failsWhenACasAttributeNameIsBlank() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.cas.attributes.nip=")
+			.run(context -> assertThat(context).hasFailed());
+	}
+
+	@Test
+	void bindsCustomScodocTimeouts() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.scodoc.connect-timeout=2s", "evalio.scodoc.read-timeout=500ms")
+			.run(context -> {
+				EvalioProperties.Scodoc scodoc = context.getBean(EvalioProperties.class).scodoc();
+				assertThat(scodoc.connectTimeout()).isEqualTo(Duration.ofSeconds(2));
+				assertThat(scodoc.readTimeout()).isEqualTo(Duration.ofMillis(500));
+			});
+	}
+
+	@Test
 	void bindsCasValidationTimeout() {
 		runner.withPropertyValues(VALID_PROPERTIES)
 			.withPropertyValues("evalio.cas.validation-timeout=2s")
@@ -73,17 +125,6 @@ class EvalioPropertiesTest {
 			.run(context -> {
 				assertThat(context).hasFailed();
 				assertThat(context.getStartupFailure()).hasRootCauseInstanceOf(BindValidationException.class);
-			});
-	}
-
-	@Test
-	void bindsCustomScodocTimeouts() {
-		runner.withPropertyValues(VALID_PROPERTIES)
-			.withPropertyValues("evalio.scodoc.connect-timeout=2s", "evalio.scodoc.read-timeout=500ms")
-			.run(context -> {
-				EvalioProperties.Scodoc scodoc = context.getBean(EvalioProperties.class).scodoc();
-				assertThat(scodoc.connectTimeout()).isEqualTo(Duration.ofSeconds(2));
-				assertThat(scodoc.readTimeout()).isEqualTo(Duration.ofMillis(500));
 			});
 	}
 

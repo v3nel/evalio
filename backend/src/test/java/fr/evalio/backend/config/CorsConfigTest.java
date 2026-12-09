@@ -22,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({
 		SecurityConfig.class,
 		CorsConfig.class,
+		TimeConfig.class,
 		ProblemDetailAuthenticationEntryPoint.class,
 		ProblemDetailAccessDeniedHandler.class
 })

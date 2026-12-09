@@ -3,6 +3,7 @@ package fr.evalio.backend.features.auth.cas;
 import java.io.IOException;
 
 import fr.evalio.backend.common.logging.LogHashes;
+import fr.evalio.backend.features.auth.EvalioPrincipal;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -41,7 +42,9 @@ public class CasLoginSuccessHandler implements AuthenticationSuccessHandler {
 			session.removeAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
 		}
 		// Jamais le ticket ni le cas_uid en clair.
-		log.info("Connexion CAS réussie casUidHash={}", LogHashes.shortSha256(authentication.getName()));
+		String casUidHash = (authentication.getPrincipal() instanceof EvalioPrincipal principal)
+				? principal.casUidHash() : LogHashes.shortSha256(authentication.getName());
+		log.info("Connexion CAS réussie casUidHash={}", casUidHash);
 		redirectStrategy.sendRedirect(request, response, target);
 	}
 
