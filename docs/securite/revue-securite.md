@@ -12,7 +12,7 @@ risques résiduels (ce que cette issue ne règle pas) sont listés à la fin.
 | Corps de requête limité à 64 Ko (413) | `RequestSizeLimitFilter` | `RequestSizeLimitFilterTest`, `HardeningIT` (vrai Tomcat) |
 | Aucun en-tête `Server`, pas de page « whitelabel », multipart désactivé | `application.yml` | `HardeningIT` |
 | Limites Tomcat (`max-swallow-size`, `max-http-form-post-size`) | `application.yml` | voir la section 3 |
-| IP client derrière Caddy | `application-prod.yml` (`forward-headers-strategy: framework`) | `HardeningIT` |
+| IP client derrière Caddy | `application-prod.yml` (`forward-headers-strategy: native`) | `HardeningIT` |
 | Dependabot | `.github/dependabot.yml` | -- |
 
 ### Règles de limitation de débit
@@ -66,9 +66,8 @@ La contrepartie est que les requêtes déjà refusées par l'autorisation (401, 
 
 ### À surveiller
 
-- **F5, faible. Redirection CAS en 303** : avec `forward-headers-strategy: framework`, `ForwardedHeaderFilter` répond
-  `303 See Other` au lieu de `302` au départ du login. Sans effet pour un navigateur (GET), mais à savoir si un test de bout
-  en bout attend un 302.
+- **F5, résolu. Redirection CAS** : `forward-headers-strategy: native` (RemoteIpValve de Tomcat) garde la redirection du
+  login en `302` ; avec `framework`, `ForwardedHeaderFilter` répondait `303 See Other`. `HardeningIT` vérifie le 302.
 - **F6, faible. Compose de dev** (`backend/compose.yaml`) : PostgreSQL publié sur `0.0.0.0:5432` avec l'identifiant par
   défaut `evalio` / `evalio`. Acceptable sur un poste de dev, à ne jamais copier en prod (le compose de prod ne le fait
   pas). Pour s'en protéger sur un réseau partagé : `"127.0.0.1:${POSTGRES_PORT:-5432}:5432"`.
@@ -120,8 +119,10 @@ manquent, au lieu de retomber sur un secret de dev.
 ## 5. Exigences sur le reverse proxy (Caddy)
 
 Le filtre lit `request.getRemoteAddr()`. Derrière un proxy, c'est l'IP du proxy, sauf si l'API relit `X-Forwarded-For` :
-`server.forward-headers-strategy: framework` (profil `prod`) le fait avec `ForwardedHeaderFilter` (en-têtes `X-Forwarded-*`
-seulement, pas le `Forwarded` standard, par défaut dans Spring Boot 4.2). Ces en-têtes ne sont fiables que si :
+`server.forward-headers-strategy: native` (profil `prod`) le fait avec le `RemoteIpValve` de Tomcat (en-têtes
+`X-Forwarded-For` / `X-Forwarded-Proto`, pas le `Forwarded` standard). Le valve ne croit ces en-têtes que si la connexion
+vient d'un proxy interne (`server.tomcat.remoteip.internal-proxies`, par défaut les plages privées 10/8, 172.16/12,
+192.168/16, 127/8, ::1…), ce qui couvre Caddy sur le réseau Docker. Ces en-têtes ne sont fiables que si :
 
 1. **L'API n'est joignable que par Caddy.** Vérifié dans `compose.prod.yaml` : `api` n'a pas de `ports:`, seul `proxy`
    publie 80/443. Quiconque atteindrait l'API directement pourrait choisir son IP (donc contourner la limite). Ne jamais
@@ -169,9 +170,9 @@ le ProblemDetail attendu par le front quand la limite est franchie en passant di
 - **R5. Éviction par saturation.** Un attaquant qui change d'IP des dizaines de milliers de fois peut faire sortir des seaux
   légitimes du cache (borne de 100 000) et ainsi remettre à zéro leurs compteurs. Peu probable en pratique, et une IPv6
   nécessite de toute façon R2.
-- **R6. `X-Forwarded-For` avec `framework`.** `ForwardedHeaderFilter` croit l'en-tête de n'importe quel émetteur (il n'a pas de
-  liste de proxys de confiance, contrairement à `server.forward-headers-strategy: native` et au `RemoteIpValve` de Tomcat,
-  qui ne croit que les proxys internes). La sécurité repose donc entièrement sur l'isolation réseau (point 1 de la section 5).
+- **R6. `X-Forwarded-For` et réseau interne.** Avec `native`, le `RemoteIpValve` ne croit l'en-tête que d'un émetteur en
+  adresse privée. Tout conteneur du même réseau Docker que l'API pourrait donc encore choisir son IP : la sécurité repose
+  sur l'isolation réseau (point 1 de la section 5) et sur le fait que seul Caddy partage ce réseau avec l'API.
 - **R7. Pas de scan de secrets automatique.** `gitleaks` n'a pas été exécuté (absent du poste). À ajouter en CI
   (`gitleaks/gitleaks-action`) pour que le contrôle ne dépende pas d'une revue manuelle.
 - **R8. Journaux.** Un refus de limitation écrit `règle` et une empreinte salée de la clé (propre à l'instance, change à

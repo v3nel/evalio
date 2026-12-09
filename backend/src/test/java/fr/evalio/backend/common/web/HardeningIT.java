@@ -36,7 +36,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>
  * Le CAS est activé pour que la route {@code /api/auth/cas/login} existe vraiment (302 vers l'ENT). La stratégie
- * d'en-têtes de proxy ({@code framework}) est celle du profil {@code prod}.
+ * d'en-têtes de proxy ({@code native}, RemoteIpValve de Tomcat) est celle du profil {@code prod} : le client de test
+ * se connecte depuis 127.0.0.1, un proxy interne de confiance, comme Caddy sur le réseau Docker.
  */
 @Import({ TestcontainersConfiguration.class, HardeningIT.EchoConfiguration.class })
 @SpringBootTest(
@@ -46,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 				"evalio.cas.enabled=true",
 				"evalio.rate-limit.limits.cas-login.capacity=20",
 				"evalio.rate-limit.limits.cas-login.period=1m",
-				"server.forward-headers-strategy=framework"
+				"server.forward-headers-strategy=native"
 		})
 @ActiveProfiles("test")
 class HardeningIT {
@@ -157,7 +158,7 @@ class HardeningIT {
 	@Test
 	void casLoginIsLimitedPerClientIpTakenFromXForwardedFor() throws Exception {
 		for (int i = 0; i < 20; i++) {
-			assertThat(login("198.51.100.10").statusCode()).as("requête %d", i + 1).isIn(302, 303);
+			assertThat(login("198.51.100.10").statusCode()).as("requête %d", i + 1).isEqualTo(302);
 		}
 
 		HttpResponse<String> limited = login("198.51.100.10");
@@ -165,19 +166,19 @@ class HardeningIT {
 		assertThat(limited.headers().firstValue("Retry-After")).isPresent();
 		assertThat(limited.body()).contains("\"code\":\"RATE_LIMITED\"");
 		// Un autre client, derrière le même proxy, a son propre seau.
-		assertThat(login("198.51.100.11").statusCode()).isIn(302, 303);
+		assertThat(login("198.51.100.11").statusCode()).isEqualTo(302);
 	}
 
 	@Test
 	void theStandardForwardedHeaderCannotChangeTheBucket() throws Exception {
-		// Caddy n'écrase que X-Forwarded-* : l'API ne doit lire que ceux-là (server.forward-headers-naming par défaut).
+		// Caddy n'écrase que X-Forwarded-* : l'API ne doit lire que ceux-là (RemoteIpValve ignore l'en-tête Forwarded standard).
 		for (int i = 0; i < 20; i++) {
 			HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/api/auth/cas/login"))
 				.header("X-Forwarded-For", "198.51.100.30")
 				.header("Forwarded", "for=203.0.113." + (i + 1))
 				.GET()
 				.build());
-			assertThat(response.statusCode()).isIn(302, 303);
+			assertThat(response.statusCode()).isEqualTo(302);
 		}
 
 		HttpResponse<String> limited = send(HttpRequest.newBuilder(uri("/api/auth/cas/login"))

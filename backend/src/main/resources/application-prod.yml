@@ -1,9 +1,10 @@
 server:
   # Derrière Caddy (seul point d'entrée : l'API ne publie aucun port) : l'IP du client, clé de la limitation de débit
-  # pour les anonymes, vient de X-Forwarded-For (ForwardedHeaderFilter, qui réécrit request.getRemoteAddr()). Ces
-  # en-têtes ne sont fiables que parce que Caddy écrase ceux du client : ne jamais exposer l'API sans lui. Voir
+  # pour les anonymes, vient de X-Forwarded-For. « native » = RemoteIpValve de Tomcat, qui ne croit ces en-têtes que
+  # s'ils viennent d'un proxy interne (server.tomcat.remoteip.internal-proxies : 10/8, 172.16/12, 192.168/16, 127/8…,
+  # donc le réseau Docker de Caddy), et garde la redirection CAS en 302. Ne jamais exposer l'API sans Caddy. Voir
   # docs/securite/revue-securite.md.
-  forward-headers-strategy: framework
+  forward-headers-strategy: native
   servlet:
     session:
       cookie:
