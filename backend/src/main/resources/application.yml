@@ -22,6 +22,9 @@ configcat:
   poll-interval-seconds: 60
 
 evalio:
+  scodoc:
+    connect-timeout: ${EVALIO_SCODOC_CONNECT_TIMEOUT:5s}
+    read-timeout: ${EVALIO_SCODOC_READ_TIMEOUT:30s}
   feature-flags:
     defaults:
       beta-promotion-comparison: false
