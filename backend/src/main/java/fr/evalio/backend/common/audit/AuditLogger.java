@@ -30,6 +30,9 @@ public class AuditLogger {
 	/** Changement du rôle stocké d'un compte (ex. ajout ou retrait de {@code evalio.security.admin-cas-uids}). */
 	public static final String ROLE_CHANGED = "ROLE_CHANGED";
 
+	/** Export des données du compte par son titulaire (droit d'accès RGPD, {@code GET /api/me/export}). */
+	public static final String EXPORT = "EXPORT";
+
 	private final JdbcClient jdbc;
 
 	private final JsonMapper jsonMapper;

@@ -66,8 +66,11 @@ public class DashboardService {
 	/** Valeur de {@code source} : la seule source de notes de {@code types.ts}. */
 	public static final String SOURCE = "SCODOC";
 
-	/** Runs qui comptent pour « dernière mise à jour » : un run partiel a quand même écrit des notes. */
-	private static final List<SyncStatus> USABLE_RUNS = List.of(SyncStatus.SUCCESS, SyncStatus.PARTIAL);
+	/**
+	 * Runs qui comptent pour « dernière mise à jour » : un run partiel a quand même écrit des notes. Partagé avec
+	 * l'export RGPD ({@code ExportService}) pour que {@code lastSyncAt} ait le même sens partout.
+	 */
+	public static final List<SyncStatus> USABLE_RUNS = List.of(SyncStatus.SUCCESS, SyncStatus.PARTIAL);
 
 	/** À changer avec la forme de la réponse : invalide les ETag déjà détenus par les navigateurs. */
 	private static final String ETAG_FORMAT = "dashboard-v1";

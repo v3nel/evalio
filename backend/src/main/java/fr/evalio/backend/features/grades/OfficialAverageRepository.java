@@ -12,6 +12,20 @@ import org.springframework.data.repository.query.Param;
 
 public interface OfficialAverageRepository extends JpaRepository<OfficialAverage, UUID> {
 
+	/**
+	 * Toutes les moyennes officielles de l'étudiant, tous semestres et toutes portées, avec semestre, UE et module
+	 * chargés en une requête (export RGPD). Filtrées par {@code student_id} uniquement.
+	 */
+	@Query("""
+			select o from OfficialAverage o
+			join fetch o.semester s
+			left join fetch o.ue u
+			left join fetch o.module m
+			where o.student.id = :studentId
+			order by s.startDate, s.id, o.scope, u.code nulls first, m.code nulls first
+			""")
+	List<OfficialAverage> findAllForStudent(@Param("studentId") UUID studentId);
+
 	/** Moyennes officielles de l'étudiant pour un semestre. */
 	@Query("""
 			select o from OfficialAverage o
