@@ -7,6 +7,13 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  jackson:
+    deserialization:
+      # Spring Boot désactive cette option par défaut (alors que le défaut de Jackson 3 est de refuser). Activée pour
+      # que {"color":"red"} sur un corps de requête donne un 400 VALIDATION (ex. PATCH /api/me/settings). Les DTO ScoDoc
+      # restent tolérants aux champs ajoutés par ScoDoc : chacun porte @JsonIgnoreProperties(ignoreUnknown = true)
+      # (vérifié par BulletinDtoTest).
+      fail-on-unknown-properties: true
   mvc:
     problemdetails:
       enabled: true
@@ -53,7 +60,13 @@ evalio:
   scodoc:
     connect-timeout: ${EVALIO_SCODOC_CONNECT_TIMEOUT:5s}
     read-timeout: ${EVALIO_SCODOC_READ_TIMEOUT:30s}
+  institution:
+    # Affichés dans le profil (GET /api/me) : ni ScoDoc ni la base ne les portent.
+    campus: ${EVALIO_INSTITUTION_CAMPUS:IUT Montpellier-Sète}
+    formation: ${EVALIO_INSTITUTION_FORMATION:BUT Informatique}
   feature-flags:
+    # Clé secrète du HMAC qui pseudonymise l'identifiant envoyé à ConfigCat (ConfigCatUsers). Obligatoire en prod.
+    user-salt: ${EVALIO_FEATURE_FLAGS_USER_SALT:dev-salt}
     defaults:
       beta-promotion-comparison: false
       grades-export: false

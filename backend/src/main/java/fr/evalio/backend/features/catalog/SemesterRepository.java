@@ -12,18 +12,24 @@ import org.springframework.data.repository.query.Param;
 
 public interface SemesterRepository extends JpaRepository<Semester, UUID> {
 
-	/** Semestres auxquels l'étudiant est inscrit, du plus ancien au plus récent. */
+	/**
+	 * Semestres auxquels l'étudiant est inscrit (quel que soit l'état d'inscription), du plus ancien au plus récent
+	 * (égalité de date de début départagée par l'id pour un ordre stable). L'année universitaire est chargée dans la
+	 * même requête ({@code join fetch}) : le libellé de l'année se lit sans requête supplémentaire (pas de N+1).
+	 */
 	@Query("""
 			select s from Semester s
+			join fetch s.academicYear
 			where exists (select 1 from Enrollment e
 			              where e.id.studentId = :studentId and e.id.semesterId = s.id)
-			order by s.startDate
+			order by s.startDate, s.id
 			""")
 	List<Semester> findForStudent(@Param("studentId") UUID studentId);
 
-	/** Le semestre, seulement si l'étudiant y est inscrit. */
+	/** Le semestre (année universitaire chargée), seulement si l'étudiant y est inscrit. */
 	@Query("""
 			select s from Semester s
+			join fetch s.academicYear
 			where s.id = :semesterId
 			  and exists (select 1 from Enrollment e
 			              where e.id.studentId = :studentId and e.id.semesterId = s.id)

@@ -36,6 +36,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		"EVALIO_CAS_SERVER_URL=https://cas.example.org/cas",
 		"EVALIO_CAS_SERVICE_URL=https://evalio.example.org/login/cas",
 		"EVALIO_CAS_KEY=test-only-key",
+		"EVALIO_FEATURE_FLAGS_USER_SALT=test-only-salt",
 		"EVALIO_SCODOC_BASE_URL=https://scodoc.example.org",
 		"EVALIO_SCODOC_DEPT=INFO",
 		"EVALIO_SYNC_ENABLED=false",

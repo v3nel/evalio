@@ -21,7 +21,8 @@ public record EvalioProperties(
 		@NotNull @Valid Privacy privacy,
 		@NotNull @Valid Sync sync,
 		@NotNull @Valid Retention retention,
-		@NotNull @Valid @DefaultValue Security security) {
+		@NotNull @Valid @DefaultValue Security security,
+		@NotNull @Valid @DefaultValue Institution institution) {
 
 	/**
 	 * CAS de l'ENT.
@@ -110,6 +111,19 @@ public record EvalioProperties(
 		public boolean isAdmin(String casUid) {
 			return casUid != null && adminCasUids.contains(casUid);
 		}
+	}
+
+	/**
+	 * Établissement et formation affichés dans le profil ({@code GET /api/me}, champs {@code campus} et
+	 * {@code formation} de {@code StudentProfile}). Ni ScoDoc ni la base ne les portent : une instance d'Evalio sert un
+	 * seul département ({@code evalio.scodoc.dept}), donc une seule formation.
+	 *
+	 * @param campus libellé de l'établissement, ex. {@code IUT Montpellier-Sète}
+	 * @param formation libellé de la formation du département synchronisé, ex. {@code BUT Informatique}
+	 */
+	public record Institution(
+			@DefaultValue("IUT Montpellier-Sète") @NotBlank String campus,
+			@DefaultValue("BUT Informatique") @NotBlank String formation) {
 	}
 
 }

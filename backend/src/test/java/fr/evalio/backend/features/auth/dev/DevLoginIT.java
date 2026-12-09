@@ -15,6 +15,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.aMapWithSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -40,6 +41,8 @@ class DevLoginIT {
 
 	private UUID camille;
 
+	private UUID semester;
+
 	@BeforeEach
 	void seed() {
 		jdbc.sql("delete from audit_log").update();
@@ -50,7 +53,7 @@ class DevLoginIT {
 				values ('2026-2027', date '2026-09-01', date '2027-08-31', date '2099-08-20') returning id""")
 			.query(UUID.class)
 			.single();
-		UUID semester = jdbc.sql("""
+		semester = jdbc.sql("""
 				insert into semester (scodoc_formsemestre_id, academic_year_id, code, label, start_date, end_date,
 				                      dept_acronym)
 				values (900001, :year, 'S1', 'Semestre 1', date '2026-09-01', date '2027-01-31', 'INFO') returning id""")
@@ -75,9 +78,26 @@ class DevLoginIT {
 	void numericAsLinksTheMockStudentWithThatNip() throws Exception {
 		MockHttpSession session = login(NIP_CAMILLE);
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.studentId").value(camille.toString()));
+	}
+
+	@Test
+	void meReturnsTheProfileOfTheMockStudent() throws Exception {
+		MockHttpSession session = login(NIP_CAMILLE);
+
+		mockMvc.perform(get("/api/me").session(session))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$", aMapWithSize(8)))
+			.andExpect(jsonPath("$.firstName").value("Camille"))
+			.andExpect(jsonPath("$.lastName").value("Martin"))
+			.andExpect(jsonPath("$.email").value("camille.martin@etu.umontpellier.fr"))
+			.andExpect(jsonPath("$.nip").value(NIP_CAMILLE))
+			.andExpect(jsonPath("$.formation").value("BUT Informatique"))
+			.andExpect(jsonPath("$.group").value("S4"))
+			.andExpect(jsonPath("$.campus").value("IUT Montpellier-Sète"))
+			.andExpect(jsonPath("$.currentSemesterId").value(semester.toString()));
 	}
 
 	@Test

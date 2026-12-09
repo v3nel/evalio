@@ -52,7 +52,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * <li>Login CAS de l'ENT ({@code /api/auth/cas/login}, retour sur {@code /login/cas}) branché via
  * {@link CasLoginConfigurer} quand {@code evalio.cas.enabled=true}.</li>
  * <li>{@code /api/me/**} réservé à {@code ROLE_STUDENT} (compte lié à un étudiant, voir
- * {@link fr.evalio.backend.features.auth.AccountProvisioner}), sauf {@code /api/me/features} ;
+ * {@link fr.evalio.backend.features.auth.AccountProvisioner}), sauf {@code /api/me/features},
+ * {@code /api/me/settings} et {@code /api/me/export} (tout utilisateur connecté) ;
  * {@code /api/admin/**} réservé à {@code ROLE_ADMIN}.</li>
  * <li>Déconnexion {@code POST /api/auth/logout} : 204 sans corps, session invalidée, cookies {@code EVALIO_SESSION}
  * et {@code XSRF-TOKEN} expirés. Durée de vie : 30 min d'inactivité ({@code server.servlet.session.timeout}) et 8 h
@@ -77,6 +78,18 @@ public class SecurityConfig {
 
 	/** Flags de fonctionnalités : tout utilisateur connecté, même sans étudiant lié. */
 	public static final String ME_FEATURES_PATH = "/api/me/features";
+
+	/**
+	 * Réglages du compte (thème, notifications) : rattachés à {@code app_user}, pas à l'étudiant, donc ouverts à tout
+	 * utilisateur connecté, même sans étudiant lié (un admin sans fiche peut choisir son thème).
+	 */
+	public static final String ME_SETTINGS_PATH = "/api/me/settings";
+
+	/**
+	 * Export RGPD : droit d'accès de tout titulaire de compte, y compris un admin sans étudiant lié (son compte et ses
+	 * réglages sont aussi des données personnelles). Sans étudiant lié, l'export ne contient que le compte.
+	 */
+	public static final String ME_EXPORT_PATH = "/api/me/export";
 
 	/** Nom du cookie de session par défaut du conteneur, si {@code server.servlet.session.cookie.name} est absent. */
 	private static final String DEFAULT_SESSION_COOKIE = "JSESSIONID";
@@ -147,8 +160,9 @@ public class SecurityConfig {
 				a.requestMatchers("/api/admin/**").hasRole("ADMIN");
 				// Données de l'étudiant connecté : réservé aux comptes liés à un étudiant ScoDoc (ROLE_STUDENT). Un
 				// compte sans étudiant lié reçoit 403 STUDENT_NOT_FOUND (ProblemDetailAccessDeniedHandler). Les flags
-				// ne dépendent pas d'un étudiant : ouverts à tout utilisateur connecté (admin sans fiche compris).
-				a.requestMatchers(ME_FEATURES_PATH).authenticated();
+				// ne dépendent pas d'un étudiant : ouverts à tout utilisateur connecté (admin sans fiche compris). Idem pour les
+				// réglages, rattachés au compte (app_user) et non à l'étudiant.
+				a.requestMatchers(ME_FEATURES_PATH, ME_SETTINGS_PATH, ME_EXPORT_PATH).authenticated();
 				a.requestMatchers(ME_PATH, ME_PATH + "/**").hasRole("STUDENT");
 				a.requestMatchers("/api/**").authenticated();
 				a.anyRequest().denyAll();

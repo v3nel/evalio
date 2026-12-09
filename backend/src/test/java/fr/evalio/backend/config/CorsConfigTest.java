@@ -53,6 +53,14 @@ class CorsConfigTest {
 	}
 
 	@Test
+	void contentDispositionIsExposedToTheFront() throws Exception {
+		// Le front lit le nom du fichier de l'export RGPD dans cet en-tête (GET /api/me/export, VEN-291).
+		mockMvc.perform(get("/api/auth/csrf").header("Origin", VITE_ORIGIN))
+			.andExpect(header().string("Access-Control-Expose-Headers",
+					org.hamcrest.Matchers.containsString("Content-Disposition")));
+	}
+
+	@Test
 	void unknownOriginIsRejected() throws Exception {
 		mockMvc.perform(options("/api/me/settings")
 			.header("Origin", "http://evil.example")
