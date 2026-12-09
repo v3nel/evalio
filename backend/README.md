@@ -39,6 +39,15 @@ La configuration est externalisée dans `src/main/resources/` :
 
 Les propriétés applicatives sous `evalio.*` sont typées et validées au démarrage via [`EvalioProperties`](src/main/java/fr/evalio/backend/config/EvalioProperties.java). Toute propriété obligatoire manquante fait échouer le démarrage en production.
 
+## Documentation de l'API (OpenAPI)
+
+L'API est documentée automatiquement par [springdoc-openapi](https://springdoc.org/) (série 3.x, celle de Spring Boot 4), **en profil `dev` uniquement** :
+
+- Swagger UI : <http://localhost:8080/swagger-ui.html> (ouvrir `/api/dev/login?as=dev-admin` dans un autre onglet pour essayer les routes protégées) ;
+- JSON : <http://localhost:8080/v3/api-docs>.
+
+En production ces URL répondent 404 ou 401. Le contrat est exporté dans [`docs/openapi.json`](../docs/openapi.json) et régénéré par `./gradlew test --tests '*OpenApiExportTest'` (la CI échoue s'il n'est pas à jour). Détails, vérification contre `types.ts` et écarts connus : [`docs/contrat-api.md`](../docs/contrat-api.md).
+
 ## Contribution
 
 - Branche principale : `master`

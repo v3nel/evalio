@@ -28,6 +28,9 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("com.configcat:configcat-java-client:10.1.0")
+	// Documentation OpenAPI (VEN-296). La série 3.x est celle de Spring Boot 4 (Spring Framework 7, Jackson 3) ;
+	// la 2.x ne démarre pas. Coupée par défaut, active en dev seulement (voir application*.yml).
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 	// Limitation de débit (VEN-295) : seaux Bucket4j (variante JDK 17+) rangés dans un cache Caffeine qui les expire.
 	implementation("com.bucket4j:bucket4j_jdk17-core:8.23.0")
 	implementation("com.github.ben-manes.caffeine:caffeine")

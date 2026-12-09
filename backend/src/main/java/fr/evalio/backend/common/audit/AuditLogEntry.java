@@ -3,6 +3,7 @@ package fr.evalio.backend.common.audit;
 import java.time.Instant;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
 
@@ -20,6 +21,7 @@ public record AuditLogEntry(
 		@Nullable UUID actorUserId,
 		String action,
 		@Nullable String target,
+		@Schema(implementation = Object.class, types = { "object" }, description = "Détails de l'action (objet JSON libre, sans donnée personnelle)")
 		@Nullable JsonNode details) {
 
 }

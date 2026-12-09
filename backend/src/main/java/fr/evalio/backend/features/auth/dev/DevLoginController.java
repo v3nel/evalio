@@ -6,6 +6,9 @@ import java.util.UUID;
 import fr.evalio.backend.config.SecurityConfig;
 import fr.evalio.backend.features.auth.AccountProvisioner;
 import fr.evalio.backend.features.auth.EvalioPrincipal;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -51,6 +54,7 @@ import org.springframework.web.bind.annotation.RestController;
  * n'importe qui de se connecter sous l'identité de n'importe quel étudiant et de lire ses notes.
  */
 @RestController
+@Tag(name = "Développement", description = "Faux login, profil dev uniquement")
 @Profile(SecurityConfig.DEV_LOGIN_PROFILES)
 public class DevLoginController {
 
@@ -75,6 +79,9 @@ public class DevLoginController {
 	}
 
 	@GetMapping("/api/dev/login")
+	@Operation(operationId = "devLogin", summary = "Faux login de développement",
+			description = "Ouvre une session sans CAS (`as=dev-admin` : administrateur ; `as=<NIP>` : étudiant factice). Profil dev uniquement, jamais exporté dans `docs/openapi.json`.")
+	@SecurityRequirements
 	public DevLoginResponse login(
 			@RequestParam("as") @NotBlank @Size(max = 64) @Pattern(regexp = "[A-Za-z0-9._-]+") String casUid,
 			@RequestParam(name = "nip", required = false) @Size(max = 32) @Pattern(regexp = "[A-Za-z0-9]+")

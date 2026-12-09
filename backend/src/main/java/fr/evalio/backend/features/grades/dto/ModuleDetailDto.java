@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Détail d'une ressource ou d'une SAÉ. Miroir exact de {@code ModuleDetail} de
  * {@code packages/shared/src/types.ts} (vérifié par {@code ModuleDtoTest}) : {@code ModuleDetail extends
@@ -21,20 +24,21 @@ import java.util.UUID;
  * @param weightedFormula formule de la moyenne, ex. {@code (18 × 1 + 11 × 1 + 9 × 2 + 0 × 1) ÷ 5 = 9,40/20}, ou
  * {@code Moyenne officielle ScoDoc} / {@code Aucune note comptée} (voir {@code FormulaFormatter})
  */
+@Schema(name = "ModuleDetail")
 public record ModuleDetailDto(
 		UUID id,
 		String code,
 		String title,
-		String kind,
+		@Schema(allowableValues = { "RESSOURCE", "SAE" }) String kind,
 		BigDecimal coefficient,
-		BigDecimal average,
+		@Nullable BigDecimal average,
 		List<UeContributionDto> ueContributions,
 		UUID semesterId,
 		List<EvaluationDto> evaluations,
 		int countedEvaluations,
 		int totalEvaluations,
 		int absencesAsZero,
-		BigDecimal promotionAverage,
+		@Nullable BigDecimal promotionAverage,
 		int promotionCount,
 		String weightedFormula) {
 

@@ -10,6 +10,7 @@ import fr.evalio.backend.common.dto.PageResponse;
 import fr.evalio.backend.common.error.ApiException;
 import fr.evalio.backend.common.error.ErrorCode;
 import fr.evalio.backend.common.error.NotFoundException;
+import fr.evalio.backend.common.openapi.ProtectedApi;
 import fr.evalio.backend.common.web.RequestIdFilter;
 import fr.evalio.backend.features.admin.dto.StartSyncResponse;
 import fr.evalio.backend.features.admin.dto.SyncRunDto;
@@ -17,7 +18,11 @@ import fr.evalio.backend.features.auth.EvalioPrincipal;
 import fr.evalio.backend.features.sync.SyncRunRepository;
 import fr.evalio.backend.features.sync.SyncService;
 import fr.evalio.backend.features.sync.SyncTrigger;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.slf4j.MDC;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -40,6 +45,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/admin/sync")
+@Tag(name = "Administration")
+@ProtectedApi
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminSyncController {
 
@@ -67,6 +74,10 @@ public class AdminSyncController {
 	 * prend le verrou, 409 {@code SYNC_RUNNING} si une synchronisation est déjà en cours.
 	 */
 	@PostMapping
+	@Operation(operationId = "startSync", summary = "Lancer une synchronisation ScoDoc",
+			description = "Démarre en arrière-plan ; suivre le run avec l'en-tête `Location`. Exige le jeton CSRF.")
+	@ApiResponse(responseCode = "202", description = "Run créé (`RUNNING`).")
+	@ApiResponse(responseCode = "409", ref = "Conflict")
 	public ResponseEntity<StartSyncResponse> start(@AuthenticationPrincipal EvalioPrincipal admin) {
 		String adminId = admin.userId().toString();
 		UUID runId = syncService.start(SyncTrigger.MANUAL, adminId);
@@ -86,12 +97,19 @@ public class AdminSyncController {
 
 	/** Historique, du plus récent au plus ancien par défaut ({@code ?page=0&size=20}, 100 au plus). */
 	@GetMapping("/runs")
-	public PageResponse<SyncRunDto> runs(@PageableDefault(size = 20, sort = "startedAt",
+	@Operation(operationId = "listSyncRuns", summary = "Historique des synchronisations")
+	@ApiResponse(responseCode = "200", description = "OK")
+	@ApiResponse(responseCode = "400", ref = "BadRequest")
+	public PageResponse<SyncRunDto> runs(@ParameterObject @PageableDefault(size = 20, sort = "startedAt",
 			direction = Sort.Direction.DESC) Pageable pageable) {
 		return PageResponse.of(runs.findAll(restrictSort(pageable)).map(SyncRunDto::from));
 	}
 
 	@GetMapping("/runs/{id}")
+	@Operation(operationId = "getSyncRun", summary = "Une synchronisation")
+	@ApiResponse(responseCode = "200", description = "OK")
+	@ApiResponse(responseCode = "400", ref = "BadRequest")
+	@ApiResponse(responseCode = "404", ref = "NotFound")
 	public SyncRunDto run(@PathVariable UUID id) {
 		return runs.findById(id)
 			.map(SyncRunDto::from)

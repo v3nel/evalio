@@ -35,6 +35,7 @@ jobs:
           filters: |
             backend:
               - 'backend/**'
+              - 'docs/openapi.json'
               - '.github/workflows/backend.yml'
 
   build:
@@ -68,6 +69,14 @@ jobs:
 
       - name: Build and test
         run: ./gradlew build
+
+      - name: Check docs/openapi.json is up to date
+        run: |
+          # OpenApiExportTest réécrit docs/openapi.json pendant les tests : toute différence = contrat pas commité.
+          if ! git diff --exit-code -- ../docs/openapi.json; then
+            echo "::error::docs/openapi.json n'est pas à jour. Lancer ./gradlew test --tests '*OpenApiExportTest' dans backend/ et commiter le fichier."
+            exit 1
+          fi
 
       - name: Upload test reports on failure
         if: failure()

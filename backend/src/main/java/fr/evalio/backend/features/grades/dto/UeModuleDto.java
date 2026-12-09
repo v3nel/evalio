@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Une ressource ou une SAÉ dans le détail d'une UE : un {@code ModuleSummary} de {@code types.ts} (mêmes sept
  * premiers champs, dans le même ordre, vérifié par {@code UeDtoTest}) dont le {@code coefficient} est celui du module
@@ -26,13 +29,14 @@ import java.util.UUID;
  * @param averageInUe moyenne officielle ScoDoc du module <strong>dans cette UE</strong> ({@code MODULE_IN_UE}), celle
  * qui entre dans la moyenne de l'UE ; {@code null} si ScoDoc ne la publie pas (jamais déduite par calcul local)
  */
+@Schema(name = "UeModuleSummary")
 public record UeModuleDto(
 		UUID id,
 		String code,
 		String title,
-		String kind,
+		@Schema(allowableValues = { "RESSOURCE", "SAE" }) String kind,
 		BigDecimal coefficient,
-		BigDecimal average,
+		@Nullable BigDecimal average,
 		List<UeContributionDto> ueContributions,
-		BigDecimal averageInUe) {
+		@Nullable BigDecimal averageInUe) {
 }

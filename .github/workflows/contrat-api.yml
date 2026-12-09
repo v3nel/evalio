@@ -1,0 +1,52 @@
+name: Contrat API
+
+# Garde-fou : le contrat OpenAPI (docs/openapi.json, généré par le backend) et les types du front
+# (packages/shared/src/types.ts, écrits à la main) évoluent ensemble. Voir docs/contrat-api.md.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    paths:
+      - 'docs/openapi.json'
+      - 'packages/shared/src/types.ts'
+      - '.github/workflows/contrat-api.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  contrat-api:
+    name: openapi.json et types.ts évoluent ensemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Vérifier que types.ts suit openapi.json
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SANS_TYPES: ${{ contains(github.event.pull_request.labels.*.name, 'api-sans-types') }}
+        run: |
+          types=packages/shared/src/types.ts
+          if [[ ! -f "$types" ]]; then
+            echo "::notice::$types n'est pas dans le dépôt : rien à comparer pour l'instant."
+            exit 0
+          fi
+          changed="$(git diff --name-only "$BASE_SHA...$HEAD_SHA")"
+          if ! grep -qx 'docs/openapi.json' <<<"$changed"; then
+            echo "docs/openapi.json inchangé."
+            exit 0
+          fi
+          if grep -qx "$types" <<<"$changed"; then
+            echo "docs/openapi.json et $types ont changé ensemble."
+            exit 0
+          fi
+          if [[ "$SANS_TYPES" == "true" ]]; then
+            echo "::notice::docs/openapi.json change sans $types : accepté par le label api-sans-types."
+            exit 0
+          fi
+          echo "::error::docs/openapi.json a changé mais pas $types. Reporter le changement dans types.ts, ou ajouter le label 'api-sans-types' à la PR si le front n'est pas concerné (route admin, champ interne). Voir docs/contrat-api.md."
+          exit 1
