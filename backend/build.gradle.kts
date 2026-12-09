@@ -28,6 +28,9 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("com.configcat:configcat-java-client:10.1.0")
+	// Limitation de débit (VEN-295) : seaux Bucket4j (variante JDK 17+) rangés dans un cache Caffeine qui les expire.
+	implementation("com.bucket4j:bucket4j_jdk17-core:8.23.0")
+	implementation("com.github.ben-manes.caffeine:caffeine")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	compileOnly("org.projectlombok:lombok")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")

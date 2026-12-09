@@ -1,4 +1,9 @@
 server:
+  # Derrière Caddy (seul point d'entrée : l'API ne publie aucun port) : l'IP du client, clé de la limitation de débit
+  # pour les anonymes, vient de X-Forwarded-For (ForwardedHeaderFilter, qui réécrit request.getRemoteAddr()). Ces
+  # en-têtes ne sont fiables que parce que Caddy écrase ceux du client : ne jamais exposer l'API sans lui. Voir
+  # docs/securite/revue-securite.md.
+  forward-headers-strategy: framework
   servlet:
     session:
       cookie:
