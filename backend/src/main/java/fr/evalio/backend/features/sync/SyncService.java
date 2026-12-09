@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import fr.evalio.backend.common.error.ConflictException;
 import fr.evalio.backend.config.EvalioProperties;
+import fr.evalio.backend.features.catalog.AcademicYearRepository;
 import fr.evalio.backend.features.scodoc.ScoDocException;
 import fr.evalio.backend.features.scodoc.ScoDocPermissionException;
 import fr.evalio.backend.features.sync.source.SourceBulletin;
@@ -75,6 +76,7 @@ public class SyncService {
 	private final SyncWriter writer;
 	private final SyncRunRecorder recorder;
 	private final SyncRunRepository runs;
+	private final AcademicYearRepository academicYears;
 	private final MeterRegistry registry;
 	private final Clock clock;
 	private final EvalioProperties properties;
@@ -85,12 +87,13 @@ public class SyncService {
 	 *                        4 par défaut : la limite d'appels simultanés du client ScoDoc) ; 1 = séquentiel
 	 */
 	public SyncService(GradesSource source, SyncWriter writer, SyncRunRecorder recorder, SyncRunRepository runs,
-			MeterRegistry registry, Clock clock, EvalioProperties properties,
+			AcademicYearRepository academicYears, MeterRegistry registry, Clock clock, EvalioProperties properties,
 			@Value("${evalio.sync.bulletin-threads:4}") int bulletinThreads) {
 		this.source = source;
 		this.writer = writer;
 		this.recorder = recorder;
 		this.runs = runs;
+		this.academicYears = academicYears;
 		this.registry = registry;
 		this.clock = clock;
 		this.properties = properties;
@@ -100,6 +103,16 @@ public class SyncService {
 	/** Lance une synchronisation complète et attend sa fin. */
 	public SyncReport run(SyncTrigger trigger, @Nullable String triggeredBy) {
 		return execute(start(trigger, triggeredBy));
+	}
+
+	/**
+	 * Vrai si une synchronisation tient le verrou (run {@code RUNNING} de moins de {@link #STALE_RUN_AFTER}). Sert à
+	 * la purge RGPD (issue 27), qui ne doit pas supprimer des lignes pendant qu'un run écrit.
+	 */
+	public boolean isRunning() {
+		return runs.findFirstByStatusOrderByStartedAtDesc(SyncStatus.RUNNING)
+			.filter(run -> run.getStartedAt().isAfter(clock.instant().minus(STALE_RUN_AFTER)))
+			.isPresent();
 	}
 
 	/**
@@ -196,7 +209,10 @@ public class SyncService {
 		try {
 			AcademicYearDates year =
 					AcademicYearDates.of(semester.academicYear(), properties.retention().purgeDate());
-			if (year.isPurged(today)) {
+			// Date calculée depuis le libellé (année déjà purgée : sa ligne n'existe plus) OU date stockée dans
+			// academic_year (année à purger, mais pas encore purgée : le job passe à 3 h). Dans les deux cas, plus
+			// rien ne doit y être écrit : la purge supprimerait aussitôt ce que la sync viendrait d'importer.
+			if (year.isPurged(today) || academicYears.existsByLabelAndPurgeOnLessThanEqual(year.label(), today)) {
 				// RGPD (issue 27) : une année purgée ne doit jamais être réimportée
 				log.info("Formsemestre {} ignoré : année {} purgée le {}", semester.externalId(), year.label(),
 						year.purgeOn());
