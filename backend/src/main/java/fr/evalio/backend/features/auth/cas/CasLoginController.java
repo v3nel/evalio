@@ -1,5 +1,9 @@
 package fr.evalio.backend.features.auth.cas;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
@@ -18,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
  * {@link CasLoginConfigurer}), puis {@link CasLoginSuccessHandler} renvoie vers la page mémorisée.
  */
 @RestController
+@Tag(name = "Authentification")
 @ConditionalOnBooleanProperty(CasSecurityConfig.ENABLED_PROPERTY)
 public class CasLoginController {
 
@@ -32,6 +37,11 @@ public class CasLoginController {
 	}
 
 	@GetMapping(LOGIN_PATH)
+	@Operation(operationId = "loginWithCas", summary = "Se connecter avec le CAS de l'ENT",
+			description = "À ouvrir par navigation (pas par `fetch`). Mémorise `redirect` (chemin interne, `/` par défaut) puis redirige vers le CAS ; le retour sur `/login/cas` ouvre la session.")
+	@SecurityRequirements
+	@ApiResponse(responseCode = "302", description = "Redirection vers la page de connexion du CAS.")
+	@ApiResponse(responseCode = "400", ref = "BadRequest")
 	public void login(@RequestParam(required = false) String redirect,
 			HttpServletRequest request, HttpServletResponse response) throws Exception {
 		String safe = RedirectValidator.validate(redirect);

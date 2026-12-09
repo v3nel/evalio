@@ -6,6 +6,7 @@ import java.time.ZonedDateTime;
 import java.util.Comparator;
 import java.util.List;
 
+import fr.evalio.backend.common.openapi.ProtectedApi;
 import fr.evalio.backend.features.admin.dto.AdminStatusDto;
 import fr.evalio.backend.features.admin.dto.AdminStatusDto.AcademicYearStatus;
 import fr.evalio.backend.features.admin.dto.AdminStatusDto.Counts;
@@ -19,6 +20,9 @@ import fr.evalio.backend.features.sync.SyncRunRepository;
 import fr.evalio.backend.features.sync.SyncSchedule;
 import fr.evalio.backend.features.sync.SyncStatus;
 import fr.evalio.backend.features.user.AppUserRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.boot.health.contributor.Status;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,6 +33,8 @@ import org.springframework.web.bind.annotation.RestController;
 /** État général d'Evalio : dernière synchro, joignabilité de ScoDoc, volumes, années et purge. */
 @RestController
 @RequestMapping("/api/admin/status")
+@Tag(name = "Administration")
+@ProtectedApi
 @PreAuthorize("hasRole('ADMIN')")
 public class AdminStatusController {
 
@@ -62,6 +68,9 @@ public class AdminStatusController {
 	}
 
 	@GetMapping
+	@Operation(operationId = "getAdminStatus", summary = "État d'Evalio",
+			description = "Dernière synchronisation, joignabilité de ScoDoc, volumes, années universitaires et prochaine purge.")
+	@ApiResponse(responseCode = "200", description = "OK")
 	public AdminStatusDto status() {
 		LocalDate today = LocalDate.now(clock);
 		List<AcademicYearStatus> years = academicYears.findAll(Sort.by("startDate"))

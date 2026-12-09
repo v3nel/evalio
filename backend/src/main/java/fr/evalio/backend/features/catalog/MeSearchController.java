@@ -3,8 +3,12 @@ package fr.evalio.backend.features.catalog;
 import java.util.List;
 import java.util.UUID;
 
+import fr.evalio.backend.common.openapi.ProtectedApi;
 import fr.evalio.backend.features.auth.EvalioPrincipal;
 import fr.evalio.backend.features.catalog.dto.SearchHitDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Size;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
@@ -24,6 +28,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @Validated
+@Tag(name = "Recherche")
+@ProtectedApi
 public class MeSearchController {
 
 	private final SearchService search;
@@ -33,6 +39,11 @@ public class MeSearchController {
 	}
 
 	@GetMapping("/api/me/search")
+	@Operation(operationId = "search", summary = "Rechercher une UE, une ressource ou une SAÉ",
+			description = "Par code ou intitulé, sans tenir compte de la casse ni des accents ; 20 résultats au plus.")
+	@ApiResponse(responseCode = "200", description = "OK")
+	@ApiResponse(responseCode = "400", ref = "BadRequest")
+	@ApiResponse(responseCode = "404", ref = "NotFound")
 	public List<SearchHitDto> search(@AuthenticationPrincipal EvalioPrincipal me,
 			@RequestParam @Size(min = 2, max = 100) String q, @RequestParam UUID semesterId) {
 		return search.search(q, semesterId, me.requireStudentId());

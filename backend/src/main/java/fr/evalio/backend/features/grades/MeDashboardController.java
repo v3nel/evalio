@@ -3,9 +3,14 @@ package fr.evalio.backend.features.grades;
 import java.util.List;
 import java.util.UUID;
 
+import fr.evalio.backend.common.openapi.ProtectedApi;
 import fr.evalio.backend.features.auth.EvalioPrincipal;
 import fr.evalio.backend.features.grades.DashboardService.Revision;
 import fr.evalio.backend.features.grades.dto.DashboardDto;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -35,6 +40,8 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/me/dashboard")
+@Tag(name = "Notes")
+@ProtectedApi
 public class MeDashboardController {
 
 	private static final CacheControl CACHE_CONTROL = CacheControl.noCache().cachePrivate();
@@ -46,6 +53,13 @@ public class MeDashboardController {
 	}
 
 	@GetMapping
+	@Operation(operationId = "getDashboard", summary = "Tableau de bord d'un semestre",
+			description = "Tout l'accueil en un appel. Porte un `ETag` : renvoyez-le dans `If-None-Match` pour obtenir 304.")
+	@ApiResponse(responseCode = "200", description = "OK")
+	@ApiResponse(responseCode = "304", description = "Inchangé depuis la dernière synchronisation (corps vide).",
+			content = @Content)
+	@ApiResponse(responseCode = "400", ref = "BadRequest")
+	@ApiResponse(responseCode = "404", ref = "NotFound")
 	public ResponseEntity<DashboardDto> dashboard(@AuthenticationPrincipal EvalioPrincipal me,
 			@RequestParam UUID semesterId, @RequestHeader HttpHeaders requestHeaders) {
 		UUID studentId = me.requireStudentId();

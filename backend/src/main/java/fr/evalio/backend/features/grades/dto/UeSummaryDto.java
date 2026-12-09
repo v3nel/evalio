@@ -3,6 +3,9 @@ package fr.evalio.backend.features.grades.dto;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Une UE dans la liste des UE (et dans le tableau de bord). Miroir exact de {@code UeSummary} de
  * {@code packages/shared/src/types.ts} (vérifié par {@code UeDtoTest}).
@@ -17,11 +20,12 @@ import java.util.UUID;
  * pas de moyenne : en cours
  * @param ects crédits ECTS ; {@code 0} si ScoDoc ne les renseigne pas ({@code number} non nul dans {@code types.ts})
  */
+@Schema(name = "UeSummary")
 public record UeSummaryDto(
 		UUID id,
 		String code,
 		String title,
-		BigDecimal average,
-		String status,
+		@Nullable BigDecimal average,
+		@Schema(allowableValues = { "validee", "en_cours", "non_validee" }) String status,
 		BigDecimal ects) {
 }

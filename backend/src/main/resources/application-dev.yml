@@ -7,6 +7,17 @@ spring:
     username: ${DB_USER:evalio}
     password: ${DB_PASSWORD:evalio}
 
+# Documentation OpenAPI : /v3/api-docs et Swagger UI (http://localhost:8080/swagger-ui.html), ouverts sans
+# authentification par OpenApiConfig.DevDocsSecurity (profil dev seulement).
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    # « Try it out » recopie le cookie XSRF-TOKEN (posé par GET /api/auth/csrf) dans X-XSRF-TOKEN pour les POST/PATCH.
+    csrf:
+      enabled: true
+
 evalio:
   # Source des notes : données factices de src/main/resources/mock (MockGradesSource)
   grades-source: mock

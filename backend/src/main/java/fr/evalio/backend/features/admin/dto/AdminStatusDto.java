@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,6 +24,7 @@ import org.jspecify.annotations.Nullable;
  * @param nextScheduledSyncAt prochain déclenchement de la synchronisation planifiée (heure de Paris, avec décalage),
  *                            {@code null} si la planification est désactivée
  */
+@Schema(name = "AdminStatus")
 public record AdminStatusDto(
 		@Nullable Instant lastSuccessAt,
 		@Nullable SyncRunDto lastRun,
@@ -37,6 +39,7 @@ public record AdminStatusDto(
 	 * @param linkedAccounts comptes Evalio liés à un étudiant
 	 * @param grades         notes
 	 */
+	@Schema(name = "AdminStatusCounts")
 	public record Counts(long students, long linkedAccounts, long grades) {
 	}
 

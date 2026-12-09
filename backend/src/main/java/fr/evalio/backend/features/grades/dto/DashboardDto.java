@@ -7,6 +7,8 @@ import java.util.List;
 import fr.evalio.backend.features.catalog.dto.SemesterDto;
 import fr.evalio.backend.features.grades.calc.Attention;
 import fr.evalio.backend.features.grades.calc.EvolutionPoint;
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Tout ce qu'affiche la page d'accueil, en un seul appel ({@code GET /api/me/dashboard?semesterId=}). Miroir exact de
@@ -28,13 +30,14 @@ import fr.evalio.backend.features.grades.calc.EvolutionPoint;
  * @param attention l'UE non validée la plus proche de 10 ({@code pointsMissing = 10 - moyenne}), {@code null} si
  * toutes les UE sont à 10 ou plus (ou sans moyenne)
  */
+@Schema(name = "Dashboard")
 public record DashboardDto(
 		SemesterDto semester,
-		BigDecimal overallAverage,
+		@Nullable BigDecimal overallAverage,
 		List<UeSummaryDto> ueAverages,
 		List<RecentGradeDto> recentGrades,
-		Instant lastSyncAt,
-		String source,
+		@Nullable Instant lastSyncAt,
+		@Schema(allowableValues = { "SCODOC" }) String source,
 		List<EvolutionPoint> evolution,
-		Attention attention) {
+		@Nullable Attention attention) {
 }

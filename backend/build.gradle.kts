@@ -28,7 +28,23 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("com.configcat:configcat-java-client:10.1.0")
+	// Limitation de débit (VEN-295) : seaux Bucket4j (variante JDK 17+) rangés dans un cache Caffeine qui les expire.
+	implementation("com.bucket4j:bucket4j_jdk17-core:8.23.0")
+	implementation("com.github.ben-manes.caffeine:caffeine")
+	// Documentation OpenAPI (VEN-296). La série 3.x est celle de Spring Boot 4 (Spring Framework 7, Jackson 3) ;
+	// la 2.x ne démarre pas. Coupée par défaut, active en dev seulement (voir application*.yml).
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 	implementation("org.flywaydb:flyway-database-postgresql")
+	// Bouncy Castle arrive par spring-security-cas -> cas-client-core -> bcpkix 1.84, touchée par CVE-2026-8763
+	// (critique) et CVE-2026-13506 (haute), corrigées en 1.85 (scan Trivy). Montée de patch dans la même
+	// série 1.x ; à retirer quand cas-client-core la tirera lui-même.
+	constraints {
+		listOf("bcprov", "bcpkix", "bcutil").forEach {
+			implementation("org.bouncycastle:$it-jdk18on:1.87") {
+				because("CVE-2026-8763 et CVE-2026-13506 (corrigées en 1.85)")
+			}
+		}
+	}
 	compileOnly("org.projectlombok:lombok")
 	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 	runtimeOnly("org.postgresql:postgresql")

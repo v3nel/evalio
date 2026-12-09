@@ -2,6 +2,7 @@ package fr.evalio.backend.features.user.dto;
 
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -23,6 +24,7 @@ import org.jspecify.annotations.Nullable;
  * @param currentSemesterId semestre qui contient la date du jour, sinon le plus récent ; {@code null} seulement si
  * l'étudiant n'a aucune inscription
  */
+@Schema(name = "StudentProfile")
 public record StudentProfileDto(
 		String firstName,
 		String lastName,

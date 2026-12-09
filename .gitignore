@@ -7,3 +7,10 @@
 !.env.*.example
 !**/.env.example
 !**/.env.*.example
+
+# Sauvegardes et clés de chiffrement (VEN-299) : ne jamais versionner, même un essai.
+*.age
+*.dump
+age-key*
+age-*.key
+*.age-identity

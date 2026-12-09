@@ -10,6 +10,9 @@ import fr.evalio.backend.config.TimeConfig;
 import fr.evalio.backend.featureflags.FeatureFlag;
 import fr.evalio.backend.featureflags.FeatureFlags;
 import fr.evalio.backend.features.auth.EvalioPrincipal;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -35,6 +38,8 @@ import org.springframework.web.bind.annotation.RestController;
  * </ul>
  */
 @RestController
+@Tag(name = "Profil")
+@ApiResponse(responseCode = "401", ref = "Unauthorized")
 public class ExportController {
 
 	private final ExportService exportService;
@@ -54,6 +59,11 @@ public class ExportController {
 	}
 
 	@GetMapping(value = "/api/me/export", produces = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(operationId = "exportData", summary = "Exporter mes données (droit d'accès RGPD)",
+			description = "Toutes les données du compte, en pièce jointe JSON `evalio-export-<date>.json`. Ouvert à tout "
+					+ "utilisateur connecté, journalisé dans l'audit. 404 tant que le flag `grades-export` est désactivé.")
+	@ApiResponse(responseCode = "200", description = "Fichier JSON (en-tête `Content-Disposition: attachment`).")
+	@ApiResponse(responseCode = "404", ref = "NotFound")
 	public ResponseEntity<ExportDto> export(@AuthenticationPrincipal EvalioPrincipal me) {
 		if (!featureFlags.isEnabled(FeatureFlag.GRADES_EXPORT)) {
 			throw new NotFoundException("Export indisponible.");

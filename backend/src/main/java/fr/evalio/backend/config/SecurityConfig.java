@@ -1,13 +1,18 @@
 package fr.evalio.backend.config;
 
+import java.time.Clock;
 import java.util.List;
 
 import fr.evalio.backend.common.error.ProblemDetailAccessDeniedHandler;
 import fr.evalio.backend.common.error.ProblemDetailAuthenticationEntryPoint;
+import fr.evalio.backend.common.web.RateLimitFilter;
+import fr.evalio.backend.common.web.RateLimitProperties;
 import fr.evalio.backend.features.auth.AccountStillValidFilter;
 import fr.evalio.backend.features.auth.cas.CasLoginConfigurer;
 import fr.evalio.backend.features.auth.cas.CasLoginController;
 import fr.evalio.backend.features.user.AppUserRepository;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -38,6 +43,7 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.session.SessionInformationExpiredStrategy;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Configuration de sécurité HTTP commune à toute l'API.
@@ -141,7 +147,11 @@ public class SecurityConfig {
 			Environment environment,
 			ObjectProvider<UrlBasedCorsConfigurationSource> corsConfigurationSource,
 			ObjectProvider<CasLoginConfigurer> casLoginConfigurer,
-			ObjectProvider<AppUserRepository> appUserRepository) throws Exception {
+			ObjectProvider<AppUserRepository> appUserRepository,
+			ObjectProvider<RateLimitProperties> rateLimitProperties,
+			ObjectProvider<Clock> clock,
+			ObjectProvider<MeterRegistry> meterRegistry,
+			JsonMapper jsonMapper) throws Exception {
 		boolean devLoginEnabled = environment.matchesProfiles(DEV_LOGIN_PROFILES);
 		String sessionCookie = environment.getProperty("server.servlet.session.cookie.name", DEFAULT_SESSION_COOKIE);
 
@@ -208,6 +218,15 @@ public class SecurityConfig {
 		if (users != null) {
 			http.addFilterBefore(new AccountStillValidFilter(users, entryPoint), AuthorizationFilter.class);
 		}
+
+		// Limitation de débit (VEN-295) : après l'AuthorizationFilter pour connaître l'utilisateur (clé = userId, sinon
+		// IP). Couvre aussi /api/auth/cas/login, public : permitAll laisse passer la requête jusqu'à ce filtre. Pas de
+		// @Component sur le filtre, sinon il serait aussi enregistré dans le conteneur, hors Spring Security.
+		http.addFilterAfter(new RateLimitFilter(
+				rateLimitProperties.getIfAvailable(RateLimitProperties::defaults),
+				clock.getIfAvailable(Clock::systemUTC),
+				meterRegistry.getIfAvailable(SimpleMeterRegistry::new),
+				jsonMapper), AuthorizationFilter.class);
 
 		CasLoginConfigurer cas = casLoginConfigurer.getIfAvailable();
 		if (cas != null) {

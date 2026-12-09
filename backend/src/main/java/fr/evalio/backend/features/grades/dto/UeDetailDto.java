@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.jspecify.annotations.Nullable;
+
 /**
  * Détail d'une UE. Miroir exact de {@code UeDetail} de {@code packages/shared/src/types.ts} (vérifié par
  * {@code UeDtoTest}) : {@code UeDetail extends UeSummary}, donc les six premiers champs sont ceux de
@@ -19,12 +22,13 @@ import java.util.UUID;
  * @param upcomingEvaluations évaluations des modules de l'UE sans note (ou en attente), datées d'aujourd'hui ou
  * plus tard, de la plus proche à la plus lointaine
  */
+@Schema(name = "UeDetail")
 public record UeDetailDto(
 		UUID id,
 		String code,
 		String title,
-		BigDecimal average,
-		String status,
+		@Nullable BigDecimal average,
+		@Schema(allowableValues = { "validee", "en_cours", "non_validee" }) String status,
 		BigDecimal ects,
 		UUID semesterId,
 		List<UeModuleDto> modules,

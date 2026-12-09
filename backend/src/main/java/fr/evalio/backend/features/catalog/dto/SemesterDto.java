@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 /**
  * Un semestre de l'étudiant connecté, renvoyé par {@code GET /api/me/semesters}. Miroir exact de l'interface
@@ -29,6 +30,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * la liste (le plus récent si plusieurs se chevauchent), pour aucun entre deux semestres. Sérialisé en
  * {@code "isCurrent"} (et non {@code "current"}, nom que Jackson déduirait de l'accesseur {@code isCurrent()})
  */
+@Schema(name = "Semester")
 public record SemesterDto(
 		UUID id,
 		String code,
