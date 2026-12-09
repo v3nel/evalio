@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
@@ -55,6 +56,9 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.exc.UnrecognizedPropertyException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
@@ -161,19 +165,41 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		return problemObjectResponse(problem, headers, HttpStatus.BAD_REQUEST);
 	}
 
+	/**
+	 * JSON illisible, champ inconnu, type ou valeur d'enum invalide. Quand Jackson sait quel champ pose problème, il est
+	 * renvoyé dans {@code errors[].field} (ex. {@code theme} pour {@code "pink"}) avec un message fixe : ni la valeur
+	 * reçue ni le texte de l'exception ne sont recopiés (données saisies, détails internes de Jackson).
+	 */
 	@Override
 	protected ResponseEntity<Object> handleHttpMessageNotReadable(
 			HttpMessageNotReadableException ex,
 			HttpHeaders headers,
 			HttpStatusCode status,
 			WebRequest request) {
-		ProblemDetail problem = ProblemDetails.of(
-				ErrorCode.VALIDATION,
-				HttpStatus.BAD_REQUEST,
-				ErrorCode.VALIDATION.title(),
-				"Corps de requête invalide ou illisible.",
-				ProblemDetails.instanceOf(request));
+		String message = "Corps de requête invalide ou illisible.";
+		URI instance = ProblemDetails.instanceOf(request);
+		FieldValidationError fieldError = fieldErrorOf(ex);
+		ProblemDetail problem = (fieldError != null)
+				? ProblemDetails.validation(message, List.of(fieldError), instance)
+				: ProblemDetails.of(ErrorCode.VALIDATION, HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION.title(),
+						message, instance);
 		return problemObjectResponse(problem, headers, HttpStatus.BAD_REQUEST);
+	}
+
+	private static @Nullable FieldValidationError fieldErrorOf(HttpMessageNotReadableException ex) {
+		if (!(ex.getCause() instanceof MismatchedInputException mismatch)) {
+			return null;
+		}
+		String field = mismatch.getPath()
+			.stream()
+			.map(JacksonException.Reference::getPropertyName)
+			.filter(name -> name != null && !name.isBlank())
+			.collect(Collectors.joining("."));
+		if (field.isEmpty()) {
+			return null;
+		}
+		String reason = (mismatch instanceof UnrecognizedPropertyException) ? "Champ inconnu" : "Valeur invalide";
+		return new FieldValidationError(field, reason);
 	}
 
 	@Override
