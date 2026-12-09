@@ -141,7 +141,8 @@ class ScoDocGradesSourceTest {
 				new EvalioProperties.Privacy(5),
 				new EvalioProperties.Sync(false, "0 0 4 * * *"),
 				new EvalioProperties.Retention(8, 20, 365),
-				new EvalioProperties.Security(List.of()));
+				new EvalioProperties.Security(List.of()),
+				new EvalioProperties.Institution("IUT Montpellier-Sète", "BUT Informatique"));
 	}
 
 	private static FormSemestreDto formsemestre(long id, String start) {

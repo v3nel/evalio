@@ -42,6 +42,9 @@ public class AuditLogger {
 	/** Purge RGPD d'une année universitaire, réelle ou dry-run ({@code POST /api/admin/retention/purge}, job). */
 	public static final String PURGE = "PURGE";
 
+	/** Export des données du compte par son titulaire (droit d'accès RGPD, {@code GET /api/me/export}). */
+	public static final String EXPORT = "EXPORT";
+
 	private final JdbcClient jdbc;
 
 	private final JsonMapper jsonMapper;

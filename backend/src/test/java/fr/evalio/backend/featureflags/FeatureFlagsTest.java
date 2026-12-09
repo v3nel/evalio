@@ -26,6 +26,10 @@ import static org.mockito.Mockito.when;
 
 class FeatureFlagsTest {
 
+	private static final String SALT = "test-salt";
+
+	private static final ConfigCatUsers USERS = new ConfigCatUsers(new FeatureFlagProperties(Map.of(), SALT));
+
 	private ConfigCatClient client;
 
 	@AfterEach
@@ -41,7 +45,7 @@ class FeatureFlagsTest {
 		client = ConfigCatClients.openLocal("test-" + UUID.randomUUID(), Map.of(
 				FeatureFlag.BETA_PROMOTION_COMPARISON.key(), true,
 				FeatureFlag.GRADES_EXPORT.key(), true));
-		FeatureFlags flags = new FeatureFlags(client);
+		FeatureFlags flags = new FeatureFlags(client, USERS);
 
 		assertTrue(flags.isEnabled(FeatureFlag.BETA_PROMOTION_COMPARISON.key(), false, null));
 		assertTrue(flags.isEnabled(FeatureFlag.GRADES_EXPORT.key(), false, null));
@@ -58,7 +62,7 @@ class FeatureFlagsTest {
 		client = mock(ConfigCatClient.class);
 		User user = User.newBuilder().build("cmartin");
 		when(client.getValue(Boolean.class, FeatureFlag.GRADES_EXPORT.key(), user, false)).thenReturn(true);
-		FeatureFlags flags = new FeatureFlags(client);
+		FeatureFlags flags = new FeatureFlags(client, USERS);
 
 		assertTrue(flags.isEnabled(FeatureFlag.GRADES_EXPORT.key(), false, user));
 		verify(client).getValue(Boolean.class, FeatureFlag.GRADES_EXPORT.key(), user, false);
@@ -71,13 +75,14 @@ class FeatureFlagsTest {
 			.thenReturn(true);
 		when(client.getValue(eq(Boolean.class), eq(FeatureFlag.GRADES_EXPORT.key()), isNull(), eq(false)))
 			.thenReturn(false);
-		FeatureFlags flags = new FeatureFlags(client);
+		FeatureFlags flags = new FeatureFlags(client, USERS);
 
 		SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
 				"cmartin", "n/a", List.of(new SimpleGrantedAuthority("ROLE_STUDENT"))));
 		assertTrue(flags.isEnabled(FeatureFlag.GRADES_EXPORT));
 		verify(client).getValue(eq(Boolean.class), eq(FeatureFlag.GRADES_EXPORT.key()),
-				argThat(user -> user != null && "cmartin".equals(user.getIdentifier())
+				argThat(user -> user != null
+						&& ConfigCatUsers.pseudonymize("cmartin", SALT).equals(user.getIdentifier())
 						&& List.of("ROLE_STUDENT").equals(user.getAttribute(ConfigCatUsers.ROLES_ATTRIBUTE))),
 				eq(false));
 
