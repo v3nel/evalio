@@ -42,7 +42,7 @@ jobs:
         run: deploy/check-env-example.sh
 
       - name: shellcheck
-        run: shellcheck -x deploy/*.sh deploy/server/*.sh
+        run: shellcheck -x deploy/*.sh deploy/server/*.sh deploy/monitoring/*.sh
 
       - name: compose.prod.yaml valide avec l'exemple
         run: |

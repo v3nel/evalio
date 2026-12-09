@@ -30,10 +30,19 @@ spring:
     password: ${DB_PASSWORD}
 
 evalio:
+  # Jamais « mock » en prod : MockGradesSource refuse de démarrer en profil prod.
+  # « scodoc » active ScoDocGradesSource (API ScoDoc + ScoDocMapper).
+  grades-source: scodoc
   cas:
     enabled: ${EVALIO_CAS_ENABLED:true}
     server-url: ${EVALIO_CAS_SERVER_URL:}
     service-url: ${EVALIO_CAS_SERVICE_URL:}
+    # Pas de valeur par défaut : le démarrage échoue si EVALIO_CAS_KEY n'est pas fourni.
+    key: ${EVALIO_CAS_KEY}
+  feature-flags:
+    # Pas de valeur par défaut : le démarrage échoue si EVALIO_FEATURE_FLAGS_USER_SALT n'est pas fourni (le sel de dev
+    # est public, il ne pseudonymise rien).
+    user-salt: ${EVALIO_FEATURE_FLAGS_USER_SALT}
   scodoc:
     base-url: ${EVALIO_SCODOC_BASE_URL:}
     dept: ${EVALIO_SCODOC_DEPT:}
@@ -41,7 +50,7 @@ evalio:
     password: ${EVALIO_SCODOC_PASSWORD:}
   sync:
     enabled: ${EVALIO_SYNC_ENABLED:true}
-    cron: ${EVALIO_SYNC_CRON:0 0 4 * * *}
+    # cron : celui d'application.yml (toutes les 30 min, 7 h-21 h 30, lundi-samedi), surchargeable par EVALIO_SYNC_CRON
 
 logging:
   structured:

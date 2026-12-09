@@ -4,6 +4,10 @@ import java.util.List;
 
 import fr.evalio.backend.common.error.ProblemDetailAccessDeniedHandler;
 import fr.evalio.backend.common.error.ProblemDetailAuthenticationEntryPoint;
+import fr.evalio.backend.features.auth.AccountStillValidFilter;
+import fr.evalio.backend.features.auth.cas.CasLoginConfigurer;
+import fr.evalio.backend.features.auth.cas.CasLoginController;
+import fr.evalio.backend.features.user.AppUserRepository;
 import jakarta.servlet.DispatcherType;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
@@ -11,6 +15,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -18,6 +24,8 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.ConcurrentSessionControlAuthenticationStrategy;
@@ -26,6 +34,7 @@ import org.springframework.security.web.authentication.session.SessionAuthentica
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.savedrequest.NullRequestCache;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 import org.springframework.security.web.session.SessionInformationExpiredStrategy;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -40,6 +49,15 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
  * front suivrait la redirection vers le CAS et recevrait du HTML cross-origin inexploitable).</li>
  * <li>Session par cookie ({@code EVALIO_SESSION}, voir {@code application.yml}), CSRF « SPA » : cookie
  * {@code XSRF-TOKEN} lisible en JS, recopié dans l'en-tête {@code X-XSRF-TOKEN}.</li>
+ * <li>Login CAS de l'ENT ({@code /api/auth/cas/login}, retour sur {@code /login/cas}) branché via
+ * {@link CasLoginConfigurer} quand {@code evalio.cas.enabled=true}.</li>
+ * <li>{@code /api/me/**} réservé à {@code ROLE_STUDENT} (compte lié à un étudiant, voir
+ * {@link fr.evalio.backend.features.auth.AccountProvisioner}), sauf {@code /api/me/features},
+ * {@code /api/me/settings} et {@code /api/me/export} (tout utilisateur connecté) ;
+ * {@code /api/admin/**} réservé à {@code ROLE_ADMIN}.</li>
+ * <li>Déconnexion {@code POST /api/auth/logout} : 204 sans corps, session invalidée, cookies {@code EVALIO_SESSION}
+ * et {@code XSRF-TOKEN} expirés. Durée de vie : 30 min d'inactivité ({@code server.servlet.session.timeout}) et 8 h
+ * au maximum ({@link fr.evalio.backend.common.web.SessionMaxAgeFilter}).</li>
  * </ul>
  */
 @Configuration
@@ -51,6 +69,33 @@ public class SecurityConfig {
 
 	/** Nombre maximal de sessions simultanées par utilisateur. */
 	public static final int MAXIMUM_SESSIONS = 1;
+
+	/** Déconnexion, appelée en {@code POST} par le front (jeton CSRF obligatoire). */
+	public static final String LOGOUT_PATH = "/api/auth/logout";
+
+	/** Données de l'étudiant connecté, réservées à {@code ROLE_STUDENT}. */
+	public static final String ME_PATH = "/api/me";
+
+	/** Flags de fonctionnalités : tout utilisateur connecté, même sans étudiant lié. */
+	public static final String ME_FEATURES_PATH = "/api/me/features";
+
+	/**
+	 * Réglages du compte (thème, notifications) : rattachés à {@code app_user}, pas à l'étudiant, donc ouverts à tout
+	 * utilisateur connecté, même sans étudiant lié (un admin sans fiche peut choisir son thème).
+	 */
+	public static final String ME_SETTINGS_PATH = "/api/me/settings";
+
+	/**
+	 * Export RGPD : droit d'accès de tout titulaire de compte, y compris un admin sans étudiant lié (son compte et ses
+	 * réglages sont aussi des données personnelles). Sans étudiant lié, l'export ne contient que le compte.
+	 */
+	public static final String ME_EXPORT_PATH = "/api/me/export";
+
+	/** Nom du cookie de session par défaut du conteneur, si {@code server.servlet.session.cookie.name} est absent. */
+	private static final String DEFAULT_SESSION_COOKIE = "JSESSIONID";
+
+	/** Cookie CSRF écrit par {@code csrf.spa()} ({@code CookieCsrfTokenRepository}). */
+	static final String CSRF_COOKIE = "XSRF-TOKEN";
 
 	static final String ACTUATOR_PATHS = "/actuator/**";
 
@@ -94,18 +139,31 @@ public class SecurityConfig {
 			ProblemDetailAccessDeniedHandler accessDeniedHandler,
 			SessionRegistry sessionRegistry,
 			Environment environment,
-			ObjectProvider<UrlBasedCorsConfigurationSource> corsConfigurationSource) throws Exception {
+			ObjectProvider<UrlBasedCorsConfigurationSource> corsConfigurationSource,
+			ObjectProvider<CasLoginConfigurer> casLoginConfigurer,
+			ObjectProvider<AppUserRepository> appUserRepository) throws Exception {
 		boolean devLoginEnabled = environment.matchesProfiles(DEV_LOGIN_PROFILES);
+		String sessionCookie = environment.getProperty("server.servlet.session.cookie.name", DEFAULT_SESSION_COOKIE);
 
 		http
 			.authorizeHttpRequests(a -> {
 				// Les erreurs relayées vers /error par le conteneur ne doivent pas se transformer en 401/403.
 				a.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
-				a.requestMatchers("/api/auth/cas/login", "/login/cas", "/api/auth/csrf").permitAll();
+				a.requestMatchers(CasLoginController.LOGIN_PATH, CasLoginConfigurer.CALLBACK_PATH, "/api/auth/csrf")
+					.permitAll();
+				// Traité (puis la chaîne arrêtée) par le LogoutFilter, avant toute règle d'autorisation : cette règle
+				// documente que la déconnexion est ouverte aux anonymes (idempotente, 204 même sans session).
+				a.requestMatchers(HttpMethod.POST, LOGOUT_PATH).permitAll();
 				if (devLoginEnabled) {
 					a.requestMatchers("/api/dev/**").permitAll();
 				}
 				a.requestMatchers("/api/admin/**").hasRole("ADMIN");
+				// Données de l'étudiant connecté : réservé aux comptes liés à un étudiant ScoDoc (ROLE_STUDENT). Un
+				// compte sans étudiant lié reçoit 403 STUDENT_NOT_FOUND (ProblemDetailAccessDeniedHandler). Les flags
+				// ne dépendent pas d'un étudiant : ouverts à tout utilisateur connecté (admin sans fiche compris). Idem pour les
+				// réglages, rattachés au compte (app_user) et non à l'étudiant.
+				a.requestMatchers(ME_FEATURES_PATH, ME_SETTINGS_PATH, ME_EXPORT_PATH).authenticated();
+				a.requestMatchers(ME_PATH, ME_PATH + "/**").hasRole("STUDENT");
 				a.requestMatchers("/api/**").authenticated();
 				a.anyRequest().denyAll();
 			})
@@ -119,9 +177,16 @@ public class SecurityConfig {
 			// Pas de « requête sauvegardée » : une API ne redirige pas après login, et on évite de créer une
 			// session pour chaque appel anonyme refusé.
 			.requestCache(c -> c.requestCache(new NullRequestCache()))
-			// Le logout par défaut de Spring (POST /logout puis 302 vers /login?logout) est désactivé : la vraie
-			// déconnexion POST /api/auth/logout (204) est l'objet de l'issue 16 (VEN-282).
-			.logout(AbstractHttpConfigurer::disable)
+			// Pas de contrôleur : le LogoutFilter intercepte POST /api/auth/logout (après le CsrfFilter, donc sans
+			// jeton CSRF valide → 403), exécute les LogoutHandler (cookies, jeton CSRF, contexte, session) puis
+			// répond 204 au lieu de la redirection 302 par défaut vers /login?logout, que fetch() suivrait.
+			// POST uniquement : un GET (lien, <img>) ne doit pas pouvoir déconnecter.
+			.logout(l -> l
+				.logoutRequestMatcher(PathPatternRequestMatcher.pathPattern(HttpMethod.POST, LOGOUT_PATH))
+				.logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT))
+				.deleteCookies(sessionCookie, CSRF_COOKIE)
+				.invalidateHttpSession(true)
+				.clearAuthentication(true))
 			.exceptionHandling(e -> e
 				.authenticationEntryPoint(entryPoint)
 				.accessDeniedHandler(accessDeniedHandler))
@@ -133,6 +198,21 @@ public class SecurityConfig {
 					.includeSubDomains(true)
 					.maxAgeInSeconds(31_536_000))
 				.permissionsPolicyHeader(p -> p.policy(PERMISSIONS_POLICY)));
+
+		// Filtre CAS (GET /login/cas?ticket=...) et Single Logout, avec la stratégie de session ci-dessus
+		// (changeSessionId, maximumSessions), plus un LogoutHandler (URL de déconnexion de l'ENT, nettoyage du Single
+		// Logout). Absent si evalio.cas.enabled=false : /login/cas n'authentifie alors rien.
+		// Session d'un compte supprimé (purge) ou dont le lien étudiant a changé depuis le login : 401. Absent des
+		// tranches @WebMvcTest, qui n'ont pas de dépôt JPA.
+		AppUserRepository users = appUserRepository.getIfAvailable();
+		if (users != null) {
+			http.addFilterBefore(new AccountStillValidFilter(users, entryPoint), AuthorizationFilter.class);
+		}
+
+		CasLoginConfigurer cas = casLoginConfigurer.getIfAvailable();
+		if (cas != null) {
+			http.with(cas, Customizer.withDefaults());
+		}
 
 		UrlBasedCorsConfigurationSource cors = corsConfigurationSource.getIfAvailable();
 		if (cors != null) {

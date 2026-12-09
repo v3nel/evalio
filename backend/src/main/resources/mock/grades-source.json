@@ -1,0 +1,1331 @@
+{
+  "notice": "Données FICTIVES pour le développement (MockGradesSource) : aucun étudiant réel. S1 recopié de frontend/src/api/mock/data.ts.",
+  "students": [
+    {
+      "externalId": 990001,
+      "nip": "22408751",
+      "email": "camille.martin@etu.umontpellier.fr",
+      "firstName": "Camille",
+      "lastName": "Martin",
+      "group": "S4"
+    },
+    {
+      "externalId": 990002,
+      "nip": "99900002",
+      "email": "lucas.exemple@etu.umontpellier.fr",
+      "firstName": "Lucas",
+      "lastName": "Exemple",
+      "group": "S3"
+    },
+    {
+      "externalId": 990003,
+      "nip": "99900003",
+      "email": "sacha.fictif@etu.umontpellier.fr",
+      "firstName": "Sacha",
+      "lastName": "Fictif",
+      "group": "S4"
+    }
+  ],
+  "semesters": [
+    {
+      "semester": {
+        "externalId": 900001,
+        "code": "S1",
+        "label": "Semestre 1",
+        "academicYear": "2026-2027",
+        "startDate": "2026-09-01",
+        "endDate": "2027-01-31",
+        "deptAcronym": "INFO"
+      },
+      "programme": {
+        "ues": [
+          {
+            "externalId": 910101,
+            "code": "UE1.1",
+            "title": "Réaliser un développement d’application",
+            "ects": 10,
+            "position": 1
+          },
+          {
+            "externalId": 910102,
+            "code": "UE1.2",
+            "title": "Optimiser des applications informatiques",
+            "ects": 8,
+            "position": 2
+          },
+          {
+            "externalId": 910103,
+            "code": "UE1.3",
+            "title": "Administrer des systèmes informatiques",
+            "ects": 8,
+            "position": 3
+          },
+          {
+            "externalId": 910104,
+            "code": "UE1.4",
+            "title": "Gérer des données de l’information",
+            "ects": 8,
+            "position": 4
+          },
+          {
+            "externalId": 910105,
+            "code": "UE1.5",
+            "title": "Conduire un projet",
+            "ects": 6,
+            "position": 5
+          },
+          {
+            "externalId": 910106,
+            "code": "UE1.6",
+            "title": "Collaborer au sein d’une équipe",
+            "ects": 6,
+            "position": 6
+          }
+        ],
+        "modules": [
+          {
+            "externalId": 920101,
+            "code": "R1.01",
+            "title": "Initiation au développement",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.1": 6,
+              "UE1.2": 2
+            },
+            "position": 1
+          },
+          {
+            "externalId": 920102,
+            "code": "R1.02",
+            "title": "Développement d’interfaces web",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.1": 4
+            },
+            "position": 2
+          },
+          {
+            "externalId": 920103,
+            "code": "R1.03",
+            "title": "Introduction à l’architecture des ordinateurs",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.3": 6,
+              "UE1.6": 1
+            },
+            "position": 3
+          },
+          {
+            "externalId": 920104,
+            "code": "R1.04",
+            "title": "Introduction aux systèmes d’exploitation",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.3": 4
+            },
+            "position": 4
+          },
+          {
+            "externalId": 920105,
+            "code": "R1.05",
+            "title": "Bases de données",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.4": 4
+            },
+            "position": 5
+          },
+          {
+            "externalId": 920106,
+            "code": "R1.06",
+            "title": "Mathématiques discrètes",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.2": 4
+            },
+            "position": 6
+          },
+          {
+            "externalId": 920107,
+            "code": "R1.07",
+            "title": "Outils mathématiques logiciels",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.2": 3
+            },
+            "position": 7
+          },
+          {
+            "externalId": 920108,
+            "code": "R1.08",
+            "title": "Gérer un projet",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.5": 4
+            },
+            "position": 8
+          },
+          {
+            "externalId": 920109,
+            "code": "R1.09",
+            "title": "Économie et droit du numérique",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.6": 2
+            },
+            "position": 9
+          },
+          {
+            "externalId": 920110,
+            "code": "R1.10",
+            "title": "Anglais technique",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE1.3": 2,
+              "UE1.6": 2
+            },
+            "position": 10
+          },
+          {
+            "externalId": 920201,
+            "code": "SAÉ1.01",
+            "title": "Implémentation d’un besoin client",
+            "kind": "SAE",
+            "coefficientByUeCode": {
+              "UE1.1": 6
+            },
+            "position": 11
+          },
+          {
+            "externalId": 920203,
+            "code": "SAÉ1.03",
+            "title": "Installation d’un poste pour le développement",
+            "kind": "SAE",
+            "coefficientByUeCode": {
+              "UE1.3": 8
+            },
+            "position": 12
+          }
+        ],
+        "evaluations": [
+          {
+            "externalId": 930101,
+            "moduleCode": "R1.01",
+            "title": "Structures de contrôle",
+            "type": "DS",
+            "date": "2026-11-19",
+            "coefficient": 2,
+            "weightByUeCode": {
+              "UE1.1": 1,
+              "UE1.2": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 930301,
+            "moduleCode": "R1.03",
+            "title": "Représentation des données",
+            "type": "TP",
+            "date": "2026-11-20",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.3": 1,
+              "UE1.6": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 930302,
+            "moduleCode": "R1.03",
+            "title": "Architecture et processeur",
+            "type": "DS",
+            "date": "2026-11-12",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.3": 1,
+              "UE1.6": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 930303,
+            "moduleCode": "R1.03",
+            "title": "Logique combinatoire",
+            "type": "TP",
+            "date": "2026-11-05",
+            "coefficient": 2,
+            "weightByUeCode": {
+              "UE1.3": 1,
+              "UE1.6": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 930304,
+            "moduleCode": "R1.03",
+            "title": "Assembleur : prise en main",
+            "type": "TP",
+            "date": "2026-10-22",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.3": 1,
+              "UE1.6": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 930305,
+            "moduleCode": "R1.03",
+            "title": "Organisation de la mémoire",
+            "type": "TP",
+            "date": "2026-10-15",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.3": 1,
+              "UE1.6": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 930306,
+            "moduleCode": "R1.03",
+            "title": "Synthèse du semestre",
+            "type": "DS",
+            "date": "2026-12-08",
+            "coefficient": 3,
+            "weightByUeCode": {
+              "UE1.3": 1,
+              "UE1.6": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 930401,
+            "moduleCode": "R1.04",
+            "title": "Processus et commandes",
+            "type": "TP",
+            "date": "2026-11-03",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.3": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 930501,
+            "moduleCode": "R1.05",
+            "title": "Requêtes SQL",
+            "type": "TP",
+            "date": "2026-11-17",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.4": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 931001,
+            "moduleCode": "R1.10",
+            "title": "Présentation orale",
+            "type": "TP",
+            "date": "2026-10-28",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.3": 1,
+              "UE1.6": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 940101,
+            "moduleCode": "SAÉ1.01",
+            "title": "Soutenance intermédiaire",
+            "type": "PROJET",
+            "date": "2026-11-14",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.1": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 940301,
+            "moduleCode": "SAÉ1.03",
+            "title": "Livrable projet",
+            "type": "PROJET",
+            "date": "2026-11-08",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.3": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 940302,
+            "moduleCode": "SAÉ1.03",
+            "title": "Soutenance finale",
+            "type": "SOUTENANCE",
+            "date": "2026-12-15",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE1.3": 1
+            },
+            "sourceType": 0
+          }
+        ]
+      },
+      "bulletins": {
+        "990001": {
+          "published": true,
+          "grades": [
+            {
+              "evaluationExternalId": 930101,
+              "status": "NOTE",
+              "score": 15,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930301,
+              "status": "NOTE",
+              "score": 18,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930302,
+              "status": "NOTE",
+              "score": 11,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930303,
+              "status": "NOTE",
+              "score": 9,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930304,
+              "status": "ABS",
+              "score": 0,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930305,
+              "status": "ABJ",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930306,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930401,
+              "status": "NOTE",
+              "score": 10,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930501,
+              "status": "NOTE",
+              "score": 14.5,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 931001,
+              "status": "NOTE",
+              "score": 12,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940101,
+              "status": "NOTE",
+              "score": 14.25,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940301,
+              "status": "NOTE",
+              "score": 8.5,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940302,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            }
+          ],
+          "averages": [
+            {
+              "scope": "SEMESTER",
+              "ueCode": null,
+              "moduleCode": null,
+              "value": 12.37,
+              "promoAvg": 12.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.1",
+              "moduleCode": null,
+              "value": 13.5,
+              "promoAvg": 12.9,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.2",
+              "moduleCode": null,
+              "value": 11.2,
+              "promoAvg": 11.6,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.3",
+              "moduleCode": null,
+              "value": 9.42,
+              "promoAvg": 11.2,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.4",
+              "moduleCode": null,
+              "value": 14.1,
+              "promoAvg": 13.2,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.5",
+              "moduleCode": null,
+              "value": 12.8,
+              "promoAvg": 13.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.6",
+              "moduleCode": null,
+              "value": 13.2,
+              "promoAvg": 12.8,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.01",
+              "value": 14.2,
+              "promoAvg": 12.4,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.02",
+              "value": 13.8,
+              "promoAvg": 12.9,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.03",
+              "value": 9.4,
+              "promoAvg": 11.8,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.04",
+              "value": 10,
+              "promoAvg": 11.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.05",
+              "value": 14.5,
+              "promoAvg": 13.2,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.06",
+              "value": 11.2,
+              "promoAvg": 11.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.07",
+              "value": 12.4,
+              "promoAvg": 12.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.08",
+              "value": 12.8,
+              "promoAvg": 13.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.09",
+              "value": 13.2,
+              "promoAvg": 13.5,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.10",
+              "value": 12,
+              "promoAvg": 13.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "SAÉ1.01",
+              "value": 14.25,
+              "promoAvg": 13.6,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "SAÉ1.03",
+              "value": 8.5,
+              "promoAvg": 11.4,
+              "promoCount": 108,
+              "rank": null
+            }
+          ]
+        },
+        "990002": {
+          "published": true,
+          "grades": [
+            {
+              "evaluationExternalId": 930101,
+              "status": "NOTE",
+              "score": 11,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930301,
+              "status": "NOTE",
+              "score": 13.5,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930302,
+              "status": "ABJ",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930303,
+              "status": "NOTE",
+              "score": 16,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930304,
+              "status": "NOTE",
+              "score": 12,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930305,
+              "status": "NOTE",
+              "score": 7.5,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930306,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930401,
+              "status": "ABS",
+              "score": 0,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930501,
+              "status": "NOTE",
+              "score": 17,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 931001,
+              "status": "NOTE",
+              "score": 9,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940101,
+              "status": "NOTE",
+              "score": 12,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940301,
+              "status": "NOTE",
+              "score": 15,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940302,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            }
+          ],
+          "averages": [
+            {
+              "scope": "SEMESTER",
+              "ueCode": null,
+              "moduleCode": null,
+              "value": 12.57,
+              "promoAvg": 12.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.1",
+              "moduleCode": null,
+              "value": 11.75,
+              "promoAvg": 12.9,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.2",
+              "moduleCode": null,
+              "value": 11.17,
+              "promoAvg": 11.6,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.3",
+              "moduleCode": null,
+              "value": 10.8,
+              "promoAvg": 11.2,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.4",
+              "moduleCode": null,
+              "value": 17,
+              "promoAvg": 13.2,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.5",
+              "moduleCode": null,
+              "value": 14,
+              "promoAvg": 13.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.6",
+              "moduleCode": null,
+              "value": 10.8,
+              "promoAvg": 12.8,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.01",
+              "value": 11,
+              "promoAvg": 12.4,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.02",
+              "value": 12.5,
+              "promoAvg": 12.9,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.03",
+              "value": 13,
+              "promoAvg": 11.8,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.04",
+              "value": 0,
+              "promoAvg": 11.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.05",
+              "value": 17,
+              "promoAvg": 13.2,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.06",
+              "value": 9.8,
+              "promoAvg": 11.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.07",
+              "value": 13.1,
+              "promoAvg": 12.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.08",
+              "value": 14,
+              "promoAvg": 13.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.09",
+              "value": 11.5,
+              "promoAvg": 13.5,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.10",
+              "value": 9,
+              "promoAvg": 13.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "SAÉ1.01",
+              "value": 12,
+              "promoAvg": 13.6,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "SAÉ1.03",
+              "value": 15,
+              "promoAvg": 11.4,
+              "promoCount": 108,
+              "rank": null
+            }
+          ]
+        },
+        "990003": {
+          "published": true,
+          "grades": [
+            {
+              "evaluationExternalId": 930101,
+              "status": "NOTE",
+              "score": 17,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930301,
+              "status": "NOTE",
+              "score": 14,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930302,
+              "status": "NOTE",
+              "score": 15.5,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930303,
+              "status": "NOTE",
+              "score": 12,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930304,
+              "status": "NOTE",
+              "score": 13,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930305,
+              "status": "NOTE",
+              "score": 16,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930306,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930401,
+              "status": "NOTE",
+              "score": 14,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 930501,
+              "status": "DISP",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 931001,
+              "status": "ABJ",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940101,
+              "status": "NOTE",
+              "score": 16,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940301,
+              "status": "NOTE",
+              "score": 13,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 940302,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            }
+          ],
+          "averages": [
+            {
+              "scope": "SEMESTER",
+              "ueCode": null,
+              "moduleCode": null,
+              "value": 14.41,
+              "promoAvg": 12.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.1",
+              "moduleCode": null,
+              "value": 16.13,
+              "promoAvg": 12.9,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.2",
+              "moduleCode": null,
+              "value": 15.26,
+              "promoAvg": 11.6,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.3",
+              "moduleCode": null,
+              "value": 13.47,
+              "promoAvg": 11.2,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.5",
+              "moduleCode": null,
+              "value": 13.5,
+              "promoAvg": 13.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "UE",
+              "ueCode": "UE1.6",
+              "moduleCode": null,
+              "value": 12.58,
+              "promoAvg": 12.8,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.01",
+              "value": 17,
+              "promoAvg": 12.4,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.02",
+              "value": 15,
+              "promoAvg": 12.9,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.03",
+              "value": 13.75,
+              "promoAvg": 11.8,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.04",
+              "value": 14,
+              "promoAvg": 11.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.06",
+              "value": 14.2,
+              "promoAvg": 11.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.07",
+              "value": 15.5,
+              "promoAvg": 12.1,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.08",
+              "value": 13.5,
+              "promoAvg": 13.0,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "R1.09",
+              "value": 12,
+              "promoAvg": 13.5,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "SAÉ1.01",
+              "value": 16,
+              "promoAvg": 13.6,
+              "promoCount": 108,
+              "rank": null
+            },
+            {
+              "scope": "MODULE",
+              "ueCode": null,
+              "moduleCode": "SAÉ1.03",
+              "value": 13,
+              "promoAvg": 11.4,
+              "promoCount": 108,
+              "rank": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "semester": {
+        "externalId": 900002,
+        "code": "S2",
+        "label": "Semestre 2",
+        "academicYear": "2026-2027",
+        "startDate": "2027-02-01",
+        "endDate": "2027-06-30",
+        "deptAcronym": "INFO"
+      },
+      "programme": {
+        "ues": [
+          {
+            "externalId": 910201,
+            "code": "UE2.1",
+            "title": "Réaliser un développement d’application",
+            "ects": 10,
+            "position": 1
+          },
+          {
+            "externalId": 910202,
+            "code": "UE2.2",
+            "title": "Optimiser des applications informatiques",
+            "ects": 8,
+            "position": 2
+          },
+          {
+            "externalId": 910203,
+            "code": "UE2.3",
+            "title": "Administrer des systèmes informatiques",
+            "ects": 8,
+            "position": 3
+          },
+          {
+            "externalId": 910204,
+            "code": "UE2.4",
+            "title": "Gérer des données de l’information",
+            "ects": 8,
+            "position": 4
+          },
+          {
+            "externalId": 910205,
+            "code": "UE2.5",
+            "title": "Conduire un projet",
+            "ects": 6,
+            "position": 5
+          },
+          {
+            "externalId": 910206,
+            "code": "UE2.6",
+            "title": "Collaborer au sein d’une équipe",
+            "ects": 6,
+            "position": 6
+          }
+        ],
+        "modules": [
+          {
+            "externalId": 921101,
+            "code": "R2.01",
+            "title": "Développement orienté objets",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE2.1": 6,
+              "UE2.2": 2
+            },
+            "position": 1
+          },
+          {
+            "externalId": 921103,
+            "code": "R2.03",
+            "title": "Qualité de développement",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE2.1": 4,
+              "UE2.6": 2
+            },
+            "position": 2
+          },
+          {
+            "externalId": 921104,
+            "code": "R2.04",
+            "title": "Communication et fonctionnement bas niveau",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE2.3": 4
+            },
+            "position": 3
+          },
+          {
+            "externalId": 921106,
+            "code": "R2.06",
+            "title": "Exploitation d’une base de données",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE2.4": 4
+            },
+            "position": 4
+          },
+          {
+            "externalId": 921110,
+            "code": "R2.10",
+            "title": "Gestion de projet et des organisations",
+            "kind": "RESSOURCE",
+            "coefficientByUeCode": {
+              "UE2.5": 4
+            },
+            "position": 5
+          },
+          {
+            "externalId": 921201,
+            "code": "SAÉ2.01",
+            "title": "Développement d’une application",
+            "kind": "SAE",
+            "coefficientByUeCode": {
+              "UE2.1": 8
+            },
+            "position": 6
+          }
+        ],
+        "evaluations": [
+          {
+            "externalId": 950101,
+            "moduleCode": "R2.01",
+            "title": "Classes et objets",
+            "type": "TP",
+            "date": "2027-03-04",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE2.1": 1,
+              "UE2.2": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 950601,
+            "moduleCode": "R2.06",
+            "title": "Requêtes avancées",
+            "type": "DS",
+            "date": "2027-03-18",
+            "coefficient": 2,
+            "weightByUeCode": {
+              "UE2.4": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 951001,
+            "moduleCode": "R2.10",
+            "title": "Rapport de veille",
+            "type": "AUTRE",
+            "date": "2027-04-08",
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE2.5": 1
+            },
+            "sourceType": 0
+          },
+          {
+            "externalId": 960101,
+            "moduleCode": "SAÉ2.01",
+            "title": "Soutenance",
+            "type": "SOUTENANCE",
+            "date": null,
+            "coefficient": 1,
+            "weightByUeCode": {
+              "UE2.1": 1
+            },
+            "sourceType": 0
+          }
+        ]
+      },
+      "bulletins": {
+        "990001": {
+          "published": true,
+          "grades": [
+            {
+              "evaluationExternalId": 950101,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 950601,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 951001,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            },
+            {
+              "evaluationExternalId": 960101,
+              "status": "ATT",
+              "score": null,
+              "maxScore": 20
+            }
+          ],
+          "averages": []
+        },
+        "990002": {
+          "published": false,
+          "grades": [],
+          "averages": []
+        }
+      }
+    }
+  ]
+}
