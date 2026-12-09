@@ -108,7 +108,8 @@ class SyncScheduleTest {
 				new EvalioProperties.Privacy(5),
 				new EvalioProperties.Sync(enabled, cron),
 				new EvalioProperties.Retention(8, 20, 365),
-				new EvalioProperties.Security(List.of()));
+				new EvalioProperties.Security(List.of()),
+				new EvalioProperties.Institution("IUT Montpellier-Sète", "BUT Informatique"));
 	}
 
 }
