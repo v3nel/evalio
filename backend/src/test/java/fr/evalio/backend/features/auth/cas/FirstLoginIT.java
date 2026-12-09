@@ -95,7 +95,7 @@ class FirstLoginIT {
 	void linkedStudentGets200OnMe(CapturedOutput output) throws Exception {
 		MockHttpSession session = casLogin("cmartin", Map.of("supannEtuId", NIP_CAMILLE, "mail", MAIL_CAMILLE));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.studentId").value(camille.toString()))
 			.andExpect(jsonPath("$.roles[0]").value("ROLE_STUDENT"))
@@ -137,7 +137,7 @@ class FirstLoginIT {
 	void fallsBackToEmailWhenTheCasSendsNoNip() throws Exception {
 		MockHttpSession session = casLogin("cmartin", Map.of("mail", "Camille.Martin@ETU.umontpellier.fr"));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.studentId").value(camille.toString()));
 	}
@@ -150,7 +150,7 @@ class FirstLoginIT {
 
 		MockHttpSession session = casLogin("jumeau", Map.of("mail", "jumeaux@etu.umontpellier.fr"));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.status").value(403))
 			.andExpect(jsonPath("$.code").value("STUDENT_NOT_FOUND"));
@@ -166,7 +166,7 @@ class FirstLoginIT {
 	void unknownNipDoesNotFallBackToEmail() throws Exception {
 		MockHttpSession session = casLogin("cmartin", Map.of("supannEtuId", "99999999", "mail", MAIL_CAMILLE));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.code").value("STUDENT_NOT_FOUND"));
 	}
@@ -179,7 +179,7 @@ class FirstLoginIT {
 
 		MockHttpSession session = casLogin("cmartin", Map.of("supannEtuId", NIP_CAMILLE));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.studentId").value(camille.toString()));
 	}
@@ -192,7 +192,7 @@ class FirstLoginIT {
 
 		MockHttpSession session = casLogin("ancien", Map.of("supannEtuId", "40000001"));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.code").value("STUDENT_NOT_FOUND"));
 	}
@@ -202,7 +202,7 @@ class FirstLoginIT {
 		MockHttpSession admin = casLogin("prof.admin", Map.of());
 
 		mockMvc.perform(get("/api/admin/test-ping").session(admin)).andExpect(status().isOk());
-		mockMvc.perform(get("/api/me").session(admin))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(admin))
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.code").value("STUDENT_NOT_FOUND"));
 		assertThat(users.findByCasUid("prof.admin").orElseThrow().getRole()).isEqualTo(Role.ADMIN);
@@ -217,7 +217,7 @@ class FirstLoginIT {
 	void adminLinkedToAStudentGetsBothRoles() throws Exception {
 		MockHttpSession session = casLogin("autre.admin", Map.of("supannEtuId", NIP_CAMILLE));
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.roles").value(containsInAnyOrder("ROLE_STUDENT", "ROLE_ADMIN")));
 		mockMvc.perform(get("/api/admin/test-ping").session(session)).andExpect(status().isOk());
@@ -235,7 +235,7 @@ class FirstLoginIT {
 		// Au second login le CAS ne renvoie plus d'attribut : le lien existant n'est ni recalculé ni perdu.
 		MockHttpSession session = casLogin("cmartin", Map.of());
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.studentId").value(camille.toString()));
 		AppUser second = users.findByCasUid("cmartin").orElseThrow();
@@ -250,13 +250,13 @@ class FirstLoginIT {
 	@Test
 	void linkIsRetriedAtNextLoginOnceTheStudentIsSynced() throws Exception {
 		MockHttpSession before = casLogin("nouveau", Map.of("supannEtuId", "50000001"));
-		mockMvc.perform(get("/api/me").session(before)).andExpect(status().isForbidden());
+		mockMvc.perform(get(PrincipalTestController.PATH).session(before)).andExpect(status().isForbidden());
 
 		UUID synced = student(year, 990050, "50000001", "nouveau@etu.umontpellier.fr", "Nouveau", "Venu",
 				semesterInfo);
 		MockHttpSession after = casLogin("nouveau", Map.of("supannEtuId", "50000001"));
 
-		mockMvc.perform(get("/api/me").session(after))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(after))
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.studentId").value(synced.toString()));
 	}
@@ -267,7 +267,7 @@ class FirstLoginIT {
 
 		MockHttpSession intruder = casLogin("usurpateur", Map.of("mail", MAIL_CAMILLE));
 
-		mockMvc.perform(get("/api/me").session(intruder))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(intruder))
 			.andExpect(status().isForbidden())
 			.andExpect(jsonPath("$.code").value("STUDENT_NOT_FOUND"));
 		assertThat(users.findByCasUid("usurpateur").orElseThrow().getStudentId()).isNull();
@@ -277,12 +277,12 @@ class FirstLoginIT {
 	@Test
 	void deletedAccountGets401OnNextRequest() throws Exception {
 		MockHttpSession session = casLogin("cmartin", Map.of("supannEtuId", NIP_CAMILLE));
-		mockMvc.perform(get("/api/me").session(session)).andExpect(status().isOk());
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session)).andExpect(status().isOk());
 
 		// Purge annuelle : la suppression de l'année supprime l'étudiant puis, en cascade, le compte.
 		jdbc.sql("delete from academic_year where id = :id").param("id", year).update();
 
-		mockMvc.perform(get("/api/me").session(session))
+		mockMvc.perform(get(PrincipalTestController.PATH).session(session))
 			.andExpect(status().isUnauthorized())
 			.andExpect(jsonPath("$.code").value("UNAUTHENTICATED"));
 		assertThat(session.isInvalid()).isTrue();

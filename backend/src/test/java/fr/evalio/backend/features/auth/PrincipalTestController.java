@@ -15,7 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class PrincipalTestController {
 
-	@GetMapping("/api/me")
+	/**
+	 * Sous {@code /api/me/**} (mêmes règles d'accès que les vrais contrôleurs : {@code ROLE_STUDENT}, 403
+	 * {@code STUDENT_NOT_FOUND}), sans entrer en conflit avec {@code GET /api/me} ({@code MeController}).
+	 */
+	public static final String PATH = "/api/me/test-principal";
+
+	@GetMapping(PATH)
 	public Me me(@AuthenticationPrincipal EvalioPrincipal me) {
 		return new Me(me.userId(), me.requireStudentId(),
 				me.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());

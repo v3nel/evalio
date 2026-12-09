@@ -157,6 +157,9 @@ Les flags sont évalués **uniquement côté backend** (SDK Java). Le navigateur
 | --- | --- | --- |
 | `CONFIGCAT_SDK_KEY` | vide | Clé SDK. Absente ou vide : mode local, aucun appel réseau. Jamais commitée. |
 | `configcat.poll-interval-seconds` | `60` | Intervalle du polling automatique quand la clé est définie. |
+| `EVALIO_FEATURE_FLAGS_USER_SALT` | `dev-salt` (obligatoire en prod) | Sel secret du HMAC-SHA256 qui pseudonymise l'identifiant envoyé à ConfigCat. |
+
+ConfigCat ne reçoit **aucune donnée personnelle** : l'identifiant de l'utilisateur est `HMAC-SHA256(id du compte Evalio, sel)` en hexadécimal (stable d'une connexion à l'autre, impossible à relier au compte sans le sel), et seuls les rôles (`ROLE_STUDENT`, `ROLE_ADMIN`) partent en attribut `roles` pour le ciblage. Ni e-mail, ni nom, ni `cas_uid`.
 
 En mode local, les valeurs viennent de `backend/src/main/resources/application.properties` (`evalio.feature-flags.defaults[...]`), avec repli sur le défaut déclaré dans l'enum `FeatureFlag`.
 
