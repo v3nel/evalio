@@ -1,0 +1,78 @@
+package fr.evalio.backend.features.grades;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface OfficialAverageRepository extends JpaRepository<OfficialAverage, UUID> {
+
+	/** Moyennes officielles de l'étudiant pour un semestre. */
+	@Query("""
+			select o from OfficialAverage o
+			where o.student.id = :studentId and o.semester.id = :semesterId
+			""")
+	List<OfficialAverage> findByStudentAndSemester(@Param("studentId") UUID studentId,
+			@Param("semesterId") UUID semesterId);
+
+	/**
+	 * Moyenne et effectif de la promo pour un module (issue 21). Agrégat seulement : aucune note individuelle ne sort.
+	 */
+	@Query("""
+			select new fr.evalio.backend.features.grades.PromoStats(avg(o.value), count(o))
+			from OfficialAverage o
+			where o.semester.id = :semesterId
+			  and o.scope = fr.evalio.backend.features.grades.AverageScope.MODULE
+			  and o.module.id = :moduleId
+			""")
+	PromoStats promoStatsForModule(@Param("semesterId") UUID semesterId, @Param("moduleId") UUID moduleId);
+
+	/**
+	 * Upsert idempotent (issue 11) sur la contrainte {@code uq_official_average} ({@code nulls not distinct}) :
+	 * réécrit la ligne seulement si une valeur a changé.
+	 */
+	@Modifying(clearAutomatically = true, flushAutomatically = true)
+	@Query(value = """
+			insert into official_average (id, student_id, semester_id, scope, ue_id, module_id, value, promo_avg,
+			                              promo_count, rank)
+			values (gen_random_uuid(), :studentId, :semesterId, :scope, cast(:ueId as uuid), cast(:moduleId as uuid),
+			        :value, cast(:promoAvg as numeric), cast(:promoCount as int), cast(:rank as int))
+			on conflict on constraint uq_official_average do update
+			  set value = excluded.value, promo_avg = excluded.promo_avg, promo_count = excluded.promo_count,
+			      rank = excluded.rank
+			  where (official_average.value, official_average.promo_avg, official_average.promo_count,
+			         official_average.rank)
+			        is distinct from (excluded.value, excluded.promo_avg, excluded.promo_count, excluded.rank)
+			""", nativeQuery = true)
+	int upsert(@Param("studentId") UUID studentId, @Param("semesterId") UUID semesterId,
+			@Param("scope") String scope, @Param("ueId") UUID ueId, @Param("moduleId") UUID moduleId,
+			@Param("value") BigDecimal value, @Param("promoAvg") BigDecimal promoAvg,
+			@Param("promoCount") Integer promoCount, @Param("rank") Integer rank);
+
+	/** Clés des moyennes de l'étudiant pour un semestre (synchronisation : suppression des moyennes disparues). */
+	@Query(value = """
+			select id as id, scope as scope, ue_id as ueId, module_id as moduleId
+			from official_average
+			where student_id = :studentId and semester_id = :semesterId
+			""", nativeQuery = true)
+	List<AverageKey> findKeysByStudentAndSemester(@Param("studentId") UUID studentId,
+			@Param("semesterId") UUID semesterId);
+
+	/** Projection de {@link #findKeysByStudentAndSemester}. */
+	interface AverageKey {
+
+		UUID getId();
+
+		String getScope();
+
+		UUID getUeId();
+
+		UUID getModuleId();
+
+	}
+
+}

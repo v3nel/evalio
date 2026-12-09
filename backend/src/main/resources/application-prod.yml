@@ -14,6 +14,9 @@ spring:
     password: ${DB_PASSWORD}
 
 evalio:
+  # Jamais « mock » en prod : MockGradesSource refuse de démarrer en profil prod.
+  # « scodoc » active ScoDocGradesSource (API ScoDoc + ScoDocMapper).
+  grades-source: scodoc
   cas:
     enabled: ${EVALIO_CAS_ENABLED:true}
     server-url: ${EVALIO_CAS_SERVER_URL:}
@@ -27,7 +30,7 @@ evalio:
     password: ${EVALIO_SCODOC_PASSWORD:}
   sync:
     enabled: ${EVALIO_SYNC_ENABLED:true}
-    cron: ${EVALIO_SYNC_CRON:0 0 4 * * *}
+    # cron : celui d'application.yml (toutes les 30 min, 7 h-21 h 30, lundi-samedi), surchargeable par EVALIO_SYNC_CRON
 
 logging:
   structured:

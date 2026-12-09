@@ -4,6 +4,7 @@ spring:
       enabled: false
 
 evalio:
+  grades-source: mock
   cas:
     enabled: false
     server-url: http://localhost:8080/cas-test
@@ -15,5 +16,6 @@ evalio:
     username: ""
     password: ""
   sync:
+    # Jamais de sync planifiée pendant les tests : pas de bean SyncJob.
     enabled: false
     cron: "0 0 4 * * *"

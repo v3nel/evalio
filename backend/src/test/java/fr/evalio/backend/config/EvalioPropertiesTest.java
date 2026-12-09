@@ -48,6 +48,8 @@ class EvalioPropertiesTest {
 			assertThat(props.scodoc().dept()).isEqualTo("INFO");
 			assertThat(props.scodoc().username()).isEqualTo("svc-evalio");
 			assertThat(props.scodoc().password()).isEqualTo("secret");
+			assertThat(props.scodoc().connectTimeout()).isEqualTo(Duration.ofSeconds(5));
+			assertThat(props.scodoc().readTimeout()).isEqualTo(Duration.ofSeconds(30));
 			assertThat(props.privacy().minGroupSize()).isEqualTo(5);
 			assertThat(props.sync().enabled()).isTrue();
 			assertThat(props.sync().cron()).isEqualTo("0 0 4 * * *");
@@ -71,6 +73,17 @@ class EvalioPropertiesTest {
 			.run(context -> {
 				assertThat(context).hasFailed();
 				assertThat(context.getStartupFailure()).hasRootCauseInstanceOf(BindValidationException.class);
+			});
+	}
+
+	@Test
+	void bindsCustomScodocTimeouts() {
+		runner.withPropertyValues(VALID_PROPERTIES)
+			.withPropertyValues("evalio.scodoc.connect-timeout=2s", "evalio.scodoc.read-timeout=500ms")
+			.run(context -> {
+				EvalioProperties.Scodoc scodoc = context.getBean(EvalioProperties.class).scodoc();
+				assertThat(scodoc.connectTimeout()).isEqualTo(Duration.ofSeconds(2));
+				assertThat(scodoc.readTimeout()).isEqualTo(Duration.ofMillis(500));
 			});
 	}
 
