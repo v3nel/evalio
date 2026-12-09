@@ -30,6 +30,9 @@ public class AuditLogger {
 	/** Changement du rôle stocké d'un compte (ex. ajout ou retrait de {@code evalio.security.admin-cas-uids}). */
 	public static final String ROLE_CHANGED = "ROLE_CHANGED";
 
+	/** Lancement manuel d'une synchronisation par un admin ({@code POST /api/admin/sync}). */
+	public static final String SYNC_TRIGGERED = "SYNC_TRIGGERED";
+
 	/** Export des données du compte par son titulaire (droit d'accès RGPD, {@code GET /api/me/export}). */
 	public static final String EXPORT = "EXPORT";
 
@@ -61,6 +64,10 @@ public class AuditLogger {
 
 	public static String userTarget(UUID userId) {
 		return "user:" + userId;
+	}
+
+	public static String syncRunTarget(UUID runId) {
+		return "sync_run:" + runId;
 	}
 
 }

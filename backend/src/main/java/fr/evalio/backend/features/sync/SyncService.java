@@ -171,6 +171,18 @@ public class SyncService {
 		return report;
 	}
 
+	/**
+	 * Termine {@code FAILED} un run créé par {@link #start} mais jamais exécuté (ex. lancement asynchrone refusé par
+	 * l'exécuteur) : libère le verrou au lieu de bloquer les synchronisations pendant 30 minutes.
+	 *
+	 * @param cause seul son type est enregistré, jamais son message
+	 */
+	public void abandon(UUID runId, Throwable cause) {
+		log.warn("Synchronisation {} abandonnée avant son exécution : {}", runId, describe(cause));
+		recorder.finish(new SyncReport(runId, SyncStatus.FAILED, Duration.ZERO, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+				"Run non lancé : " + cause.getClass().getSimpleName()));
+	}
+
 	private void syncAllSemesters(RunTally tally) {
 		LocalDate today = LocalDate.now(clock);
 		for (SourceSemester semester : source.currentSemesters()) {

@@ -17,6 +17,11 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+  data:
+    web:
+      pageable:
+        # Plafond de ?size= sur tous les endpoints paginés (/api/admin/sync/runs, /api/admin/audit) : ?size=1000 → 100.
+        max-page-size: 100
   web:
     error:
       include-stacktrace: never
