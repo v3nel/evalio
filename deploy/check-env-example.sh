@@ -79,6 +79,8 @@ SPRING_SECURITY_USER_PASSWORD" | grep -v '^$' | sort -u)
 for v in $(printf '%s\n%s\n' "$active" "$commented" | sort -u); do
 	# Surcharges par liaison relâchée (evalio.rate-limit.limits.*, evalio.request-limits.*) : pas de ${...} dans les yml.
 	[[ $v =~ ^EVALIO_(RATE_LIMIT|REQUEST_LIMITS)_ ]] && continue
+	# Variables lues par les scripts d'exploitation (deploy/backup/*.sh), pas par le backend ni compose.
+	[[ $v =~ ^EVALIO_(BACKUP|ALERT)_ ]] && continue
 	contains "$known" "$v" || warn "$v est dans $(basename "$example") mais n'est lue ni par application*.yml ni par compose.prod.yaml (faute de frappe, ou variable d'une branche non fusionnée)"
 done
 for v in $optional; do

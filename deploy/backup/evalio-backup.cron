@@ -1,0 +1,8 @@
+# Sauvegarde quotidienne chiffrée d'Evalio (VEN-299). Installé dans /etc/cron.d/evalio-backup par deploy/backup/install.sh.
+# 2 h 17 (heure du serveur) : avant la purge RGPD de 3 h et la synchronisation ScoDoc, hors des heures d'usage, et pas
+# pile à l'heure ronde (moins de concurrence avec les autres tâches du serveur et avec les clients du stockage objet).
+# La sortie va dans le journal système : journalctl -t evalio-backup  (ou grep evalio-backup /var/log/syslog).
+# Un échec est aussi signalé par EVALIO_ALERT_WEBHOOK_URL si elle est renseignée dans .env.prod.
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+17 2 * * * evalio /usr/local/bin/evalio-backup 2>&1 | logger -t evalio-backup
