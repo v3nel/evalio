@@ -1,6 +1,6 @@
 plugins {
 	java
-	id("org.springframework.boot") version "4.2.0"
+	id("org.springframework.boot") version "4.2.1"
 	id("io.spring.dependency-management") version "1.1.7"
 	jacoco
 }
@@ -30,9 +30,9 @@ dependencies {
 	implementation("com.configcat:configcat-java-client:10.1.0")
 	// Documentation OpenAPI (VEN-296). La série 3.x est celle de Spring Boot 4 (Spring Framework 7, Jackson 3) ;
 	// la 2.x ne démarre pas. Coupée par défaut, active en dev seulement (voir application*.yml).
-	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
 	// Limitation de débit (VEN-295) : seaux Bucket4j (variante JDK 17+) rangés dans un cache Caffeine qui les expire.
-	implementation("com.bucket4j:bucket4j_jdk17-core:8.23.0")
+	implementation("com.bucket4j:bucket4j_jdk17-core:8.24.0")
 	implementation("com.github.ben-manes.caffeine:caffeine")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	// Bouncy Castle arrive par spring-security-cas -> cas-client-core -> bcpkix 1.84, touchée par CVE-2026-8763
@@ -61,7 +61,7 @@ dependencies {
 	testImplementation("org.awaitility:awaitility")
 	testImplementation("org.testcontainers:testcontainers-junit-jupiter")
 	testImplementation("org.testcontainers:testcontainers-postgresql")
-	testImplementation("org.wiremock.integrations:wiremock-spring-boot:4.4.3")
+	testImplementation("org.wiremock.integrations:wiremock-spring-boot:4.4.5")
 	testCompileOnly("org.projectlombok:lombok")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 	testAnnotationProcessor("org.projectlombok:lombok")
